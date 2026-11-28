@@ -18,7 +18,7 @@ class AdminHomeView : HomeView() {
         Option("Browse Profiles", ""),
         Option("Browse Campsites", ""),
         Option("Browse Images", ""),
-        Option("Notification Logs", ""),
+        Option("Notification Logs", Routes.NOTIFICATION_LOGS), // see [32] in Citation.md
         Option("Message Logs", ""),
         Option("View as Camper", Routes.ENTRANT_HOME),
         Option("View as Owner", Routes.OWNER_HOME),

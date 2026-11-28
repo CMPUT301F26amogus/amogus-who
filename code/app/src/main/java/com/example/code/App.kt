@@ -27,6 +27,7 @@ import com.example.code.views.EntrantHomeView
 import com.example.code.views.LotteriesView
 import com.example.code.views.MapView
 import com.example.code.views.NotificationsView
+import com.example.code.views.NotificationLogsView
 import com.example.code.views.MessagesView
 import com.example.code.views.OwnerCampsiteListView
 import com.example.code.views.OwnerLotteriesView
@@ -77,6 +78,9 @@ object Routes {
 
     const val ADD_EDIT_LOTTERY = "add_edit_lottery"
     const val OWNER_QR = "owner_qr"
+
+    // admin screens
+    const val NOTIFICATION_LOGS = "notification_logs"
 
 }
 
@@ -135,6 +139,7 @@ fun App(id: String, model: Model) {
     val addEditLotteryView = remember { AddEditLottery(model) }
     val scanQRView = remember { ScanQRView(model) }
     val ownerQRView = remember { OwnerQRView(model) }
+    val notificationLogsView = remember { NotificationLogsView(model) }
 
     LaunchedEffect(Unit) {
         model.getUserObj { user -> startDestination = startRouteFor(user) }
@@ -214,6 +219,9 @@ fun App(id: String, model: Model) {
         composable(Routes.SCAN_QR) { scanQRView.ShowScreen(navController) }
 
         composable(Routes.OWNER_QR) { ownerQRView.ShowScreen(navController) }
+
+        // the log loads itself when it opens so it doesnt need model updates (US 03.08.01)
+        composable(Routes.NOTIFICATION_LOGS) { notificationLogsView.ShowScreen(navController) }
     }
 
     // the views are registered above, so give them their data once now.

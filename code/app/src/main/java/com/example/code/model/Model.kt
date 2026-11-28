@@ -975,7 +975,8 @@ open class Model: ModelUpdater<View>{
                     content = "You have been invited to add your campsite to a lottery.",
                     userId = invitedOwnerId,
                     ownerId = currentDeviceId,
-                    lotteryId = lotteryId
+                    lotteryId = lotteryId,
+                    type = NotificationType.LOTTERY,
                 )
                 notifyViews()
                 onResult(Result.success(Unit))
@@ -1190,10 +1191,10 @@ open class Model: ModelUpdater<View>{
                 // only the device whose transaction went through gets here, so nobody is notified twice
                 // the owner drawing is the sender so it shows in their sent notifications (US 02.10.02)
                 winners.forEach {
-                    notifyUser("You won the lottery, you can book your dates now", it, currentDeviceId, lotId)
+                    notifyUser("You won the lottery, you can book your dates now", it, currentDeviceId, lotId, NotificationType.LOTTERY)
                 }
                 others.forEach {
-                    notifyUser("You were not selected in the lottery this time", it, currentDeviceId, lotId)
+                    notifyUser("You were not selected in the lottery this time", it, currentDeviceId, lotId, NotificationType.LOTTERY)
                 }
                 onResult(Result.success(winners))
                 notifyViews()
@@ -1390,7 +1391,9 @@ open class Model: ModelUpdater<View>{
                     // notifyUser skips it if they opted out so the csv download is the backup (US 01.05.02)
                     notifyUser(
                         "Your reservation at ${campsite.name} from $checkIn to $checkOut is confirmed",
-                        currentDeviceId
+                        currentDeviceId,
+                        type = NotificationType.RESERVATION,
+                        campsiteName = campsite.name,
                     )
                     onResult(Result.success(newReservation))
                     notifyViews()
@@ -1468,7 +1471,10 @@ open class Model: ModelUpdater<View>{
                         if (error != null) return@addOnSuccessListener fail(error)
                         notifyUser(
                             "Your reservation at ${campsite.name} from $checkIn to $checkOut is confirmed",
-                            currentDeviceId
+                            currentDeviceId,
+                            lotteryId = lottery.id,
+                            type = NotificationType.RESERVATION,
+                            campsiteName = campsite.name,
                         )
                         onResult(Result.success(newReservation))
                         notifyViews()
@@ -1535,7 +1541,9 @@ open class Model: ModelUpdater<View>{
                 notifyUser(
                     "Your reservation at $where from ${reservation.checkIn} to ${reservation.checkOut} $what",
                     entrantId,
-                    ownerId
+                    ownerId,
+                    type = NotificationType.CANCELLATION,
+                    campsiteName = campsite?.name ?: "",
                 )
             }
             // firestore throws on a blank document id so skip the lookup then
@@ -1855,22 +1863,29 @@ open class Model: ModelUpdater<View>{
      * Sends a notification to the user
      *
      * saves it in the notifications collection and adds its id to the users notifications list
-     * does nothing if the user turned notifications off
+     * if the user turned notifications off its still saved for the admin log (US 03.08.01)
+     * but marked not delivered so the user never sees it
      *
      * @param content The notification message
      * @param userId The user to send the notification to
      * @param ownerId Device id of the owner sending the notification, or blank if system-sent
      * @param lotteryId Id of the lottery this notification is about, or blank if not about one
+     * @param type what its about so admins can filter the log
+     * @param campsiteName the campsite its about, or blank if not about one
      */
+    // see [32] in Citation.md
     fun notifyUser(
         content: String,
         userId: String,
         ownerId: String = "",
         lotteryId: String = "",
+        type: NotificationType = NotificationType.OTHER,
+        campsiteName: String = "",
     ) {
         // getUserObj is async so everything that needs the user has to happen inside the callback
         getUserObj(userId) { user ->
-            if (user == null || !user.notificationsEnabled) return@getUserObj
+            // nobody to send it to so theres nothing to log either
+            if (user == null) return@getUserObj
 
             val doc = notificationRef.document()
             val newNotification = Notification(
@@ -1882,11 +1897,17 @@ open class Model: ModelUpdater<View>{
                 timestamp = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)
                     .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
                 lotteryId = lotteryId,
+                type = type,
+                delivered = user.notificationsEnabled,
+                campsiteName = campsiteName,
             )
 
             doc.set(newNotification).addOnSuccessListener {
                 // arrayUnion adds just the id so we dont overwrite the whole user document
-                usersRef.document(userId).update("notifications", FieldValue.arrayUnion(doc.id))
+                // held back ones stay off the users list since they never got them
+                if (newNotification.delivered) {
+                    usersRef.document(userId).update("notifications", FieldValue.arrayUnion(doc.id))
+                }
                 notifyViews()
             }
         }
@@ -1904,7 +1925,9 @@ open class Model: ModelUpdater<View>{
     ) {
         notificationRef.whereEqualTo("entrantId", userId).get()
             .addOnSuccessListener { documents ->
+                // ones held back because notifications were off are only for the admin log
                 val notifications = documents.toObjects(Notification::class.java)
+                    .filter { it.delivered }
                     .sortedBy { it.timestamp }
                 onResult(notifications)
             }
@@ -1929,13 +1952,45 @@ open class Model: ModelUpdater<View>{
         }
         notificationRef.whereEqualTo("ownerId", ownerId).get()
             .addOnSuccessListener { documents ->
+                // only the ones that reached someone, held back ones are in the admin log
                 val notifications = documents.toObjects(Notification::class.java)
+                    .filter { it.delivered }
                     .sortedByDescending { it.timestamp }
                 onResult(notifications)
             }
             .addOnFailureListener {
                 onResult(emptyList())
             }
+    }
+
+    // see [32] in Citation.md
+    /**
+     * gets every notification the app has sent for the admin log (US 03.08.01)
+     *
+     * fills in the recipients name and the campsite or lottery each one was about
+     * so the log can show and search them, held back ones are included too
+     *
+     * @param onResult gets the log newest first or an empty list if it failed
+     */
+    fun getNotificationLogs(onResult: (List<NotificationLog>) -> Unit) {
+        val notifications = notificationRef.get()
+        val users = usersRef.get()
+        val lotteries = lotteryRef.get()
+        Tasks.whenAllSuccess<QuerySnapshot>(notifications, users, lotteries)
+            .addOnSuccessListener {
+                val names = users.result.documents.associate { it.id to (it.getString("name") ?: "") }
+                val lotteryNames = lotteries.result.documents.associate { it.id to (it.getString("name") ?: "") }
+                val logs = notifications.result.toObjects(Notification::class.java).map {
+                    NotificationLog(
+                        notification = it,
+                        // a deleted profile or one with no name still shows who it was
+                        recipientName = names[it.entrantId]?.ifBlank { null } ?: it.entrantId,
+                        about = it.campsiteName.ifBlank { lotteryNames[it.lotteryId] ?: "" },
+                    )
+                }
+                onResult(logs.sortedByDescending { it.notification.timestamp })
+            }
+            .addOnFailureListener { onResult(emptyList()) }
     }
 
     /**
@@ -1989,6 +2044,7 @@ open class Model: ModelUpdater<View>{
                         userId = entrantId,
                         ownerId = currentDeviceId,
                         lotteryId = lotteryId,
+                        type = NotificationType.WAITLIST,
                     )
                 }
                 onResult(Result.success(waitingEntrantIds.size))
@@ -2155,7 +2211,12 @@ open class Model: ModelUpdater<View>{
 
                         doc.set(message)
                             .addOnSuccessListener {
-                                notifyUser("New message about ${campsite.name}: $trimmedContents", recipientId)
+                                notifyUser(
+                                    "New message about ${campsite.name}: $trimmedContents",
+                                    recipientId,
+                                    type = NotificationType.MESSAGE,
+                                    campsiteName = campsite.name,
+                                )
                                 notifyViews()
                                 onResult(Result.success(message))
                             }
@@ -2286,13 +2347,13 @@ open class Model: ModelUpdater<View>{
     fun deleteOwnedCampsites(): Task<Void> =
         campsiteRef.whereEqualTo("ownerId", currentDeviceId).get().onSuccessTask { snapshot ->
             val campsites = snapshot.documents
-            Tasks.whenAll(campsites.map { rejectActiveReservationsAt(it.id) })
+            Tasks.whenAll(campsites.map { rejectActiveReservationsAt(it.id, it.getString("name") ?: "") })
                 .onSuccessTask { Tasks.whenAll(campsites.map { deleteQuery(availabilityRef(it.id)) }) }
                 .onSuccessTask { deleteDocs(campsites.map { it.reference }) }
         }
 
     // other people booked these stays so reject them and tell them instead of just deleting
-    fun rejectActiveReservationsAt(campsiteId: String): Task<Void> =
+    fun rejectActiveReservationsAt(campsiteId: String, campsiteName: String = ""): Task<Void> =
         reservationRef.whereEqualTo("campsiteId", campsiteId)
             .whereEqualTo("status", ReservationStatus.ACTIVE.name).get()
             .onSuccessTask { snapshot ->
@@ -2304,7 +2365,9 @@ open class Model: ModelUpdater<View>{
                     notifyUser(
                         "Your reservation was cancelled because the owner removed their campsite",
                         it,
-                        currentDeviceId
+                        currentDeviceId,
+                        type = NotificationType.CANCELLATION,
+                        campsiteName = campsiteName,
                     )
                 }
                 batch.commit()
