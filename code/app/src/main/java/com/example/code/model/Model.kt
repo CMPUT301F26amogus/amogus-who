@@ -7,9 +7,9 @@ import com.google.firebase.firestore.Exclude
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.firestore
 import kotlin.String
-
 import com.example.code.model.*
 import com.google.android.gms.tasks.Task
+import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.QuerySnapshot
@@ -617,7 +617,7 @@ open class Model: ModelUpdater<View>{
                         Log.e("Model", "Could not read campsite ${document.id}", e)
                         null
                     }
-                    onResult(campsite)
+                    if (campsite == null) onResult(null) else withRatings(listOf(campsite)) {onResult(it.first())}
                 } else {
                     onResult(null)
                 }
@@ -631,7 +631,7 @@ open class Model: ModelUpdater<View>{
         campsiteRef.whereEqualTo("ownerId", ownerId).get()
             .addOnSuccessListener { documents ->
                 val campsites = documents.toCampsites()
-                onResult(campsites)
+                withRatings(campsites, onResult)
             }
             .addOnFailureListener {
                 onResult(emptyList())
@@ -642,7 +642,7 @@ open class Model: ModelUpdater<View>{
         campsiteRef.get()
             .addOnSuccessListener { documents ->
                 val campsites = documents.toCampsites()
-                onResult(campsites)
+                withRatings(campsites, onResult)
             }
             .addOnFailureListener {
                 onResult(emptyList())
@@ -659,7 +659,7 @@ open class Model: ModelUpdater<View>{
                             it.location.contains(query, ignoreCase = true) ||
                             it.description.contains(query, ignoreCase = true)
                 }
-                onResult(filter)
+                withRatings(filter, onResult)
             }
             .addOnFailureListener {
                 onResult(emptyList())
@@ -680,7 +680,7 @@ open class Model: ModelUpdater<View>{
 
                     matchesLocation && matchesGuest
                 }
-                onResult(filtered)
+                withRatings(filtered, onResult)
             }
             .addOnFailureListener {
                 onResult(emptyList())
@@ -1631,5 +1631,170 @@ open class Model: ModelUpdater<View>{
 
 
     //endregion
+
+    //region rating & reviews
+
+    // ratings live under their campsite: campsites/{campsiteId}/ratings/{userId}
+    // the document id is the user's device id, so rating again replaces the old rating (one per user per campsite)
+    private fun ratingsRef(campsiteId: String) = campsiteRef.document(campsiteId).collection("ratings")
+
+    // Rating checks its own fields and has no empty constructor, so it is built by hand from the document
+    // a bad document is skipped instead of crashing the app
+    private fun DocumentSnapshot.toRating(): Rating? {
+        if (!exists()) return null
+        return try {
+            Rating(
+                userId = getString("userId") ?: "",
+                campsiteId = getString("campsiteId") ?: "",
+                title = getString("title") ?: "",
+                review = getString("review") ?: "",
+                score = (getLong("score") ?: 0L).toInt()
+            )
+        } catch (e: IllegalArgumentException) {
+            Log.w("Model", "Skipping unreadable rating $id")
+            null
+        }
+    }
+
+    fun createRating (campId: String, title: String, review: String, score: Int, onResult: (Boolean, String?) -> Unit) {
+        if (currentDeviceId.isBlank()) {
+            onResult(false, "Invalid User")
+            return
+        }
+
+        if (campId.isBlank()) {
+            onResult(false, "INvalid Campsite")
+            return
+        }
+
+        if (score !in 1..5) {
+            onResult(false, "Score must be from 1 to 5")
+            return
+        }
+
+        val rating = try {
+            Rating(currentDeviceId, campId, title.trim(), review.trim(), score)
+        } catch (e: IllegalArgumentException) {
+            onResult(false, e.message)
+            return
+        }
+
+        val campRef = campsiteRef.document(campId)
+
+        db.runTransaction { transaction ->
+            val campsiteDoc = transaction.get(campRef)
+
+            if (!campsiteDoc.exists()) {
+                throw Exception("Campsite does not exist.")
+            }
+
+            val ownerId = campsiteDoc.getString("ownerId")
+
+            if (ownerId == currentDeviceId) {
+                throw Exception("You cannot rate your own campsite")
+            }
+
+            transaction.set(ratingsRef(campId).document(currentDeviceId),
+                mapOf(
+                    "userId" to rating.userId,
+                    "campsiteId" to rating.campsiteId,
+                    "title" to rating.title,
+                    "review" to rating.review,
+                    "score" to rating.score
+                ))
+
+            null
+        }.addOnSuccessListener { onResult(true, null)
+        }.addOnFailureListener { exception ->
+            onResult(false, exception.message?: "Couldn't save your rating")
+        }
+    }
+
+    /** the current user's own rating of a campsite, or null if they never rated it */
+    fun getMyRating(campId: String, onResult: (Rating?) -> Unit) {
+        if (currentDeviceId.isBlank() || campId.isBlank()) {
+            onResult(null)
+            return
+        }
+        ratingsRef(campId).document(currentDeviceId).get()
+            .addOnSuccessListener { onResult(it.toRating()) }
+            .addOnFailureListener { onResult(null) }
+    }
+
+    fun getAllRatings(onResult: (List<Rating>) -> Unit) {
+        db.collectionGroup("ratings").get()
+            .addOnSuccessListener { snap -> onResult(snap.documents.mapNotNull { it.toRating() }) }
+            .addOnFailureListener { onResult(emptyList()) }
+    }
+
+    fun deleteRating(campId: String, userId: String, onResult: (Boolean, String?) -> Unit) {
+        if (campId.isBlank() || userId.isBlank()) {
+            onResult(false, "Invalid Rating")
+            return
+        }
+
+        getUserObj { user ->
+            if (user?.hasRole(Role.ADMIN) != true) {
+                onResult(false, "Only Admins can delete ratings")
+                return@getUserObj
+            }
+            ratingsRef(campId).document(userId).delete()
+                .addOnSuccessListener { onResult(true, null) }
+                .addOnFailureListener { onResult(false, "Couldn't delete the rating") }
+        }
+    }
+
+    private fun fetchNames(collection: CollectionReference, ids: Set<String>, onResult: (Map<String, String>) -> Unit) {
+        if (ids.isEmpty()) {
+            onResult(emptyMap())
+            return
+        }
+
+        val names = mutableMapOf<String, String>()
+        var remaining = ids.size
+        ids.forEach { id ->
+            collection.document(id).get()
+                .addOnSuccessListener { d -> d.getString("name")?.let { names[id] = it } }
+                .addOnCompleteListener {
+                    remaining--
+                    if (remaining == 0) onResult(names)
+                }
+        }
+    }
+
+    fun getCampsiteNames(ids: Set<String>, onResult: (Map<String, String>) -> Unit) {
+        fetchNames(campsiteRef, ids, onResult)
+    }
+
+    fun getUserNames(ids: Set<String>, onResult: (Map<String, String>) -> Unit) {
+        fetchNames(usersRef, ids, onResult)
+    }
+
+    private fun withRatings(campsites: List<Campsite>, onResult: (List<Campsite>) -> Unit) {
+        val saved = campsites.filter { it.id.isNotBlank() }
+        if (saved.isEmpty()) {
+            onResult(campsites)
+            return
+        }
+        var remaining = saved.size
+        saved.forEach { campsite ->
+            ratingsRef(campsite.id).get()
+                .addOnSuccessListener { snap ->
+                    snap.documents.mapNotNull { it.toRating() }.forEach { rating ->
+                        try {
+                            campsite.rate(rating)
+                        } catch (e: IllegalArgumentException) {
+
+                        }
+                    }
+                }
+                .addOnCompleteListener {
+                    remaining--
+                    if (remaining == 0) onResult(campsites)
+                }
+        }
+    }
+
+    //endRegion
 
 }
