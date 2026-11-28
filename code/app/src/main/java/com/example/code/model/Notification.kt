@@ -20,7 +20,8 @@ data class Notification(
     var ownerId: String = "",
     var content: String = "",
     var timestamp: String = "", // Timestamp in format YYYY-MM-DDTHH:MM:SS, example: 2020-06-07T17:38:21
-    var lotteryId: String = ""
+    var lotteryId: String = "",
+    var notificationType: NotificationType = NotificationType.REGULAR
 ){
     // maybe make timestamp into a temp constructor parameter to create a timestamp checker
 
