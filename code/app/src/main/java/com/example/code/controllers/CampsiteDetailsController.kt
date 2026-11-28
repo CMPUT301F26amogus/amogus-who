@@ -22,7 +22,7 @@ class CampsiteDetailsController(
                 onResult("You joined the lottery")
             } else {
                 // the model doesn't say why, it's one of these
-                onResult("Couldn't join. You may already be in it, or it's full.")
+                onResult("Couldn't join. You may already be in it, it's full, or registration has closed.")
             }
         }
     }
