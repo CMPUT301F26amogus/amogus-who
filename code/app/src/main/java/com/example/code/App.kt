@@ -27,8 +27,10 @@ import com.example.code.views.EntrantHomeView
 import com.example.code.views.LotteriesView
 import com.example.code.views.MapView
 import com.example.code.views.NotificationsView
+import com.example.code.views.MessagesView
 import com.example.code.views.OwnerCampsiteListView
 import com.example.code.views.OwnerLotteriesView
+import com.example.code.views.OwnerSentNotificationsView
 import com.example.code.views.OwnerReservationsView
 import com.example.code.views.ProfileSettingsView
 import com.example.code.views.RegistrationView
@@ -54,6 +56,7 @@ object Routes {
     // shared screens
     const val PROFILE = "profile"
     const val NOTIFICATIONS = "notifications"
+    const val MESSAGES = "messages"
     const val CAMPSITE_DETAILS = "campsite_details"
     const val MAP = "map"
 
@@ -69,6 +72,7 @@ object Routes {
     const val OWNER_CAMPSITES = "owner_campsites"
     const val OWNER_RESERVATIONS = "owner_reservations"
     const val OWNER_LOTTERIES = "owner_lotteries"
+    const val OWNER_SENT_NOTIFICATIONS = "owner_sent_notifications"
     const val ADD_EDIT_CAMPSITE = "add_edit_campsite"
 
     const val ADD_EDIT_LOTTERY = "add_edit_lottery"
@@ -115,6 +119,7 @@ fun App(id: String, model: Model) {
     val adminHomeView = remember { AdminHomeView() }
     val profileView = remember { ProfileSettingsView(model) }
     val notificationsView = remember { NotificationsView(model) }
+    val messagesView = remember { MessagesView(model) }
     val campsiteDetailsView = remember { CampsiteDetailsView(model) }
     val mapView = remember { MapView() }
     val reservationsView = remember { ReservationsView(model) }
@@ -125,6 +130,7 @@ fun App(id: String, model: Model) {
     val ownerCampsitesView = remember { OwnerCampsiteListView(model) }
     val ownerReservationsView = remember { OwnerReservationsView(model) }
     val ownerLotteriesView = remember { OwnerLotteriesView(model) }
+    val ownerSentNotificationsView = remember { OwnerSentNotificationsView(model) }
     val addEditCampsiteView = remember { AddEditCampsite(model) }
     val addEditLotteryView = remember { AddEditLottery(model) }
     val scanQRView = remember { ScanQRView(model) }
@@ -163,6 +169,9 @@ fun App(id: String, model: Model) {
         model.addView(notificationsView)
         composable(Routes.NOTIFICATIONS) { notificationsView.ShowScreen(navController) }
 
+        model.addView(messagesView)
+        composable(Routes.MESSAGES) { messagesView.ShowScreen(navController) }
+
         model.addView(campsiteDetailsView)
         composable(Routes.CAMPSITE_DETAILS) { campsiteDetailsView.ShowScreen(navController) }
 
@@ -192,6 +201,9 @@ fun App(id: String, model: Model) {
 
         model.addView(ownerLotteriesView)
         composable(Routes.OWNER_LOTTERIES) { ownerLotteriesView.ShowScreen(navController) }
+
+        model.addView(ownerSentNotificationsView)
+        composable(Routes.OWNER_SENT_NOTIFICATIONS) { ownerSentNotificationsView.ShowScreen(navController) }
 
         model.addView(addEditCampsiteView)
         composable(Routes.ADD_EDIT_CAMPSITE) { addEditCampsiteView.ShowScreen(navController) }

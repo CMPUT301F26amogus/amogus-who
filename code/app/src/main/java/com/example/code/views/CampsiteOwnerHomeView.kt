@@ -27,7 +27,8 @@ class CampsiteOwnerHomeView : HomeView() {
         Option("Reservations", Routes.OWNER_RESERVATIONS),
         Option("Lotteries", Routes.OWNER_LOTTERIES),
         Option("QR Codes", Routes.OWNER_QR),
-        Option("Messages", ""),
+        Option("Sent Notifications", Routes.OWNER_SENT_NOTIFICATIONS),
+        Option("Messages", Routes.MESSAGES),
     )
 
     @Composable
