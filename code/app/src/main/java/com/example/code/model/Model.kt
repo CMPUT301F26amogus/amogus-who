@@ -286,6 +286,61 @@ open class Model: ModelUpdater<View>{
     }
 
 
+    // see [35] in Citation.md
+    /**
+     * lets the current admin also be a campsite owner or entrant on their admin profile (US 03.11.01)
+     *
+     * they stay an admin, this just adds the role so they show up as an owner or entrant too
+     *
+     * @param role OWNER or ENTRANT
+     * @param onResult gets the updated user or a failure saying why it wasnt allowed
+     */
+    fun addRoleToAdminProfile(role: Role, onResult: (Result<User>) -> Unit = {}) {
+        changeAdminRole(role, onResult, User::addRoleAsAdmin) { FieldValue.arrayUnion(role.name) }
+    }
+
+    /**
+     * stops the current admin being a campsite owner or entrant, they stay an admin (US 03.11.01)
+     *
+     * their campsites lotteries and reservations are kept, they just stop having the role
+     *
+     * @param role OWNER or ENTRANT
+     * @param onResult gets the updated user or a failure saying why it wasnt allowed
+     */
+    fun removeRoleFromAdminProfile(role: Role, onResult: (Result<User>) -> Unit = {}) {
+        changeAdminRole(role, onResult, User::removeRoleAsAdmin) { FieldValue.arrayRemove(role.name) }
+    }
+
+    // checks the change on the user first so the rules live in User, then saves only the roles field
+    // arrayUnion and arrayRemove change just that role so nothing else on the profile gets overwritten
+    private fun changeAdminRole(
+        role: Role,
+        onResult: (Result<User>) -> Unit,
+        change: User.(Role) -> Unit,
+        saved: () -> FieldValue,
+    ) {
+        if (currentDeviceId.isBlank()) {
+            onResult(Result.failure(IllegalStateException("No device id set")))
+            return
+        }
+        getUserObj { user ->
+            if (user == null) {
+                onResult(Result.failure(IllegalStateException("No profile found")))
+                return@getUserObj
+            }
+            runCatching { user.change(role) }.onFailure {
+                onResult(Result.failure(it))
+                return@getUserObj
+            }
+            usersRef.document(currentDeviceId).update("roles", saved())
+                .addOnSuccessListener {
+                    onResult(Result.success(user))
+                    notifyViews()
+                }
+                .addOnFailureListener { onResult(Result.failure(it)) }
+        }
+    }
+
     // profile pictures are files in firebase storage and the link to show one is kept on the user as profileImageUrl
     // each user has one fixed path so a new picture replaces the old file and nothing is left behind
     private val storage by lazy { Firebase.storage }
@@ -988,7 +1043,7 @@ open class Model: ModelUpdater<View>{
     }
 
     /**
-     * fetches all users with the OWNER role
+     * fetches all users with the OWNER role, including admins who are also owners (US 03.11.01)
      *
      * @param includeSelf if false (default), excludes the current user so they dont invite themselves
      * @param onResult list of campsite owners, or empty list on failure
@@ -997,7 +1052,8 @@ open class Model: ModelUpdater<View>{
         includeSelf: Boolean = false,
         onResult: (List<User>) -> Unit
     ) {
-        usersRef.whereEqualTo("role", Role.OWNER.name).get()
+        // users save their roles as a list called roles so look inside it (see [35] in Citation.md)
+        usersRef.whereArrayContains("roles", Role.OWNER.name).get()
             .addOnSuccessListener { documents ->
                 val owners = documents.toObjects(User::class.java)
                     .filter { includeSelf || it.deviceId != currentDeviceId }
