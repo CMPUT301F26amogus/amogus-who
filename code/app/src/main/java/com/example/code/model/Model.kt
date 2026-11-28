@@ -10,6 +10,7 @@ import kotlin.String
 import android.net.Uri
 import com.google.firebase.storage.StorageException
 import com.google.firebase.storage.storage
+import com.google.firebase.storage.StorageReference
 
 import com.example.code.model.*
 import com.google.android.gms.tasks.Task
@@ -288,7 +289,7 @@ open class Model: ModelUpdater<View>{
     // profile pictures are files in firebase storage and the link to show one is kept on the user as profileImageUrl
     // each user has one fixed path so a new picture replaces the old file and nothing is left behind
     private val storage by lazy { Firebase.storage }
-    private fun profileImageFile() = storage.reference.child("profileImages/$currentDeviceId")
+    private fun profileImageFile(deviceId: String = currentDeviceId) = storage.reference.child("profileImages/$deviceId")
 
     /**
      * adds or changes the current users profile image
@@ -325,7 +326,8 @@ open class Model: ModelUpdater<View>{
      */
     fun removeProfileImage(onResult: (Boolean) -> Unit = {}) {
         deleteStoredProfileImage()
-            .onSuccessTask { usersRef.document(currentDeviceId).delete() }
+            // only clear the link, deleting the document would delete their whole profile (see [34] in Citation.md)
+            .onSuccessTask { usersRef.document(currentDeviceId).update("profileImageUrl", null) }
             .addOnSuccessListener {
                 onResult(true)
                 notifyViews()
@@ -334,8 +336,13 @@ open class Model: ModelUpdater<View>{
     }
 
     // deletes the file, no file there counts as success since the goal is that its gone
-    private fun deleteStoredProfileImage(): Task<Void> =
-        profileImageFile().delete().continueWithTask { task ->
+    // takes a device id so an admin can remove someone elses picture (US 03.03.01)
+    private fun deleteStoredProfileImage(deviceId: String = currentDeviceId): Task<Void> =
+        deleteStoredFile(profileImageFile(deviceId))
+
+    // deletes a file in storage, no file there counts as success (see [33] in Citation.md)
+    private fun deleteStoredFile(file: StorageReference): Task<Void> =
+        file.delete().continueWithTask { task ->
             val error = task.exception
             if (error == null ||
                 (error is StorageException && error.errorCode == StorageException.ERROR_OBJECT_NOT_FOUND)
@@ -345,6 +352,79 @@ open class Model: ModelUpdater<View>{
                 Tasks.forException<Void>(error)
             }
         }
+
+    //region Admin images
+    // see [33] in Citation.md
+
+    /**
+     * gets every picture in the app so an admin can browse them (US 03.06.01)
+     *
+     * thats every users profile picture and every campsites picture, anyone without one is left out
+     *
+     * @param onResult gets the pictures, profile pictures first, or an empty list if it failed
+     */
+    fun getAllImages(onResult: (List<UploadedImage>) -> Unit) {
+        val users = usersRef.get()
+        val campsites = campsiteRef.get()
+        Tasks.whenAllSuccess<QuerySnapshot>(users, campsites)
+            .addOnSuccessListener {
+                // one broken user shouldnt hide everyone elses pictures so skip the ones that cant be read
+                val userList = users.result.documents.mapNotNull { doc ->
+                    runCatching { doc.toObject(User::class.java) }.getOrNull()
+                        ?.apply { if (deviceId.isBlank()) deviceId = doc.id }
+                }
+                onResult(UploadedImage.from(userList, campsites.result.toCampsites()))
+            }
+            .addOnFailureListener { onResult(emptyList()) }
+    }
+
+    /**
+     * removes a picture as an admin (US 03.03.01)
+     *
+     * a profile picture is deleted from storage and taken off the user, the rest of their profile stays
+     * a campsite picture is deleted from storage if its stored there and taken off the campsite
+     * only admins can do this
+     *
+     * @param image the picture to remove, from [getAllImages]
+     * @param onResult success once its gone or a failure saying why it couldnt be
+     */
+    fun removeImage(image: UploadedImage, onResult: (Result<Unit>) -> Unit = {}) {
+        if (image.ownerId.isBlank()) {
+            onResult(Result.failure(IllegalArgumentException("That picture doesn't belong to anything")))
+            return
+        }
+        getUserObj { me ->
+            if (me == null || !me.hasRole(Role.ADMIN)) {
+                onResult(Result.failure(IllegalStateException("Only admins can remove pictures")))
+                return@getUserObj
+            }
+            val removed = when (image.kind) {
+                UploadedImage.Kind.PROFILE ->
+                    deleteStoredProfileImage(image.ownerId)
+                        .onSuccessTask { usersRef.document(image.ownerId).update("profileImageUrl", null) }
+                UploadedImage.Kind.CAMPSITE ->
+                    deleteCampsiteImageFile(image.url)
+                        .onSuccessTask { campsiteRef.document(image.ownerId).update("imageUrl", null) }
+            }
+            removed
+                .addOnSuccessListener {
+                    onResult(Result.success(Unit))
+                    notifyViews()
+                }
+                .addOnFailureListener { onResult(Result.failure(it)) }
+        }
+    }
+
+    // a campsite picture can be a link to somewhere else, theres only a file to delete if its in our storage
+    private fun deleteCampsiteImageFile(url: String): Task<Void> {
+        val file = try {
+            storage.getReferenceFromUrl(url)
+        } catch (e: IllegalArgumentException) {
+            return Tasks.forResult(null)
+        }
+        return deleteStoredFile(file)
+    }
+    //endregion
 
     /**
      * delete a profile (any role) and everything that belongs to it
