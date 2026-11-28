@@ -47,6 +47,26 @@ class EntrantLotteriesController(
         ){}
     }
 
+    fun onDetail(lotteryID: String, navController: NavController) {
+        model.getLotteryById(lotteryID){ result ->
+            model.settTheLottery(
+                result,
+                false
+            )
+        }
+        navController.navigate(Routes.ENTRANT_CAMPSITES_IN_LOTTERY)
+    }
+
+    fun onConfirm(lotteryID: String, navController: NavController) {
+        model.getLotteryById(lotteryID){ result ->
+            model.settTheLottery(
+                result,
+                true
+            )
+        }
+        navController.navigate(Routes.ENTRANT_CAMPSITES_IN_LOTTERY)
+    }
+
     /**
      * Sets the active site to view
      */

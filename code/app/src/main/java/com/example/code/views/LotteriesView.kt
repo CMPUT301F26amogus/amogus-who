@@ -8,6 +8,7 @@ import View
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,6 +42,7 @@ import com.example.code.controllers.EntrantLotteriesController
 import com.example.code.model.Campsite
 import com.example.code.model.EntryStatus
 import com.example.code.model.Lottery
+import com.example.code.model.LotteryStatus
 import com.example.code.model.Reservation
 import com.example.code.ui.theme.CodeTheme
 
@@ -108,29 +110,72 @@ class LotteriesView(M: Model): View() {
                 TabManager(tabs,state)
             }
             if (state=="Current") {
-                Row(modifier = Modifier.weight(1f).background(entrantFooterBackgroundColor)) {
+                Row(modifier = Modifier
+                    .weight(1f)
+                    .background(entrantFooterBackgroundColor)) {
                     LazyColumn(
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = 40.dp),
+                        verticalArrangement = Arrangement.spacedBy(20.dp)
                     ) {
                         itemsIndexed(currentLotteries) { index, lottery ->
-                            for (campsiteId in lottery.campsiteIds) {
-                                // campsites[campsiteId] is filled in update(), skip it until it loads
-                                val campsite = campsites[campsiteId]
-                                if (campsite != null) {
-                                    CurrentCampsiteLotteryRow(
-                                        lottery = lottery,
-                                        campsite = campsite,
-                                        won = myStatus[lottery.id] == EntryStatus.SELECTED,
-                                        navController = navController,
-                                        onDecline = { toDecline = lottery },
-                                    )
-                                }
+//                            for (campsiteId in lottery.campsiteIds) {
+//                                // campsites[campsiteId] is filled in update(), skip it until it loads
+//                                val campsite = campsites[campsiteId]
+//                                if (campsite != null) {
+//                                    CurrentCampsiteLotteryRow(
+//                                        lottery = lottery,
+//                                        campsite = campsite,
+//                                        won = myStatus[lottery.id] == EntryStatus.SELECTED,
+//                                        navController = navController,
+//                                        onDecline = { toDecline = lottery },
+//                                    )
+//                                }
+//                            }
+                            var won = false
+                            var stateText = ""
+                            if (myStatus[lottery.id] == EntryStatus.SELECTED) {
+                                won = true
+                                stateText = "Winner !"
+                            } else {
+                                won = false
+                                stateText = "Pending ..."
                             }
+
+                            LotteryReservationCard(
+                                title = lottery.name,
+                                status = stateText,
+                                statusText = stateText,
+                                onDetail = {
+                                    controller.onDetail(
+                                        lottery.id,
+                                        navController
+                                    )
+                                },
+                                onAction = if (won) {
+                                    { controller.onConfirm(lottery.id, navController) }
+                                } else {
+                                    {}
+                                },
+                                onCancel = {
+                                    controller.cancelLottery(lottery)
+                                },
+                                showAction = won,
+                                showCancel = true,
+                                colourPrimary = if (won) {entrantFooterButtonColor} else {gray},
+                                colourSecondary = cardAccent,
+                                colourTitleText = primaryTextColor,
+                                colourActionText = secondaryPurple,
+                                tag = "LotteryCard"
+                            ).Draw()
                         }
                     }
                 }
             }else{
-                Row(modifier = Modifier.weight(1f).background(secondaryGreenColor)) {
+                Row(modifier = Modifier
+                    .weight(1f)
+                    .background(secondaryGreenColor)) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize()
                     ) {
@@ -195,13 +240,20 @@ class LotteriesView(M: Model): View() {
         navController: NavController,
         onDecline: () -> Unit,
     ) {
-        Row(modifier = Modifier.padding(50.dp).height(150.dp).width(500.dp)){
+        Row(modifier = Modifier
+            .padding(50.dp)
+            .height(150.dp)
+            .width(500.dp)){
             Column() {
                 Row(
-                    modifier = Modifier.height(120.dp).background(entrantFooterButtonColor)
+                    modifier = Modifier
+                        .height(120.dp)
+                        .background(entrantFooterButtonColor)
                         .width(500.dp)
                 ) {
-                    Column(modifier = Modifier.padding(horizontal = 15.dp).width(200.dp)){
+                    Column(modifier = Modifier
+                        .padding(horizontal = 15.dp)
+                        .width(200.dp)){
                         Row() {
                             Text(campsite.name, fontWeight = FontWeight.Bold, fontSize = 20.sp)
                         }
@@ -209,7 +261,10 @@ class LotteriesView(M: Model): View() {
                             Text(campsite.location)
                         }
                         Spacer(modifier = Modifier.height(15.dp))
-                        Row(modifier = Modifier.background(light).padding(horizontal = 20.dp).fillMaxWidth()) {
+                        Row(modifier = Modifier
+                            .background(light)
+                            .padding(horizontal = 20.dp)
+                            .fillMaxWidth()) {
                             Text(if (won) "You won!" else lottery.status.toString())
                         }
                     }
@@ -224,14 +279,19 @@ class LotteriesView(M: Model): View() {
                         }
                     }
                 }
-                Row(modifier = Modifier.height(30.dp).background(light).width(500.dp)) {
+                Row(modifier = Modifier
+                    .height(30.dp)
+                    .background(light)
+                    .width(500.dp)) {
                     // winners decline instead of leaving since leaving would wipe out their win
                     if (won) {
                         Text(
                             "X Decline", color = Color(0xff5530a4),
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.clickable { onDecline() }.testTag("declineLotteryButton"),
+                            modifier = Modifier
+                                .clickable { onDecline() }
+                                .testTag("declineLotteryButton"),
                         )
                     } else {
                         Text(
@@ -256,7 +316,13 @@ class LotteriesView(M: Model): View() {
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier
-                                .clickable { controller.reserveFromLottery(lottery, campsite, navController) }
+                                .clickable {
+                                    controller.reserveFromLottery(
+                                        lottery,
+                                        campsite,
+                                        navController
+                                    )
+                                }
                                 .testTag("reserveLotteryButton-${campsite.id}"),
                         )
                     }
@@ -266,16 +332,23 @@ class LotteriesView(M: Model): View() {
     }
     @Composable
     private fun PreviousCampsiteLotteryRow(lottery: Lottery, campsite: Campsite?, navController: NavController) {
-        Row(modifier = Modifier.padding(50.dp).height(150.dp).width(500.dp)){
+        Row(modifier = Modifier
+            .padding(50.dp)
+            .height(150.dp)
+            .width(500.dp)){
             Column() {
                 Row(
-                    modifier = Modifier.height(120.dp).background(entrantFooterButtonColor)
+                    modifier = Modifier
+                        .height(120.dp)
+                        .background(entrantFooterButtonColor)
                         .width(500.dp)
                 ) {
                     Column() {
                         Row() {
                             Column(
-                                modifier = Modifier.padding(horizontal = 15.dp).width(200.dp)
+                                modifier = Modifier
+                                    .padding(horizontal = 15.dp)
+                                    .width(200.dp)
                             ) {
                                 Row() {
                                     Text(
@@ -303,7 +376,8 @@ class LotteriesView(M: Model): View() {
                         }
                         Row(modifier = Modifier.padding(horizontal = 20.dp)) {
                             Row(
-                                modifier = Modifier.background(light)
+                                modifier = Modifier
+                                    .background(light)
                                     .padding(horizontal = 10.dp)
                                     .width(500.dp)
                             ) {
@@ -312,13 +386,21 @@ class LotteriesView(M: Model): View() {
                         }
                     }
                 }
-                Row(modifier = Modifier.height(30.dp).background(light).width(500.dp)) {
+                Row(modifier = Modifier
+                    .height(30.dp)
+                    .background(light)
+                    .width(500.dp)) {
                     Text(
                         "> Details", color = Color(0xff5530a4),
                         fontSize = 20.sp, textAlign = TextAlign.Center,
                         modifier = Modifier
                             .width(500.dp)
-                            .clickable { controller.viewCampsite(campsite!!.id, navController = navController) }
+                            .clickable {
+                                controller.viewCampsite(
+                                    campsite!!.id,
+                                    navController = navController
+                                )
+                            }
                     )
                 }
             }
@@ -331,6 +413,13 @@ class LotteriesView(M: Model): View() {
 @Composable
 fun LotteriesViewPreview() {
     val mp = LotteriesView(Model())
+    mp.currentLotteries.clear()
+    mp.currentLotteries.add(
+        Lottery(
+            name = "Test Lottery",
+            id = "01",
+        )
+    )
     CodeTheme {
         (
             mp.ShowScreen(rememberNavController())

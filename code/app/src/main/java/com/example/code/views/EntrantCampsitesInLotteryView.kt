@@ -32,6 +32,7 @@ class EntrantCampsitesInLotteryView (M: Model) : SearchResultsView(M) {
         val myLottery = model.gettTheLottery()
         var tempCampsiteIds: List<String> = emptyList()
         val tempCampsiteList = mutableListOf<Campsite>()
+        showReservationButton = model.showReserveButton
 
         if (myLottery != null){
             tempCampsiteIds = myLottery.campsiteIds

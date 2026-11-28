@@ -23,6 +23,7 @@ import com.example.code.views.AddEditLottery
 import com.example.code.views.AdminHomeView
 import com.example.code.views.CampsiteDetailsView
 import com.example.code.views.CampsiteOwnerHomeView
+import com.example.code.views.EntrantCampsitesInLotteryView
 import com.example.code.views.EntrantHomeView
 import com.example.code.views.LotteriesView
 import com.example.code.views.MapView
@@ -69,6 +70,8 @@ object Routes {
     const val ADD_EDIT_CAMPSITE = "add_edit_campsite"
 
     const val ADD_EDIT_LOTTERY = "add_edit_lottery"
+
+    const val ENTRANT_CAMPSITES_IN_LOTTERY = "entrant_campsites_in_lottery"
 
 }
 
@@ -123,6 +126,7 @@ fun App(id: String, model: Model) {
     val ownerLotteriesView = remember { OwnerLotteriesView(model) }
     val addEditCampsiteView = remember { AddEditCampsite(model) }
     val addEditLotteryView = remember { AddEditLottery(model) }
+    val entrantCampsitesInLottery = remember { EntrantCampsitesInLotteryView(model) }
 
     LaunchedEffect(Unit) {
         model.getUserObj { user -> startDestination = startRouteFor(user) }
@@ -193,6 +197,8 @@ fun App(id: String, model: Model) {
         model.addView(addEditLotteryView)
         composable(Routes.ADD_EDIT_LOTTERY) { addEditLotteryView.ShowScreen(navController) }
 
+        model.addView(entrantCampsitesInLottery)
+        composable(Routes.ENTRANT_CAMPSITES_IN_LOTTERY) {entrantCampsitesInLottery.ShowScreen(navController)}
     }
 
     // the views are registered above, so give them their data once now.
