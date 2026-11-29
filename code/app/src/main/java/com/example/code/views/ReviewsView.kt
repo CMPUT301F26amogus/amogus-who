@@ -20,11 +20,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.Create
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.twotone.Star
@@ -32,6 +34,7 @@ import androidx.compose.material3.Divider
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -47,12 +50,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.code.controllers.ReviewsController
 import com.example.code.model.Campsite
 import com.example.code.model.Rating
 import com.example.code.ui.theme.CodeTheme
 import com.google.apps.card.v1.Columns
 
 open class ReviewsView (model: Model) : View(){
+
+    val controller = ReviewsController(model)
+
     var headerBackgroundColor = entrantHeaderBackgroundColor
     var headerTextColor = entrantHeaderTextColor
     var bodyBackgroundColor = secondaryGreenColor
@@ -62,17 +69,21 @@ open class ReviewsView (model: Model) : View(){
     var headerText = "Reviews"
 
     var campName = "Camp Sigma"
+    var campID = ""
     var location = "Jasper"
     var aveRating = "X.x"
     var reviewList : List<Rating> = emptyList()
     var myCampsite : Campsite? = null
+    var myUserId = ""
 
     override fun update(model: Model) {
+        model.getUserObj { myUserId = it?.deviceId?: "" }
         myCampsite = model.gettTempCampsite()
         if (myCampsite != null){
             reviewList = myCampsite!!.ratings
             aveRating = myCampsite!!.ratingText
             campName = myCampsite!!.name
+            campID = myCampsite!!.id
             location = myCampsite!!.location
         }
         else {
@@ -89,15 +100,15 @@ open class ReviewsView (model: Model) : View(){
             Row() {
                 Header(
                     headerText = "Search Results",
-                    backgroundColor = entrantHeaderBackgroundColor,
-                    textColor = entrantHeaderTextColor,
+                    backgroundColor = headerBackgroundColor,
+                    textColor = headerTextColor,
                 )
             }
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .background(
-                        color = secondaryGreenColor
+                        color = bodyBackgroundColor
                     )
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -117,7 +128,19 @@ open class ReviewsView (model: Model) : View(){
                         rating = reviewRating,
                         onRatingChanged = { new ->
                             reviewRating = new
-                        })
+                        },
+                        onCancel = {showReviews = !showReviews},
+                        onCreate = { title, text ->
+                            controller.onCreateReview(
+                                userID = myUserId,
+                                campID = campID,
+                                reviewScore = reviewRating,
+                                reviewTitle = title,
+                                reviewText = text,
+                            )
+                            showReviews = !showReviews
+                        }
+                    )
                 }
             }
             Row() {
@@ -309,7 +332,9 @@ open class ReviewsView (model: Model) : View(){
     }
 
     @Composable
-    fun CreateBody(rating: Int, onRatingChanged: (Int) -> Unit) {
+    fun CreateBody(rating: Int, onRatingChanged: (Int) -> Unit, onCancel: () -> Unit, onCreate: (String, String) -> Unit) {
+        var title by remember { mutableStateOf("") }
+        var text by remember { mutableStateOf("") }
         Column(
             verticalArrangement = Arrangement.spacedBy(space = 15.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -351,6 +376,95 @@ open class ReviewsView (model: Model) : View(){
                         }
                     }
                 }
+
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        color = cardAccent,
+                        shape = RoundedCornerShape(8.dp)
+                    ),
+                horizontalArrangement = Arrangement.Start
+            ){
+                Column(
+                    modifier = Modifier
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Leave a Review",
+                        fontSize = 32.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = primaryGreenTextColor
+                    )
+                    Text(
+                        text = "(optional)",
+                        fontSize = 18.sp,
+                        color = textColor
+                    )
+                    Column (
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        TextField(
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                            value = title,
+                            onValueChange = {
+                                title = it
+                            },
+                            label = {Text("Title")},
+                        )
+                        TextField(
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                            value = text,
+                            onValueChange = {
+                                text = it
+                            },
+                            label = {Text("Review")},
+                        )
+                    }
+
+                }
+            }
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = 20.dp)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ){
+                IconButton(
+                    onPress = onCancel,
+                    fillColour = cardAccent,
+                    textColor = secondaryPurple,
+                    label = "Cancel",
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Clear,
+                            contentDescription = "close",
+                            tint = secondaryPurple
+                        )
+                    },
+                    tag = "CancelButton"
+                ).Draw()
+                IconButton(
+                    onPress = {onCreate(title, text)},
+                    fillColour = cardAccent,
+                    textColor = secondaryPurple,
+                    label = "Write Review",
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Create,
+                            contentDescription = "Edit",
+                            tint = secondaryPurple
+                        )
+                    },
+                    tag = "CreateReviewButton"
+                ).Draw()
             }
         }
     }
