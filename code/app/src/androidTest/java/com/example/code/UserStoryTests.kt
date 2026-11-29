@@ -118,33 +118,6 @@ class UserStoryTests {
     )
     /* END AI-generated implementation here [2]  */
 
-    /* The following code is from Anthropic, Claude Opus 5.5, "ok lets do #18" (US 02.10.01), 2026-11-28
-    */
-    // lotteries this device owns for the waitlist notification tests, made before the app opens
-    // since the lotteries screen loads when the app starts
-    private val openNotifyLottery by lazy {
-        Lottery(
-            name = "US 02.10.01 Open",
-            id = "us-02-10-01-open-$deviceId",
-            ownerId = listOf(deviceId),
-            campsiteIds = listOf(firstLotteryCampsite.id),
-            numWinners = 1,
-            waitlist = seededEntrants.take(2).map {
-                WaitlistEntry(deviceId = it.deviceId, lotteryId = "us-02-10-01-open-$deviceId")
-            },
-        )
-    }
-    private val drawnNotifyLottery by lazy {
-        Lottery(
-            name = "US 02.10.01 Drawn",
-            id = "us-02-10-01-drawn-$deviceId",
-            ownerId = listOf(deviceId),
-            campsiteIds = listOf(secondLotteryCampsite.id),
-            numWinners = 1,
-            status = LotteryStatus.DRAWN,
-        )
-    }
-
     // reservations only keep the entrants id so each entrant gets a user doc for the name on the card
     private val seededEntrants = mutableListOf<User>()
 
@@ -310,18 +283,8 @@ class UserStoryTests {
                     (seededReservations + entrantReservations).forEach {
                         await(reservationRef.document(it.id).set(it))
                     }
-                    // US 02.10.01
-                    if (description.methodName.startsWith("us_02_10_01")) {
-                        await(lotteryRef.document(openNotifyLottery.id).set(openNotifyLottery))
-                        await(lotteryRef.document(drawnNotifyLottery.id).set(drawnNotifyLottery))
-                    }
                     base.evaluate()
                 } finally {
-                    // US 02.10.01
-                    if (description.methodName.startsWith("us_02_10_01")) {
-                        await(lotteryRef.document(openNotifyLottery.id).delete())
-                        await(lotteryRef.document(drawnNotifyLottery.id).delete())
-                    }
                     (seededReservations + entrantReservations).forEach {
                         await(reservationRef.document(it.id).delete())
                     }
@@ -1399,53 +1362,6 @@ class UserStoryTests {
         assertFalse(sent.any { "is confirmed" in it.content })
     }
 
-    /* The following function is from Anthropic, Claude Opus 5.5, "ok lets do #18" (US 02.10.01), 2026-11-28
-    */
-    // US 02.10.01
-    // as a campsite owner i want to send notifications to entrants who joined my lottery waitlist
-    @Test
-    fun us_02_10_01_owner_notifies_lottery_waitlist() {
-        val message = "US 02.10.01 the draw is this Friday"
-        composeTestRule.waitUntil(10_000) {
-            composeTestRule.onAllNodesWithTag("Lotteries").fetchSemanticsNodes().isNotEmpty()
-        }
-        composeTestRule
-            .onNodeWithTag("Lotteries")
-            .performClick()
-        waitForText(openNotifyLottery.name)
-
-        // drawn lotteries have nobody waiting so theres nothing to notify
-        composeTestRule
-            .onNodeWithTag("notifyWaitlist-${drawnNotifyLottery.id}")
-            .assertDoesNotExist()
-
-        composeTestRule
-            .onNodeWithTag("notifyWaitlist-${openNotifyLottery.id}")
-            .performClick()
-        // a blank message isnt sent
-        composeTestRule
-            .onNodeWithTag("sendWaitlistNotification")
-            .performClick()
-        waitForText("Please write a message first")
-
-        composeTestRule
-            .onNodeWithTag("waitlistMessage")
-            .performTextInput(message)
-        composeTestRule
-            .onNodeWithTag("sendWaitlistNotification")
-            .performClick()
-        waitForText("Sent to 2 entrants")
-
-        // both people waiting get it, and its from this owner so it shows in their sent notifications
-        seededEntrants.take(2).forEach { entrant ->
-            waitForNotificationTo(entrant.deviceId, message)
-            val saved = await(notificationRef.whereEqualTo("entrantId", entrant.deviceId).get()).documents
-                .single { it.getString("content") == message }
-            assertEquals(deviceId, saved.getString("ownerId"))
-            assertEquals(openNotifyLottery.id, saved.getString("lotteryId"))
-        }
-    }
-
     /* The following functions are from Anthropic, Claude Opus 5.5, "go ahead ona new branch off dev" (notification types for lottery invites), 2026-11-28
     */
     // another owner's lottery that this device gets invited to, its id ends in the device id so tests dont share it
@@ -1695,6 +1611,79 @@ class UserStoryTests {
             assertEquals(1, myNotifications(loser).count { "Pine Test" in it })
         } finally {
             deleteDrawLottery()
+        }
+    }
+
+    /* The following functions are from Anthropic, Claude Opus 5.5, "ok" (US 02.10.01 notify entrants who join the waitlist), 2026-11-29
+    */
+    private fun joinOwnerId() = "us-02-10-01-owner-$deviceId"
+    private fun joinLotteryId() = "us-02-10-01-lottery-$deviceId"
+
+    // another owners lottery this device can join, registration open unless told otherwise
+    private fun seedJoinLottery(registrationEndDaysFromNow: Long = 5): Lottery {
+        val today = LocalDate.now()
+        val lottery = Lottery(
+            name = "Pine Join",
+            id = joinLotteryId(),
+            ownerId = listOf(joinOwnerId()),
+            registrationStart = today.minusDays(1).toString(),
+            registrationEnd = today.plusDays(registrationEndDaysFromNow).toString(),
+            bookingStart = today.plusDays(30).toString(),
+            bookingEnd = today.plusDays(35).toString(),
+            numWinners = 1,
+        )
+        await(lotteryRef.document(lottery.id).set(lottery))
+        return lottery
+    }
+
+    // joins through the model like the join button does and waits for the answer
+    private fun joinAndWait(lottery: Lottery): Boolean {
+        var joined: Boolean? = null
+        val done = CountDownLatch(1)
+        Model().apply { setDeviceInformation(deviceId) }.joinWaitlist(lottery) {
+            joined = it
+            done.countDown()
+        }
+        assertTrue("join never answered", done.await(10, TimeUnit.SECONDS))
+        return joined!!
+    }
+
+    // US 02.10.01
+    // as a campsite owner i want entrants who join my lottery waitlist to get a notification
+    @Test
+    fun us_02_10_01_entrant_notified_when_joining_waitlist() {
+        try {
+            val lottery = seedJoinLottery()
+            assertTrue(joinAndWait(lottery))
+
+            waitForNotification("You joined the waitlist for the Pine Join lottery")
+            val saved = await(notificationRef.whereEqualTo("entrantId", deviceId).get()).documents
+                .single { (it.getString("content") ?: "").contains("Pine Join") }
+            // its from the lotterys owner so it shows in their sent notifications
+            assertEquals(joinOwnerId(), saved.getString("ownerId"))
+            assertEquals(lottery.id, saved.getString("lotteryId"))
+
+            // joining again doesnt work so theres no second notification
+            assertFalse(joinAndWait(lottery))
+            Thread.sleep(2_000)
+            assertEquals(1, myNotifications().count { "Pine Join" in it })
+        } finally {
+            await(lotteryRef.document(joinLotteryId()).delete())
+        }
+    }
+
+    // US 02.10.01
+    // nobody is told they joined when the join didnt happen
+    @Test
+    fun us_02_10_01_no_notification_when_join_fails() {
+        try {
+            // registration ends today so its closed
+            val lottery = seedJoinLottery(registrationEndDaysFromNow = 0)
+            assertFalse(joinAndWait(lottery))
+            Thread.sleep(2_000)
+            assertTrue(myNotifications().none { "Pine Join" in it })
+        } finally {
+            await(lotteryRef.document(joinLotteryId()).delete())
         }
     }
 }

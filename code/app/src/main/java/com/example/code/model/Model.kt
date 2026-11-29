@@ -1281,15 +1281,20 @@ open class Model: ModelUpdater<View>{
      *
      * @param lottery Target lottery to join
      * @param onResult true if joined successfully, false if full, already joined, registration is closed, or failed
+     *
+     * the entrant gets a notification from the lotterys owner once they're on the waitlist (US 02.10.01)
      */
     fun joinWaitlist(lottery: Lottery, onResult: (Boolean) -> Unit) {
         val lotteryDoc = lotteryRef.document(lottery.id)
+        // the saved lottery, for its name and owner in the joined notification
+        var saved: Lottery? = null
 
         db.runTransaction<Boolean> { transaction ->
             val snapshot = transaction.get(lotteryDoc)
             if (!snapshot.exists()) return@runTransaction false // lottery doesnt exist
 
             val current = snapshot.toObject(Lottery::class.java) ?: return@runTransaction false
+            saved = current
             val entries = current.waitlist
 
             // lotteries are drawn automatically once registration ends, so no joining after that (US 02.05.01)
@@ -1315,7 +1320,19 @@ open class Model: ModelUpdater<View>{
         }
             .addOnSuccessListener { joined ->
                 onResult(joined)
-                if (joined) notifyViews()
+                if (joined) {
+                    // tell them they made it onto the waitlist, from the lotterys owner (US 02.10.01)
+                    // so it also shows in the owners sent notifications (US 02.10.02)
+                    val joinedLottery = saved ?: lottery
+                    val which = if (joinedLottery.name.isBlank()) "the lottery" else "the ${joinedLottery.name} lottery"
+                    notifyUser(
+                        "You joined the waitlist for $which",
+                        currentDeviceId,
+                        joinedLottery.ownerId.firstOrNull() ?: "",
+                        lottery.id,
+                    )
+                    notifyViews()
+                }
             }
             .addOnFailureListener { onResult(false) }
     }

@@ -21,12 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -62,8 +56,6 @@ class OwnerLotteriesView(model : Model) : View() {
     val controller by lazy { OwnerLotteriesController(model = model) }
 
     var lotteries by mutableStateOf<List<Lottery>>(emptyList()) // [4]
-    // the lottery the owner is writing a waitlist notification for, null when the popup is closed (US 02.10.01)
-    var toNotify by mutableStateOf<Lottery?>(null)
 
     override fun update(model: Model) {
         model.getLotteriesByOwner(ownerId = model.currentDeviceId) { lotteries = it }
@@ -232,26 +224,6 @@ class OwnerLotteriesView(model : Model) : View() {
 
                 Spacer(modifier = Modifier.weight(1f))
 
-                // only open lotteries have people waiting to notify (US 02.10.01)
-                if (lottery.status == LotteryStatus.OPEN) {
-                    ExtendedFloatingActionButton(
-                        onClick = { toNotify = lottery },
-                        shape = CircleShape,
-                        containerColor = cardAccent,
-                        contentColor = primaryTextColor,
-                        icon = {
-                            Icon(
-                                imageVector = Icons.Outlined.Notifications,
-                                contentDescription = "Notify waitlist",
-                            )
-                        },
-                        text = { Text("Notify") },
-                        modifier = Modifier.testTag("notifyWaitlist-${lottery.id}"),
-                    )
-
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-
                 ExtendedFloatingActionButton(
                     modifier = Modifier.testTag("lotteryWaitlist-${lottery.id}"), // [6]
                     onClick = { controller.onWaitlist(navController, lottery) }, // [5]
@@ -271,45 +243,8 @@ class OwnerLotteriesView(model : Model) : View() {
 
     }
 
-    /**
-     * popup where the owner writes a notification for everyone on a lotterys waitlist (US 02.10.01)
-     */
-    @Composable
-    private fun NotifyWaitlistDialog(lottery: Lottery) {
-        var message by remember(lottery.id) { mutableStateOf("") }
-        var result by remember(lottery.id) { mutableStateOf<String?>(null) }
-        AlertDialog(
-            onDismissRequest = { toNotify = null },
-            title = { Text("Notify the ${lottery.name.ifBlank { "lottery" }} waitlist") },
-            text = {
-                Column {
-                    TextField(
-                        value = message,
-                        onValueChange = { message = it },
-                        label = { Text("Message") },
-                        modifier = Modifier.fillMaxWidth().testTag("waitlistMessage"),
-                    )
-                    result?.let {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(it, color = primaryTextColor, modifier = Modifier.testTag("waitlistNotifyResult"))
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = { controller.onNotifyWaitlist(lottery, message) { result = it } },
-                    modifier = Modifier.testTag("sendWaitlistNotification"),
-                ) { Text("Send") }
-            },
-            dismissButton = {
-                TextButton(onClick = { toNotify = null }) { Text("Close") }
-            },
-        )
-    }
-
     @Composable
     private fun Content(navController: NavController) {
-        toNotify?.let { NotifyWaitlistDialog(it) }
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize(),
