@@ -71,4 +71,16 @@ class LotteryWinTest {
         val won = lottery(EntryStatus.SELECTED, bookingStart = "", bookingEnd = "")
         assertNull(won.whyCantReserve("me", LocalDate.of(2030, 1, 1)))
     }
+
+    @Test // this test was written by Copilot [7]
+    fun registrationStatus_changesAtRegistrationStart() {
+        val lottery = Lottery(
+            registrationStart = "2027-03-01",
+            registrationEnd = "2027-04-01",
+        )
+
+        assertEquals(LotteryStatus.INACTIVE, lottery.registrationStatusOn(LocalDate.of(2027, 2, 28)))
+        assertEquals(LotteryStatus.OPEN, lottery.registrationStatusOn(LocalDate.of(2027, 3, 1)))
+        assertEquals(LotteryStatus.OPEN, lottery.registrationStatusOn(LocalDate.of(2027, 3, 2)))
+    }
 }

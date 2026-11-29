@@ -11,8 +11,8 @@ package com.example.code.model
 data class Rating(
     val userId: String,
     val campsiteId: String,
-    val title: String,
-    val review: String,
+    val title: String = "",
+    val review: String = "",
     val score: Int
 ) {
     init {

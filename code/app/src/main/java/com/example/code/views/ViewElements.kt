@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -38,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import com.example.code.ui.theme.PurpleGrey40
 import com.example.code.ui.theme.PurpleGrey80
@@ -102,12 +104,13 @@ abstract class ViewCard(
     protected fun HeaderRow() {
         Row(
             modifier = Modifier
-                .fillMaxWidth()
                 .padding(start = 12.dp, end = 12.dp, top = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(
+                modifier = Modifier
+                    .weight(1f),
                 horizontalAlignment = Alignment.Start,
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -116,10 +119,9 @@ abstract class ViewCard(
                 /**subtitle*/
                 DrawSubtitle()
             }
-            Spacer(
-                modifier = Modifier.weight(1f)
-            )
+            Spacer(modifier = Modifier.padding(horizontal = 10.dp))
             DrawTopRightIcon()
+
         }
     }
 
@@ -346,15 +348,19 @@ open class CampsiteCard(
 ) {
     @Composable
     override fun DrawTitle() {
-        Text(
-            text = title,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = colourTitleText,
-            textAlign = TextAlign.Start,
-            modifier = Modifier
-                .testTag("Title")
-        )
+        Column(
+        ) {
+            Text(
+                text = title,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = colourTitleText,
+                textAlign = TextAlign.Start,
+                modifier = Modifier
+                    .testTag("Title"),
+                overflow = TextOverflow.Clip
+            )
+        }
     }
 
     @Composable
@@ -468,7 +474,6 @@ open class ActionButton(
                 modifier = Modifier
                     .testTag(tag),
             ){
-
                 Content()
             }
         }
