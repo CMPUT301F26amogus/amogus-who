@@ -25,6 +25,7 @@ import com.example.code.views.CampsiteDetailsView
 import com.example.code.views.CampsiteOwnerHomeView
 import com.example.code.views.EntrantHomeView
 import com.example.code.views.LotteriesView
+import com.example.code.views.LotteryWaitlistView // [5]
 import com.example.code.views.MapView
 import com.example.code.views.NotificationsView
 import com.example.code.views.MessagesView
@@ -72,6 +73,7 @@ object Routes {
     const val OWNER_CAMPSITES = "owner_campsites"
     const val OWNER_RESERVATIONS = "owner_reservations"
     const val OWNER_LOTTERIES = "owner_lotteries"
+    const val LOTTERY_WAITLIST = "lottery_waitlist" // [5]
     const val OWNER_SENT_NOTIFICATIONS = "owner_sent_notifications"
     const val ADD_EDIT_CAMPSITE = "add_edit_campsite"
 
@@ -130,6 +132,7 @@ fun App(id: String, model: Model) {
     val ownerCampsitesView = remember { OwnerCampsiteListView(model) }
     val ownerReservationsView = remember { OwnerReservationsView(model) }
     val ownerLotteriesView = remember { OwnerLotteriesView(model) }
+    val lotteryWaitlistView = remember { LotteryWaitlistView() } // [5]
     val ownerSentNotificationsView = remember { OwnerSentNotificationsView(model) }
     val addEditCampsiteView = remember { AddEditCampsite(model) }
     val addEditLotteryView = remember { AddEditLottery(model) }
@@ -201,6 +204,9 @@ fun App(id: String, model: Model) {
 
         model.addView(ownerLotteriesView)
         composable(Routes.OWNER_LOTTERIES) { ownerLotteriesView.ShowScreen(navController) }
+
+        model.addView(lotteryWaitlistView) // [5]
+        composable(Routes.LOTTERY_WAITLIST) { lotteryWaitlistView.ShowScreen(navController) } // [5]
 
         model.addView(ownerSentNotificationsView)
         composable(Routes.OWNER_SENT_NOTIFICATIONS) { ownerSentNotificationsView.ShowScreen(navController) }

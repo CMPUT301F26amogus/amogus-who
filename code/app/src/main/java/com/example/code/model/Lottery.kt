@@ -173,7 +173,7 @@ class Lottery(
      * @param deviceId device id of the entrant
      * @return their entry or null if theyre not on the waitlist
      */
-    fun entryFor(deviceId: String): WaitlistEntry? = waitlist.firstOrNull { it.id == deviceId }
+    fun entryFor(deviceId: String): WaitlistEntry? = waitlist.firstOrNull { it.deviceId == deviceId }
 
     // see [19] in Citation.md
     /**

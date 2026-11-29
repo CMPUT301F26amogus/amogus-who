@@ -1255,6 +1255,49 @@ class UserStoryTests {
     }
     /* END AI-generated implementation here [2]  */
 
+    // START citation [6]
+    // US 02.09.01
+    // as a campsite owner i want to view entrants on my campsite lottery waitlist
+    @Test
+    fun us_02_09_01_owner_views_lottery_waitlist() {
+        val lottery = createLottery(listOf(firstLotteryCampsite.id))
+        val entrants = listOf(
+            User(deviceId = "us-02-09-01-waiting-$deviceId", name = "US 02.09.01 Waiting Entrant"),
+            User(deviceId = "us-02-09-01-selected-$deviceId", name = "US 02.09.01 Selected Entrant"),
+        )
+        val entries = listOf(
+            WaitlistEntry(entrants[0].deviceId, lottery.id, EntryStatus.WAITING),
+            WaitlistEntry(entrants[1].deviceId, lottery.id, EntryStatus.SELECTED),
+        )
+        val waitlistTag = "lotteryWaitlist-${lottery.id}"
+        try {
+            entrants.forEach { await(usersRef.document(it.deviceId).set(it)) }
+            await(lotteryRef.document(lottery.id).update(
+                mapOf(
+                    "name" to "US 02.09.01 Lottery $deviceId",
+                    "waitlist" to entries,
+                    "entrantIds" to entrants.map { it.deviceId },
+                ),
+            ))
+            composeTestRule.waitUntil(10_000) {
+                composeTestRule.onAllNodesWithTag("Lotteries")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            composeTestRule.onNodeWithTag("Lotteries").performClick()
+            composeTestRule.onNodeWithTag("Header: Lotteries").assertIsDisplayed()
+            composeTestRule.onNodeWithTag(waitlistTag).performClick()
+            composeTestRule.onNodeWithTag("Header: Waitlist").assertIsDisplayed()
+            waitForText(entrants[0].name)
+            assertShown(entrants[0].name)
+            assertShown(entrants[1].name)
+            composeTestRule.onNodeWithText(EntryStatus.WAITING.toString()).assertIsDisplayed()
+            composeTestRule.onNodeWithText(EntryStatus.SELECTED.toString()).assertIsDisplayed()
+        } finally {
+            await(lotteryRef.document(lottery.id).delete())
+            entrants.forEach { await(usersRef.document(it.deviceId).delete()) }
+        }
+    } // END citation [6]
+
     /* The following function is from Anthropic, Claude Opus 5.5, "ok lets do # 17" (US 02.10.02), 2026-11-27
     */
     // US 02.10.02
@@ -1454,7 +1497,7 @@ class UserStoryTests {
             bookingStart = today.plusDays(30).toString(),
             bookingEnd = today.plusDays(35).toString(),
             numWinners = 1,
-            waitlist = seededEntrants.take(2).map { WaitlistEntry(id = it.deviceId, lotteryId = drawLotteryId()) },
+            waitlist = seededEntrants.take(2).map { WaitlistEntry(deviceId = it.deviceId, lotteryId = drawLotteryId()) },
         )
         await(lotteryRef.document(lottery.id).set(lottery))
         return lottery
@@ -1533,7 +1576,7 @@ class UserStoryTests {
             assertTrue("join never answered", done.await(10, TimeUnit.SECONDS))
             assertFalse(joined!!)
             val saved = await(lotteryRef.document(drawLotteryId()).get()).toObject(Lottery::class.java)!!
-            assertTrue(saved.waitlist.none { it.id == deviceId })
+            assertTrue(saved.waitlist.none { it.deviceId == deviceId })
         } finally {
             deleteDrawLottery()
         }
@@ -1546,7 +1589,7 @@ class UserStoryTests {
         try {
             seedDrawLottery(registrationEndDaysFromNow = -1)
             val drawn = runAutomaticDrawFrom(seededEntrants[0].deviceId)
-            val winner = drawn.waitlist.single { it.status == EntryStatus.SELECTED }.id
+            val winner = drawn.waitlist.single { it.status == EntryStatus.SELECTED }.deviceId
 
             waitForNotificationTo(winner, "You won the Pine Test lottery")
             val sent = await(notificationRef.whereEqualTo("entrantId", winner).get()).documents
@@ -1565,7 +1608,7 @@ class UserStoryTests {
         try {
             seedDrawLottery(registrationEndDaysFromNow = -1)
             val drawn = runAutomaticDrawFrom(seededEntrants[0].deviceId)
-            val loser = drawn.waitlist.single { it.status == EntryStatus.NOT_SELECTED }.id
+            val loser = drawn.waitlist.single { it.status == EntryStatus.NOT_SELECTED }.deviceId
 
             waitForNotificationTo(loser, "You were not selected in the Pine Test lottery")
             assertTrue(myNotifications(loser).none { "You won" in it })
@@ -1645,7 +1688,7 @@ class LotteryWinUserStoryTests {
         bookingStart = today.minusDays(1).toString(),
         bookingEnd = today.plusDays(10).toString(),
         numWinners = 1,
-        waitlist = listOf(WaitlistEntry(id = deviceId, lotteryId = lotteryId, status = EntryStatus.SELECTED)),
+        waitlist = listOf(WaitlistEntry(deviceId = deviceId, lotteryId = lotteryId, status = EntryStatus.SELECTED)),
     )
 
     private lateinit var model: Model

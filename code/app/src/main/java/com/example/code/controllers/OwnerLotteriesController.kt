@@ -2,6 +2,7 @@ package com.example.code.controllers
 
 import Model
 import androidx.navigation.NavController
+import com.example.code.Routes // [5]
 import com.example.code.Routes.ADD_EDIT_LOTTERY
 import com.example.code.model.Lottery
 
@@ -38,6 +39,8 @@ class OwnerLotteriesController(
      * @param lottery the lottery needed to call Lottery class methods
      */
     fun onWaitlist(navController: NavController, lottery: Lottery) {
-
+        model.settTheLottery(lottery) { // [5]
+            navController.navigate(Routes.LOTTERY_WAITLIST) // [5]
+        } // [5]
     }
 }
