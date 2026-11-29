@@ -1176,6 +1176,28 @@ open class Model: ModelUpdater<View>{
     }
 
     /**
+     * draws every open lottery whose registration period is over (US 02.05.01)
+     *
+     * theres no server, so App calls this when the app starts and whichever device
+     * gets there first does the draw. drawLotteryWinner runs in a transaction and
+     * refuses lotteries that are already drawn, so a lottery is never drawn twice
+     *
+     * @param onResult gets how many lotteries were ready to draw
+     */
+    fun drawEndedLotteries(onResult: (Int) -> Unit = {}) {
+        lotteryRef.whereEqualTo("status", LotteryStatus.OPEN.name).get()
+            .addOnSuccessListener { snapshot ->
+                val ended = snapshot.documents
+                    .mapNotNull { it.toObject(Lottery::class.java) }
+                    .filter { it.registrationEndedOn() }
+                // another device might draw it first, thats fine the transaction just fails here
+                ended.forEach { drawLotteryWinner(it.id) { } }
+                onResult(ended.size)
+            }
+            .addOnFailureListener { onResult(0) }
+    }
+
+    /**
      * draws the winners of a lottery from the entrants still waiting
      *
      * the lottery has to be OPEN and its registration period has to be over
@@ -1190,8 +1212,8 @@ open class Model: ModelUpdater<View>{
     ) {
         val lotteryDocument = lotteryRef.document(lotId)
 
-        // returns the winners and the people who didnt win
-        db.runTransaction<Pair<List<String>, List<String>>> { transaction ->
+        // returns the winners, the people who didnt win, and the lottery for its owner and name
+        db.runTransaction<Triple<List<String>, List<String>, Lottery>> { transaction ->
             val snapshot = transaction.get(lotteryDocument)
             val lottery = snapshot.toObject(Lottery::class.java)
             if (!snapshot.exists() || lottery == null) throw Exception("Lottery not found")
@@ -1215,16 +1237,21 @@ open class Model: ModelUpdater<View>{
                 "status", LotteryStatus.DRAWN.name,
                 "winnerIds", winnerIds
             )
-            Pair(winnerIds, waiting.map { it.id }.filter { it !in winnerSet })
+            Triple(winnerIds, waiting.map { it.id }.filter { it !in winnerSet }, lottery)
         }
-            .addOnSuccessListener { (winners, others) ->
+            .addOnSuccessListener { (winners, others, lottery) ->
                 // only the device whose transaction went through gets here, so nobody is notified twice
-                // the owner drawing is the sender so it shows in their sent notifications (US 02.10.02)
+                // any device can do the automatic draw, so the lotterys owner is the sender not this device
+                // so it shows in the owners sent notifications (US 02.10.02)
+                val sender = lottery.ownerId.firstOrNull() ?: ""
+                val which = if (lottery.name.isBlank()) "the lottery" else "the ${lottery.name} lottery"
+                // US 01.03.01
                 winners.forEach {
-                    notifyUser("You won the lottery, you can book your dates now", it, currentDeviceId, lotId)
+                    notifyUser("You won $which, you can book your dates now", it, sender, lotId)
                 }
+                // US 01.03.02
                 others.forEach {
-                    notifyUser("You were not selected in the lottery this time", it, currentDeviceId, lotId)
+                    notifyUser("You were not selected in $which this time", it, sender, lotId)
                 }
                 onResult(Result.success(winners))
                 notifyViews()
@@ -1249,7 +1276,7 @@ open class Model: ModelUpdater<View>{
      * a waitlistCapacity of 0 or less means no limit
      *
      * @param lottery Target lottery to join
-     * @param onResult true if joined successfully, false if full, already joined, or failed
+     * @param onResult true if joined successfully, false if full, already joined, registration is closed, or failed
      */
     fun joinWaitlist(lottery: Lottery, onResult: (Boolean) -> Unit) {
         val lotteryDoc = lotteryRef.document(lottery.id)
@@ -1261,6 +1288,10 @@ open class Model: ModelUpdater<View>{
             val current = snapshot.toObject(Lottery::class.java) ?: return@runTransaction false
             val entries = current.waitlist
 
+            // lotteries are drawn automatically once registration ends, so no joining after that (US 02.05.01)
+            if (current.status != LotteryStatus.OPEN || !current.registrationOpenOn()) {
+                return@runTransaction false // registration closed or already drawn
+            }
             if (entries.any { it.id == currentDeviceId }) return@runTransaction false // already joined
             if (current.waitlistCapacity > 0 && entries.size >= current.waitlistCapacity) {
                 return@runTransaction false // waitlist is full
