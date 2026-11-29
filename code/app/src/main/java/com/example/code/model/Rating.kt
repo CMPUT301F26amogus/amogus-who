@@ -11,9 +11,7 @@ package com.example.code.model
 data class Rating(
     val userId: String,
     val campsiteId: String,
-    val title: String = "",
-    val review: String = "",
-    val score: Int
+    val score: Int,
 ) {
     init {
         require(userId.isNotBlank()) { "User ID must not be blank" }

@@ -11,6 +11,10 @@ enum class LotteryStatus {
 
     /** registration is over and winners are being drawn */
     DRAWN,
-    /** no longer accepting new entries */
-    INACTIVE
+
+    /** winners pick their dates first come first served */
+    BOOKING,
+
+    /** booking period is over */
+    CLOSED,
 }
