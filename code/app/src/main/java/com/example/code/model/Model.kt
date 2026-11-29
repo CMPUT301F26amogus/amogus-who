@@ -1,7 +1,6 @@
 import android.util.Log
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.Firebase
-import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.Exclude
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.firestore
@@ -183,6 +182,11 @@ open class Model: ModelUpdater<View>{
      * Otherwise this returns user as an object
      */
     fun getUserObj(deviceId: String = currentDeviceId, onResult: (User?) -> Unit) {
+        // firestore throws on a blank document id, eg a waitlist entry saved before the deviceId rename
+        if (deviceId.isBlank()) {
+            onResult(null)
+            return
+        }
         usersRef.document(deviceId).get()
             .addOnSuccessListener { snapshot ->
                 if (snapshot.exists()) {
@@ -1225,10 +1229,10 @@ open class Model: ModelUpdater<View>{
             val waiting = lottery.waitlist.filter { it.status == EntryStatus.WAITING }
 
             // fewer entrants than winners means everyone wins, take() just returns them all
-            val winnerIds = waiting.shuffled().take(lottery.numWinners).map { it.id }
+            val winnerIds = waiting.shuffled().take(lottery.numWinners).map { it.deviceId }
             val winnerSet = winnerIds.toSet()
             waiting.forEach {
-                it.status = if (it.id in winnerSet) EntryStatus.SELECTED else EntryStatus.NOT_SELECTED
+                it.status = if (it.deviceId in winnerSet) EntryStatus.SELECTED else EntryStatus.NOT_SELECTED
             }
 
             transaction.update(
@@ -1237,7 +1241,7 @@ open class Model: ModelUpdater<View>{
                 "status", LotteryStatus.DRAWN.name,
                 "winnerIds", winnerIds
             )
-            Triple(winnerIds, waiting.map { it.id }.filter { it !in winnerSet }, lottery)
+            Triple(winnerIds, waiting.map { it.deviceId }.filter { it !in winnerSet }, lottery)
         }
             .addOnSuccessListener { (winners, others, lottery) ->
                 // only the device whose transaction went through gets here, so nobody is notified twice
@@ -1292,13 +1296,13 @@ open class Model: ModelUpdater<View>{
             if (current.status != LotteryStatus.OPEN || !current.registrationOpenOn()) {
                 return@runTransaction false // registration closed or already drawn
             }
-            if (entries.any { it.id == currentDeviceId }) return@runTransaction false // already joined
+            if (entries.any { it.deviceId == currentDeviceId }) return@runTransaction false // already joined
             if (current.waitlistCapacity > 0 && entries.size >= current.waitlistCapacity) {
                 return@runTransaction false // waitlist is full
             }
 
             val newEntry = WaitlistEntry(
-                id = currentDeviceId,
+                deviceId = currentDeviceId,
                 lotteryId = lottery.id,
                 status = EntryStatus.WAITING
             )
@@ -1341,7 +1345,7 @@ open class Model: ModelUpdater<View>{
             val entries = snapshot.toObject(Lottery::class.java)?.waitlist ?: emptyList()
             transaction.update(
                 lotteryDoc,
-                "waitlist", entries.filter { it.id != currentDeviceId },
+                "waitlist", entries.filter { it.deviceId != currentDeviceId },
                 "entrantIds", FieldValue.arrayRemove(currentDeviceId)
             )
             null
@@ -1388,7 +1392,7 @@ open class Model: ModelUpdater<View>{
     // see [19] in Citation.md
     private fun withMyStatus(lottery: Lottery, status: EntryStatus): List<WaitlistEntry> =
         lottery.waitlist.map {
-            if (it.id == currentDeviceId) WaitlistEntry(id = it.id, lotteryId = it.lotteryId, status = status) else it
+            if (it.deviceId == currentDeviceId) WaitlistEntry(deviceId = it.deviceId, lotteryId = it.lotteryId, status = status) else it
         }
 
     fun getWaitlist(lottery: Lottery, onResult: (Result<List<WaitlistEntry>>) -> Unit) {
@@ -2073,7 +2077,7 @@ open class Model: ModelUpdater<View>{
 
                 val waitingEntrantIds = lottery.waitlist
                     .filter { it.status == EntryStatus.WAITING }
-                    .map { it.id }
+                    .map { it.deviceId }
                     .distinct()
 
                 waitingEntrantIds.forEach { entrantId ->

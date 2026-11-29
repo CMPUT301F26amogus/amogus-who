@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag // [6]
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -54,7 +55,6 @@ class OwnerLotteriesView(model : Model) : View() {
     val drawnStatusColor = Color(0xffe2dde6)
     val controller by lazy { OwnerLotteriesController(model = model) }
 
-    // modify to pull real lotteries from model
     var lotteries by mutableStateOf<List<Lottery>>(emptyList()) // [4]
 
     override fun update(model: Model) {
@@ -225,7 +225,8 @@ class OwnerLotteriesView(model : Model) : View() {
                 Spacer(modifier = Modifier.weight(1f))
 
                 ExtendedFloatingActionButton(
-                    onClick = { controller.onWaitlist(navController, Lottery()) },
+                    modifier = Modifier.testTag("lotteryWaitlist-${lottery.id}"), // [6]
+                    onClick = { controller.onWaitlist(navController, lottery) }, // [5]
                     shape = CircleShape,
                     containerColor = cardAccent,
                     contentColor = primaryTextColor,
