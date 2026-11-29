@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -59,12 +60,8 @@ class CampsiteDetailsView(M:Model): View() {
             model.getUserObj(
                 deviceId = campsiteToView!!.ownerId
             ) { result ->
-                if (result != null) {
-                    ownerName = result.name
-                }
-                else {
-                    ownerName = "Owner Name"
-                }
+                ownerName =
+                    result?.name ?: "Owner Name"
             }
         }
         if (campsite == null || campsite.lotteryId.isBlank()) {
@@ -138,23 +135,36 @@ class CampsiteDetailsView(M:Model): View() {
                                     .fillMaxWidth()
                                     .background(light)
                             ) {
-                                IconButton(
-                                    onPress = { },
-                                    fillColour = primaryPurple,
-                                    textColor = secondaryPurple,
-                                    label = if (campsiteToView != null && campsiteToView!!.averageRating != null)
+                                Row(modifier = Modifier.padding(5.dp)) {
+                                    Column {
+                                        Text(
+                                            text = "Rating: ",
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = primaryGreenColor,
+                                        )
+                                        Text(
+                                            text = "Reviews >",
+                                            fontSize = 10.sp,
+                                            )
+                                    }
+                                    IconButton(
+                                        onPress = { },
+                                        fillColour = primaryPurple,
+                                        textColor = secondaryPurple,
+                                        label = if (campsiteToView != null && campsiteToView!!.averageRating != null)
                                         {campsiteToView!!.ratingText}
                                         else {"0.0"},
-                                    icon = {
-                                        Icon(
-                                            imageVector = Icons.Filled.Star,
-                                            contentDescription = "star",
-                                            tint = secondaryPurple
-                                        )
-                                    },
-                                    tag = "Rating"
-                                ).Draw()
-
+                                        icon = {
+                                            Icon(
+                                                imageVector = Icons.Filled.Star,
+                                                contentDescription = "star",
+                                                tint = secondaryPurple
+                                            )
+                                        },
+                                        tag = "Rating"
+                                    ).Draw()
+                                }
                             }
                             Row(modifier = Modifier
                                 .fillMaxWidth()
