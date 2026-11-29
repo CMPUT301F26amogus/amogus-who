@@ -182,6 +182,11 @@ open class Model: ModelUpdater<View>{
      * Otherwise this returns user as an object
      */
     fun getUserObj(deviceId: String = currentDeviceId, onResult: (User?) -> Unit) {
+        // firestore throws on a blank document id, eg a waitlist entry saved before the deviceId rename
+        if (deviceId.isBlank()) {
+            onResult(null)
+            return
+        }
         usersRef.document(deviceId).get()
             .addOnSuccessListener { snapshot ->
                 if (snapshot.exists()) {
@@ -974,7 +979,10 @@ open class Model: ModelUpdater<View>{
                     content = "You have been invited to add your campsite to a lottery.",
                     userId = invitedOwnerId,
                     ownerId = currentDeviceId,
-                    lotteryId = lotteryId
+                    lotteryId = lotteryId,
+                    // has accept and deny buttons on the notifications screen
+                    type = NotificationType.LOTTERY_INVITE,
+                    campsiteId = campsiteId,
                 )
                 notifyViews()
                 onResult(Result.success(Unit))
@@ -1015,6 +1023,34 @@ open class Model: ModelUpdater<View>{
         batch.update(inviteDoc, "status", "ACCEPTED")
 
         batch.commit()
+            .addOnSuccessListener {
+                notifyViews()
+                onResult(Result.success(Unit))
+            }
+            .addOnFailureListener { onResult(Result.failure(it)) }
+    }
+
+    /**
+     * declines a lottery invite for the current owner, so their campsite isnt added
+     *
+     * @param lotteryId id of the lottery
+     * @param onResult success or failure
+     */
+    fun declineLotteryInvite(
+        lotteryId: String,
+        onResult: (Result<Unit>) -> Unit = {}
+    ) {
+        if (currentDeviceId.isBlank()) {
+            onResult(Result.failure(IllegalStateException("No device id set")))
+            return
+        }
+        if (lotteryId.isBlank()) {
+            onResult(Result.failure(IllegalArgumentException("Lottery ID is required")))
+            return
+        }
+
+        lotteryRef.document(lotteryId).collection("invites").document(currentDeviceId)
+            .update("status", "DECLINED")
             .addOnSuccessListener {
                 notifyViews()
                 onResult(Result.success(Unit))
@@ -1144,6 +1180,28 @@ open class Model: ModelUpdater<View>{
     }
 
     /**
+     * draws every open lottery whose registration period is over (US 02.05.01)
+     *
+     * theres no server, so App calls this when the app starts and whichever device
+     * gets there first does the draw. drawLotteryWinner runs in a transaction and
+     * refuses lotteries that are already drawn, so a lottery is never drawn twice
+     *
+     * @param onResult gets how many lotteries were ready to draw
+     */
+    fun drawEndedLotteries(onResult: (Int) -> Unit = {}) {
+        lotteryRef.whereEqualTo("status", LotteryStatus.OPEN.name).get()
+            .addOnSuccessListener { snapshot ->
+                val ended = snapshot.documents
+                    .mapNotNull { it.toObject(Lottery::class.java) }
+                    .filter { it.registrationEndedOn() }
+                // another device might draw it first, thats fine the transaction just fails here
+                ended.forEach { drawLotteryWinner(it.id) { } }
+                onResult(ended.size)
+            }
+            .addOnFailureListener { onResult(0) }
+    }
+
+    /**
      * draws the winners of a lottery from the entrants still waiting
      *
      * the lottery has to be OPEN and its registration period has to be over
@@ -1158,8 +1216,8 @@ open class Model: ModelUpdater<View>{
     ) {
         val lotteryDocument = lotteryRef.document(lotId)
 
-        // returns the winners and the people who didnt win
-        db.runTransaction<Pair<List<String>, List<String>>> { transaction ->
+        // returns the winners, the people who didnt win, and the lottery for its owner and name
+        db.runTransaction<Triple<List<String>, List<String>, Lottery>> { transaction ->
             val snapshot = transaction.get(lotteryDocument)
             val lottery = snapshot.toObject(Lottery::class.java)
             if (!snapshot.exists() || lottery == null) throw Exception("Lottery not found")
@@ -1183,16 +1241,21 @@ open class Model: ModelUpdater<View>{
                 "status", LotteryStatus.DRAWN.name,
                 "winnerIds", winnerIds
             )
-            Pair(winnerIds, waiting.map { it.deviceId }.filter { it !in winnerSet })
+            Triple(winnerIds, waiting.map { it.deviceId }.filter { it !in winnerSet }, lottery)
         }
-            .addOnSuccessListener { (winners, others) ->
+            .addOnSuccessListener { (winners, others, lottery) ->
                 // only the device whose transaction went through gets here, so nobody is notified twice
-                // the owner drawing is the sender so it shows in their sent notifications (US 02.10.02)
+                // any device can do the automatic draw, so the lotterys owner is the sender not this device
+                // so it shows in the owners sent notifications (US 02.10.02)
+                val sender = lottery.ownerId.firstOrNull() ?: ""
+                val which = if (lottery.name.isBlank()) "the lottery" else "the ${lottery.name} lottery"
+                // US 01.03.01
                 winners.forEach {
-                    notifyUser("You won the lottery, you can book your dates now", it, currentDeviceId, lotId)
+                    notifyUser("You won $which, you can book your dates now", it, sender, lotId)
                 }
+                // US 01.03.02
                 others.forEach {
-                    notifyUser("You were not selected in the lottery this time", it, currentDeviceId, lotId)
+                    notifyUser("You were not selected in $which this time", it, sender, lotId)
                 }
                 onResult(Result.success(winners))
                 notifyViews()
@@ -1217,7 +1280,7 @@ open class Model: ModelUpdater<View>{
      * a waitlistCapacity of 0 or less means no limit
      *
      * @param lottery Target lottery to join
-     * @param onResult true if joined successfully, false if full, already joined, or failed
+     * @param onResult true if joined successfully, false if full, already joined, registration is closed, or failed
      */
     fun joinWaitlist(lottery: Lottery, onResult: (Boolean) -> Unit) {
         val lotteryDoc = lotteryRef.document(lottery.id)
@@ -1229,6 +1292,10 @@ open class Model: ModelUpdater<View>{
             val current = snapshot.toObject(Lottery::class.java) ?: return@runTransaction false
             val entries = current.waitlist
 
+            // lotteries are drawn automatically once registration ends, so no joining after that (US 02.05.01)
+            if (current.status != LotteryStatus.OPEN || !current.registrationOpenOn()) {
+                return@runTransaction false // registration closed or already drawn
+            }
             if (entries.any { it.deviceId == currentDeviceId }) return@runTransaction false // already joined
             if (current.waitlistCapacity > 0 && entries.size >= current.waitlistCapacity) {
                 return@runTransaction false // waitlist is full
@@ -1860,16 +1927,22 @@ open class Model: ModelUpdater<View>{
      * @param userId The user to send the notification to
      * @param ownerId Device id of the owner sending the notification, or blank if system-sent
      * @param lotteryId Id of the lottery this notification is about, or blank if not about one
+     * @param type what kind of notification it is, INFO unless it needs buttons like a lottery invite
+     * @param campsiteId the campsite a lottery invite is for, blank otherwise
      */
     fun notifyUser(
         content: String,
         userId: String,
         ownerId: String = "",
         lotteryId: String = "",
+        type: NotificationType = NotificationType.INFO,
+        campsiteId: String = "",
     ) {
         // getUserObj is async so everything that needs the user has to happen inside the callback
         getUserObj(userId) { user ->
-            if (user == null || !user.notificationsEnabled) return@getUserObj
+            if (user == null) return@getUserObj
+            // opting out only stops info messages, an invite needs an answer so it always goes through
+            if (!user.notificationsEnabled && type == NotificationType.INFO) return@getUserObj
 
             val doc = notificationRef.document()
             val newNotification = Notification(
@@ -1881,6 +1954,8 @@ open class Model: ModelUpdater<View>{
                 timestamp = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)
                     .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
                 lotteryId = lotteryId,
+                type = type,
+                campsiteId = campsiteId,
             )
 
             doc.set(newNotification).addOnSuccessListener {
@@ -1910,6 +1985,29 @@ open class Model: ModelUpdater<View>{
             .addOnFailureListener {
                 onResult(emptyList())
             }
+    }
+
+    /**
+     * deletes one of the current users notifications, like an invite once its been answered
+     *
+     * also takes its id off the users notifications list
+     *
+     * @param notification the notification to delete
+     * @param onResult true if it was deleted
+     */
+    fun deleteNotification(notification: Notification, onResult: (Boolean) -> Unit = {}) {
+        if (notification.id.isBlank()) {
+            onResult(false)
+            return
+        }
+        notificationRef.document(notification.id).delete()
+            .addOnSuccessListener {
+                usersRef.document(notification.entrantId)
+                    .update("notifications", FieldValue.arrayRemove(notification.id))
+                notifyViews()
+                onResult(true)
+            }
+            .addOnFailureListener { onResult(false) }
     }
 
     /**

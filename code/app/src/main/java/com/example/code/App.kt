@@ -224,5 +224,9 @@ fun App(id: String, model: Model) {
 
     // the views are registered above, so give them their data once now.
     // otherwise update() only runs after something changes and screens start out empty
-    LaunchedEffect(start) { model.loadViews() }
+    LaunchedEffect(start) {
+        model.loadViews()
+        // lotteries are drawn automatically once registration ends (US 02.05.01)
+        model.drawEndedLotteries()
+    }
 }

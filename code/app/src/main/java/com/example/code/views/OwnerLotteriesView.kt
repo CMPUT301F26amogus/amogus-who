@@ -38,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.code.controllers.OwnerLotteriesController
+import com.example.code.model.EntryStatus
 import com.example.code.model.Lottery
 import com.example.code.model.LotteryStatus
 import com.example.code.model.WaitlistEntry
@@ -178,7 +179,8 @@ class OwnerLotteriesView(model : Model) : View() {
 
                     SiteInfoBox(
                         info = "Winners",
-                        data = 0.toString(),    // TODO: needs a method to obtain the list of winners
+                        // winners are SELECTED once the lottery is drawn automatically (US 02.05.01)
+                        data = lottery.waitlist.count { it.status == EntryStatus.SELECTED }.toString(),
                     )
 
                     Spacer(

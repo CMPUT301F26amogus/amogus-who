@@ -5,7 +5,6 @@ import androidx.navigation.NavController
 import com.example.code.Routes // [5]
 import com.example.code.Routes.ADD_EDIT_LOTTERY
 import com.example.code.model.Lottery
-import com.example.code.model.LotteryStatus
 
 class OwnerLotteriesController(
     private val model: Model
@@ -21,20 +20,6 @@ class OwnerLotteriesController(
 
     fun onNewLottery(navController: NavController) {
         onEditLottery(navController, null)
-    }
-
-    /**
-     * Draw winner for a lottery
-     */
-    fun onLotteryActionClick(lottery: Lottery) {
-        if (lottery.status == LotteryStatus.OPEN) {
-            model.drawLotteryWinner(lottery.id) { }
-
-        }
-    }
-
-    fun onDrawLottery() {
-
     }
 
     /**
