@@ -2,7 +2,6 @@ package com.example.code.views
 
 import Model
 import View
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,29 +10,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.code.controllers.OwnerEditCampsiteController
-import com.example.code.model.AvailabilitySchedule
+import com.example.code.Controllers.OwnerEditCampsiteController
 import com.example.code.model.Campsite
 import com.example.code.ui.theme.CodeTheme
 
-class AddEditCampsite (model: Model): View(), InputFieldFunctions {
+class AddEditCampsite (model: Model, val isEdit: Boolean = false): View(), InputFieldFunctions {
 
     val controller = OwnerEditCampsiteController(model)
 
@@ -51,15 +41,11 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
         .background(color = creamBG)
         .padding(15.dp).width(135.dp)
 
-    // state so the screen redraws and resets its fields when update picks a different campsite
-    var oldCampsite : Campsite? by mutableStateOf(null)
+    var oldCampsite : Campsite? = null
     var campsiteName : String = ""
     var parkName : String = ""
 
     var campDescription : String = ""
-
-    // rules and policies entrants have to agree to before reserving (US 02.11.01)
-    var rules : String = ""
 
     var address : String = ""
 
@@ -73,54 +59,35 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
 
 //    var tags : String = ""
 
-    var headerName by mutableStateOf("")
+    var headerName = if (isEdit) {"Edit Campsite"} else { "Add Campsite" }
 
     override fun update(model: Model) {
         val tempCampsite = model.gettTempCampsite()
         oldCampsite = tempCampsite
-        if (tempCampsite != null){
+        if (tempCampsite != null && isEdit){
             oldCampsite = tempCampsite
             campsiteName = tempCampsite.name
             campDescription = tempCampsite.description
-            rules = tempCampsite.rulesAndPolicy
             parkName = tempCampsite.location
             maxGuests = tempCampsite.maxOccupancy.toString()
             pricePerNight = tempCampsite.pricePerNight.toString()
-            // the saved booking period goes back in the boxes so editing shows it, see [39] in Citation.md
-            bookingPeriodStart = controller.toDateField(tempCampsite.availability.openNights.getOrNull(0))
-            bookingPeriodEnd = controller.toDateField(tempCampsite.availability.openNights.getOrNull(1))
-            headerName = "Edit Campsite"
         }
         else {
             clear()
-            headerName = "Add Campsite"
         }
     }
 
     @Composable
     public fun ShowScreen(navController: NavController) {
-        // keyed on the campsite so picking a different one starts the fields over from it
-        // but redrawing the same one keeps what was typed
-        key(oldCampsite?.id) {
-            Form(navController)
-        }
-    }
 
-    @Composable
-    private fun Form(navController: NavController) {
-
-        val context = LocalContext.current
-
-        // remembered so typing isnt lost when the screen redraws or the phone rotates
-        val campsiteNameState = rememberTextFieldState(campsiteName)
-        val parkNameState = rememberTextFieldState(parkName)
-        val campDescriptionState = rememberTextFieldState(campDescription)
-        val rulesState = rememberTextFieldState(rules)
-        val addressState = rememberTextFieldState(address)
-        val maxGuestsState = rememberTextFieldState(maxGuests)
-        val pricePerNightState = rememberTextFieldState(pricePerNight)
-        val bookingPeriodStartState = rememberTextFieldState(bookingPeriodStart)
-        val bookingPeriodEndState = rememberTextFieldState(bookingPeriodEnd)
+        val campsiteNameState = TextFieldState(campsiteName)
+        val parkNameState = TextFieldState(parkName)
+        val campDescriptionState = TextFieldState(campDescription)
+        val addressState = TextFieldState(address)
+        val maxGuestsState = TextFieldState(maxGuests)
+        val pricePerNightState = TextFieldState(pricePerNight)
+        val bookingPeriodStartState = TextFieldState("")
+        val bookingPeriodEndState = TextFieldState("")
 
         Column() {
             Row() {
@@ -134,7 +101,6 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                 Modifier
                 .fillMaxWidth()
                 .weight(1f).background(secondaryGreenColor)
-                    .verticalScroll(rememberScrollState())
             ) {
                 // Campsite name input field
                 Row(
@@ -169,17 +135,6 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                         fieldModifier
                     )
                 } // end of description input
-
-                // rules and policies input field (US 02.11.01)
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    StringField(
-                        rulesState,
-                        "Rules & Policies",
-                        fieldModifier.testTag("campsiteRulesInputField")
-                    )
-                }
 
                 Spacer(modifier = Modifier.height(10.dp))
 
@@ -247,7 +202,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                 Row() {
                     Button(
                         onClick = {
-                            controller.onCancel(navController)
+                            clear()
                         },
                         modifier = Modifier
                             .padding(horizontal = 20.dp)
@@ -257,67 +212,31 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                     }
                     Button(
                         onClick = {
-                            val name = campsiteNameState.text.toString().trim()
-                            val description = campDescriptionState.text.toString().trim()
-                            val rulesAndPolicy = rulesState.text.toString().trim()
-                            val location = addressState.text.toString().trim()
-                                .ifBlank { parkNameState.text.toString().trim() }
 
-                            val maxOccupancy = maxGuestsState.text.toString().toIntOrNull()
-                            val pricePerNight = pricePerNightState.text.toString().toDoubleOrNull()
-
-                            if (name.isBlank()) {
-                                Toast.makeText(context, "Campsite name is required", Toast.LENGTH_SHORT).show()
-                                return@Button
-                            }
-                            if (maxOccupancy == null || maxOccupancy <= 0) {
-                                Toast.makeText(context, "Max guests must be at least 1", Toast.LENGTH_SHORT).show()
-                                return@Button
-                            }
-                            if (pricePerNight == null || pricePerNight < 0) {
-                                Toast.makeText(context, "Enter a valid price per night", Toast.LENGTH_SHORT).show()
-                                return@Button
-                            }
-                            // see [39] in Citation.md
-                            // without a booking period lottery winners have no dates to pick
-                            val bookingOpen = bookingPeriodStartState.text.toString()
-                            val bookingEnd = bookingPeriodEndState.text.toString()
-                            controller.bookingPeriodError(bookingOpen, bookingEnd)?.let {
-                                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
-                                return@Button
-                            }
-                            val bookingPeriod = controller.bookingPeriod(bookingOpen, bookingEnd)
-
-                            if (oldCampsite != null) {
+                            if ( oldCampsite != null) {  //  we are editing a campsite
+                                //  call Controller to call editCampsite()
                                 controller.onEditCampsite(
                                     navController,
                                     oldCampsite!!,
-                                    updates = mapOf(
-                                        "name" to name,
-                                        "location" to location,
-                                        "description" to description,
-                                        "rulesAndPolicy" to rulesAndPolicy,
-                                        "maxOccupancy" to maxOccupancy,
-                                        "pricePerNight" to pricePerNight,
-                                        "availability.openNights" to bookingPeriod,
+                                    newName = campsiteNameState.text.toString(),
+                                    newLocation = addressState.text.toString(),
+                                    newDescription = campDescriptionState.text.toString(),
+                                    newMaxOccupants = maxGuestsState.text.toString().toInt(),
+                                    newPrice = pricePerNightState.text.toString().toDouble()
                                     )
-                                ) { success, error ->
-                                    if (success) {
-                                        Toast.makeText(context, "Campsite Updated", Toast.LENGTH_SHORT).show()
-                                    } else {
-                                        Toast.makeText(context, error ?: "Update failed", Toast.LENGTH_SHORT).show()
-                                    }
-                                }
-                            } else {
-                                controller.onAddCampsite(
-                                    navController, name, location, description, maxOccupancy, pricePerNight,
-                                    // the Bookings Open/End boxes saved as YYYY-MM-DD so search and lottery winners can use them
-                                    AvailabilitySchedule(bookingPeriod, emptyList()),
-                                    rulesAndPolicy
-                                ) { success ->
-                                    val message = if (success) "Campsite registered" else "Could not register the campsite"
-                                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                                }
+                            }
+                            else {  //  we are registering a brand-new campsite
+                                //  call Controller to call newCampsite()
+                                val newCampsite = Campsite(
+                                    id = "",
+                                    ownerId = "",
+                                    name = campsiteNameState.text.toString(),
+                                    location = addressState.text.toString(),
+                                    description = campDescriptionState.text.toString(),
+                                    maxOccupancy = maxGuestsState.text.toString().toInt(),
+                                    pricePerNight = pricePerNightState.text.toString().toDouble(),
+                                    )
+                                controller.onAddCampsite(navController, newCampsite)
                             }
                             // call Controller to navController to pop
                         },
@@ -345,12 +264,9 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
         campsiteName = ""
         parkName = ""
         campDescription = ""
-        rules = ""
         address = ""
         maxGuests = ""
         pricePerNight = ""
-        bookingPeriodStart = ""
-        bookingPeriodEnd = ""
     }
 }
 
@@ -358,7 +274,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
 @Composable
 fun AddCampsiteViewPreview() {
     val m = Model()
-    val mp = AddEditCampsite(m)
+    val mp = AddEditCampsite(m, false)
     CodeTheme {
         (
                 mp.ShowScreen(rememberNavController())

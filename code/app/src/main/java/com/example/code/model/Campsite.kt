@@ -1,8 +1,5 @@
 package com.example.code.model
 
-import com.google.firebase.firestore.Exclude
-import java.util.Locale
-
 /**
  * a campsite listed by an owner
  *
@@ -26,18 +23,18 @@ import java.util.Locale
 class Campsite(
     var id: String="site-1",
     val ownerId: String="owner-1",
-    name: String= "Campsite",
+    name: String="Campsite",
     var location: String="",
-    var lotteryId: String = "",
+    var lottery: Lottery = Lottery(),
     maxOccupancy: Int=1,
     pricePerNight: Double=0.0,
     var description: String = "",
     var rulesAndPolicy: String = "",
     var imageUrl: String? = null,
     amenities: List<String> = emptyList(),
-    tags: List<String> = emptyList(),
+    tags: Set<String> = emptySet(),
     val availability: AvailabilitySchedule = AvailabilitySchedule(),
-    ratings: List<Rating> = emptyList(),
+    ratings: Collection<Rating> = emptyList(),
 ) {
     /* Gemini 3.6 Flash
      * "There seem to be a ton of files in the test suite that also have build errors, please go through them and apply a fix."
@@ -78,17 +75,9 @@ class Campsite(
     var amenities: List<String> = cleanAmenities(amenities)
         set(value) { field = cleanAmenities(value) }
 
-    /**
-     * tags in lowercase with blanks and duplicates dropped so filtering by tag doesnt care about caps
-     *
-     * a list not a set since firestore cant save or load sets
-     */
-    var tags: List<String> = cleanTags(tags)
+    /** tags in lowercase so filtering by tag doesnt care about caps */
+    var tags: Set<String> = cleanTags(tags)
         set(value) { field = cleanTags(value) }
-
-    var tagList: List<String>
-        get() = tags.toList()
-        set(value) { tags = value }
 
     // one rating per user keyed by user id
     private val _ratings = mutableMapOf<String, Rating>()
@@ -98,23 +87,16 @@ class Campsite(
     }
 
     /** every rating with one per user */
-    @get:Exclude
     val ratings: List<Rating>
         get() = _ratings.values.toList()
 
     /** how many people rated it */
-    @get:Exclude
     val ratingCount: Int
         get() = _ratings.size
 
     /** average score or null when nobody has rated it yet */
-    @get:Exclude
     val averageRating: Double?
         get() = if (_ratings.isEmpty()) null else _ratings.values.map { it.score }.average()
-
-    @get:Exclude
-    val ratingText: String
-        get() = averageRating?.let { String.format(Locale.US, "%.1f", it) } ?: "No ratings yet"
 
     /**
      * checks if a group fits
@@ -123,15 +105,6 @@ class Campsite(
      * @return true if guests is between 1 and [maxOccupancy]
      */
     fun canHold(guests: Int): Boolean = guests in 1..maxOccupancy
-
-    /**
-     * checks if the owner wrote rules entrants have to agree to before reserving (US 02.11.01)
-     *
-     * not called isSomething or getSomething so firestore doesnt try to save it
-     *
-     * @return true if [rulesAndPolicy] isnt blank
-     */
-    fun hasRules(): Boolean = rulesAndPolicy.isNotBlank()
 
     /**
      * total cost of a stay
@@ -168,6 +141,8 @@ class Campsite(
 
     override fun toString(): String = "Campsite(id=$id, name=$name)"
 
+
+
     private companion object {
         fun validName(name: String): String {
             require(name.isNotBlank()) { "Name must not be blank" }
@@ -187,7 +162,7 @@ class Campsite(
         fun cleanAmenities(amenities: List<String>): List<String> =
             amenities.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
 
-        fun cleanTags(tags: List<String>): List<String> =
-            tags.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct()
+        fun cleanTags(tags: Set<String>): Set<String> =
+            tags.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
     }
 }

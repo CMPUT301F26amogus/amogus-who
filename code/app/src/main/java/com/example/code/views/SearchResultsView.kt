@@ -6,7 +6,6 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import View
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.code.controllers.SearchResultsController
 import com.example.code.model.Campsite
-import com.example.code.model.Rating
 import com.example.code.ui.theme.CodeTheme
 
 class SearchResultsView(M:Model): View() {
@@ -46,34 +44,15 @@ class SearchResultsView(M:Model): View() {
                     textColor = entrantHeaderTextColor,
                 )
             }
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .background(color = secondaryGreenColor),
-            ){
+            Row(modifier = Modifier.weight(1f)){
                 LazyColumn(
-                    modifier = Modifier
-                        .padding(vertical = 20.dp)
-                        .fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(25.dp)
+                    modifier = Modifier.fillMaxSize()
                 ) {
                     itemsIndexed(CampsiteList) { index, campsite ->
-                        EntrantCampsiteCard(
-                            campsite.name,
-                            campsite.location,
-                            campsite.maxOccupancy.toString(),
-                            campsite.location,
-                            if (campsite.averageRating != null)
-                                {campsite.ratingText}
-                            else
-                                {"0.0"},
-                            {controller.viewCampsite(campsite.id, navController)},
-                            primaryGreenTextColor,
-                            light,
-                            light,
-                            secondaryPurple,
-                            tag = campsite.name + "Card"
-                        ).Draw()
+                        CampsiteRow(
+                            campsite = campsite,
+                            navController = navController
+                        )
                     }
                 }
             }
@@ -132,22 +111,10 @@ class SearchResultsView(M:Model): View() {
     }
 }
 
-fun exampleCampsite(i : Int) : Campsite {
-    return Campsite(
-        location = "Banff $i"
-    )
-}
-
 @Preview(showBackground = true)
 @Composable
 fun searchResultsViewPreview() {
     val mp = SearchResultsView(Model())
-    mp.CampsiteList = List(2) {
-        Campsite(
-            name = "moderately long Site - $it",
-            location = "Banff $it",
-        )
-    }
     CodeTheme {
         (
             mp.ShowScreen(rememberNavController())

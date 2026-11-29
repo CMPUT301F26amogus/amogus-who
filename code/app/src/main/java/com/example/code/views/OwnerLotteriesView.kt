@@ -18,58 +18,61 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue        // nat[4]
-import androidx.compose.runtime.mutableStateOf  // nat[4]
-import androidx.compose.runtime.setValue        // nat[4]
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.testTag     // nat[6]
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.code.controllers.OwnerLotteriesController
-import com.example.code.model.EntryStatus
-import com.example.code.model.Lottery
-import com.example.code.model.LotteryStatus
-import com.example.code.model.WaitlistEntry
 
+class DummyLottery(
+    val campsiteName: String,
+    val location: String,
+    val entrants: Int,
+    val winners: Int,
+    val drawDate: String,
+    val state: String,
+) {}
 
 /**
- *  OwnerLotteriesView: the page that lists an owner's lotteries
- *
- *  @param model the app model to pull backend information from
+ *  OwnerLotteriesView: the view for the owner to see their lotteries
  *
  */
 class OwnerLotteriesView(model : Model) : View() {
-    val openStatusColor = Color(0xff9bfa8f)
-    val drawnStatusColor = Color(0xffe2dde6)
+
+
     val controller by lazy { OwnerLotteriesController(model = model) }
 
-    var lotteries by mutableStateOf<List<Lottery>>(emptyList()) // [4]
-
-    override fun update(model: Model) {
-        model.getLotteriesByOwner(ownerId = model.currentDeviceId) { lotteries = it }
-    }
-
-    /**
-     * FOR PREVIEW ONLY: insert test data for developer testing
-     *
-     * @param lotteries a list of lotteries
-     *
-     */
-    fun previewLotteryInsert(lotteries: List<Lottery>) {
-        this.lotteries = lotteries
-    }
+    // modify to pull real lotteries from model
+    val lotteries = mutableListOf(
+        DummyLottery(
+            campsiteName = "Site Alpha",
+            location = "Downtown Edmonton",
+            entrants = 54,
+            winners = 3,
+            drawDate = "Dec 10, 2026",
+            state = "Open",
+        ),
+        DummyLottery(
+            campsiteName = "Site Beta",
+            location = "East Hastings",
+            entrants = 105,
+            winners = 5,
+            drawDate = "Oct 24, 2026",
+            state = "Drawn",
+        ),
+    )
 
     @Composable
     private fun SiteInfoBox(info: String, data: String) {
@@ -80,7 +83,7 @@ class OwnerLotteriesView(model : Model) : View() {
         ) {
             Row(
                 modifier = Modifier
-                    .padding(5.dp),
+                    .padding(10.dp),
             ) {
                 Text(
                     text = "$info: ",
@@ -90,7 +93,6 @@ class OwnerLotteriesView(model : Model) : View() {
                 Text(
                     text = data,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
                     color = primaryTextColor,
                 )
             }
@@ -99,9 +101,14 @@ class OwnerLotteriesView(model : Model) : View() {
 
     @Composable
     private fun LotteryCard(
-        lottery: Lottery,
-        navController: NavController
+        campsiteName: String,
+        location: String,
+        entrants: Int,
+        winners: Int,
+        drawDate: String,
+        state: String,
     ) {
+        val action = if (state == "Open") "Draw now" else "View winners"
 
         Column(
             modifier = Modifier
@@ -110,14 +117,12 @@ class OwnerLotteriesView(model : Model) : View() {
                 .fillMaxWidth()
                 .height(150.dp)
         ) {
-            // Information Section
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(10.dp)
                     .weight(1f),
             ) {
-                // Lottery name and status
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -127,49 +132,48 @@ class OwnerLotteriesView(model : Model) : View() {
                         modifier = Modifier,
                     ) {
                         Text(
-                            text = lottery.name,
+                            text = campsiteName,
                             fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = primaryGreenTextColor,
+                        )
+                        Text(
+                            text = location,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = primaryGreenTextColor,
                         )
                     }
 
-                    // Fill whole middle space
                     Spacer(
                         modifier = Modifier.weight(1f)
                     )
 
                     Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
-                            .clip(shape = RoundedCornerShape(12.dp))
-                            .background(
-                                color =
-                                    if (lottery.status == LotteryStatus.OPEN) openStatusColor
-                                    else drawnStatusColor
-                            )
                             .width(90.dp)
-                            .height(30.dp)
-                            .padding(5.dp)
                     ) {
-                        Text(
-                            text = lottery.status.toString(),
-                            color = primaryGreenTextColor,
-                            fontWeight = FontWeight.Bold,
-                        )
-
+                        Button(
+                            onClick = {/* Not a button in practice */},
+                            modifier = Modifier
+                                .height(35.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor =
+                                    if (state == "Open") Color(0xff9bfa8f) else Color(0xffe2dde6),
+                                contentColor = primaryGreenTextColor,
+                            )
+                        ) {
+                            Text(state)
+                        }
                     }
                 }
-
-                // Info about waitlist, winners, and draw deadline
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 5.dp)
                 ) {
                     SiteInfoBox(
                         info = "Entrants",
-                        data = lottery.waitlist.size.toString(),
+                        data = entrants.toString(),
                     )
 
                     Spacer(
@@ -178,8 +182,7 @@ class OwnerLotteriesView(model : Model) : View() {
 
                     SiteInfoBox(
                         info = "Winners",
-                        // winners are SELECTED once the lottery is drawn automatically (US 02.05.01)
-                        data = lottery.waitlist.count { it.status == EntryStatus.SELECTED }.toString(),
+                        data = winners.toString(),
                     )
 
                     Spacer(
@@ -188,12 +191,11 @@ class OwnerLotteriesView(model : Model) : View() {
 
                     SiteInfoBox(
                         info = "Draw",
-                        data = lottery.registrationEnd,
+                        data = drawDate,  // TODO: will this stay a string?
                     )
                 }
             }
 
-            // Action section: edit lottery, view waitlist, view winners
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -203,12 +205,7 @@ class OwnerLotteriesView(model : Model) : View() {
                     .padding(10.dp),
             ) {
                 ExtendedFloatingActionButton(
-                    onClick = {
-                        controller.onEditLottery(
-                            navController = navController,
-                            lotteryToDisplay = lottery
-                        )
-                    },
+                    onClick = { controller.navigateToOwnerLottery() },
                     shape = CircleShape,
                     containerColor = cardAccent,
                     contentColor = primaryTextColor,
@@ -221,21 +218,22 @@ class OwnerLotteriesView(model : Model) : View() {
                     text = { Text("Edit") }
                 )
 
-                Spacer(modifier = Modifier.weight(1f))
+                Spacer(
+                    modifier = Modifier.weight(1f)
+                )
 
                 ExtendedFloatingActionButton(
-                    modifier = Modifier.testTag("lotteryWaitlist-${lottery.id}"), // nat[6]
-                    onClick = { controller.onWaitlist(navController, lottery) }, // nat[5]
+                    onClick = { /* controller.onLotteryActionClick() */ },
                     shape = CircleShape,
-                    containerColor = cardAccent,
-                    contentColor = primaryTextColor,
+                    containerColor = primaryPurple,
+                    contentColor = secondaryPurple,
                     icon = {
                         Icon(
-                            imageVector = Icons.Outlined.AccountCircle,
-                            contentDescription = "View waitlist",
+                            imageVector = Icons.Filled.PlayArrow,
+                            contentDescription = "Draw or View",
                         )
                     },
-                    text = { Text("Waitlist") }
+                    text = { Text(action) }
                 )
             }
         }
@@ -243,38 +241,33 @@ class OwnerLotteriesView(model : Model) : View() {
     }
 
     @Composable
-    private fun Content(navController: NavController) {
+    private fun Content() {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            items(count = lotteries.size) { i ->
+            items(count = lotteries.size) { lottery ->
                 LotteryCard(
-                    lotteries[i],
-                    navController
+                    campsiteName = lotteries[lottery].campsiteName,
+                    location = lotteries[lottery].location,
+                    entrants = lotteries[lottery].entrants,
+                    winners = lotteries[lottery].winners,
+                    drawDate = lotteries[lottery].drawDate,
+                    state = lotteries[lottery].state,
                 )
-                Spacer(
-                    modifier = Modifier
-                        .height(20.dp)
-                )
+                if (lottery != lotteries.size - 1) {
+                    Spacer(
+                        modifier = Modifier
+                            .height(20.dp)
+                    )
+                }
             }
 
             item {
-                ExtendedFloatingActionButton(
-                    onClick = {
-                        controller.onNewLottery(navController)
-                    },
-                    shape = CircleShape,
-                    containerColor = primaryPurple,
-                    contentColor = secondaryPurple,
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Filled.Add,
-                            contentDescription = "Create Lottery",
-                        )
-                    },
-                    text = { Text("New Lottery") }
+                Spacer(
+                    modifier = Modifier
+                        .height(20.dp)
                 )
             }
 
@@ -284,19 +277,22 @@ class OwnerLotteriesView(model : Model) : View() {
     /**
      *  ShowScreen: render the page
      *
-     *  @param navController the controller to navigate throughout the app
-     *
      */
     @Composable
     fun ShowScreen(navController: NavController) {
         Column(
             modifier = Modifier.fillMaxSize(),
         ) {
-            Header(
-                backgroundColor = ownerHeaderBackgroundColor,
-                textColor = ownerHeaderTextColor,
-                headerText = "Lotteries",
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Header(
+                    backgroundColor = ownerHeaderBackgroundColor,
+                    textColor = ownerHeaderTextColor,
+                    headerText = "Lotteries",
+                )
+
+            }
 
             Row(
                 modifier = Modifier
@@ -309,11 +305,12 @@ class OwnerLotteriesView(model : Model) : View() {
                         .fillMaxSize()
                         .padding(20.dp),
                 ) {
-                    Content(navController)
+                    Content()
                 }
             }
 
             Footer(
+
                 navController = navController,
                 backgroundColor = ownerFooterBackgroundColor,
                 textColor = ownerFooterTextColor,
@@ -324,42 +321,9 @@ class OwnerLotteriesView(model : Model) : View() {
 
 }
 
-
 @Preview(showBackground = true)
 @Composable
 fun OwnerLotteriesViewPreview() {
     val view = OwnerLotteriesView(model = Model())
-
-    // dummy waitlists
-    val waitlistAlpha = listOf(
-        WaitlistEntry(),
-        WaitlistEntry(),
-        WaitlistEntry(),
-    )
-
-    val waitlistBeta = listOf(
-        WaitlistEntry(),
-        WaitlistEntry(),
-    )
-
-    // dummy lottery list
-    val lotteries = listOf(
-        Lottery(
-            id = "id_alpha1",
-            name = "Lotto Alpha",
-            waitlist = waitlistAlpha,
-            registrationStart = "2026-10-01",
-            registrationEnd = "2026-10-24",
-            status = LotteryStatus.INACTIVE
-        ),
-        Lottery(
-            id = "id_beta2",
-            name = "Lotto Beta",
-            waitlist = waitlistBeta,
-            registrationStart = "2026-10-01",
-            registrationEnd = "2026-12-24",
-        ),
-    )
-    view.previewLotteryInsert(lotteries)
     view.ShowScreen(rememberNavController())
 }
