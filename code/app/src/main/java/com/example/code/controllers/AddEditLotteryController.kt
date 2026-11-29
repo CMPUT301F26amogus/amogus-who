@@ -3,6 +3,7 @@ package com.example.code.controllers
 import Model
 import androidx.navigation.NavController
 import com.example.code.model.Lottery
+import com.example.code.model.Notification
 import com.example.code.model.User
 
 // The following controller updates are from Google, Gemini, "Fix AddEditLotteryController for multi-campsite and multi-owner lotteries", 2026-11-27
@@ -105,12 +106,13 @@ class AddEditLotteryController(
 
     /**
      * Invites another campsite owner to add their campsite to the lottery.
+     * They get a LOTTERY_INVITE notification with the campsite on it.
      */
     fun onInviteOwner(
         lotteryId: String,
         invitedOwnerId: String,
         campsiteId: String,
-        onResult: (Result<Unit>) -> Unit = {},
+        onResult: (Result<Notification>) -> Unit = {},
     ) {
         model.inviteOwnerToLottery(
             lotteryId = lotteryId,
@@ -120,20 +122,30 @@ class AddEditLotteryController(
         )
     }
 
-
     /**
      * Accepts a lottery invite for the current owner and attaches their campsite.
+     *
+     * @param lotteryId the invite notification's lotteryId
+     * @param campsiteId the invite notification's campsiteId
      */
     fun onAcceptInvite(
         lotteryId: String,
         campsiteId: String,
         onResult: (Result<Unit>) -> Unit = {},
     ) {
-        model.acceptLotteryInvite(
-            lotteryId = lotteryId,
-            campsiteId = campsiteId,
-            onResult = onResult,
-        )
+        model.acceptLotteryInvite(lotteryId = lotteryId, campsiteId = campsiteId, onResult = onResult)
+    }
+
+    /**
+     * Rejects a lottery invite for the current owner.
+     *
+     * @param lotteryId the invite notification's lotteryId
+     */
+    fun onRejectInvite(
+        lotteryId: String,
+        onResult: (Result<Unit>) -> Unit = {},
+    ) {
+        model.rejectLotteryInvite(lotteryId = lotteryId, onResult = onResult)
     }
 
     /**

@@ -1,7 +1,7 @@
 package com.example.code.model
 
 enum class NotificationType {
-    REGULAR,
+    INFO,
     LOTTERY_INVITE
 
 }
