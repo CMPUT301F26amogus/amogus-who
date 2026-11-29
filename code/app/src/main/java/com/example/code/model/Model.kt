@@ -975,7 +975,10 @@ open class Model: ModelUpdater<View>{
                     content = "You have been invited to add your campsite to a lottery.",
                     userId = invitedOwnerId,
                     ownerId = currentDeviceId,
-                    lotteryId = lotteryId
+                    lotteryId = lotteryId,
+                    // has accept and deny buttons on the notifications screen
+                    type = NotificationType.LOTTERY_INVITE,
+                    campsiteId = campsiteId,
                 )
                 notifyViews()
                 onResult(Result.success(Unit))
@@ -1016,6 +1019,34 @@ open class Model: ModelUpdater<View>{
         batch.update(inviteDoc, "status", "ACCEPTED")
 
         batch.commit()
+            .addOnSuccessListener {
+                notifyViews()
+                onResult(Result.success(Unit))
+            }
+            .addOnFailureListener { onResult(Result.failure(it)) }
+    }
+
+    /**
+     * declines a lottery invite for the current owner, so their campsite isnt added
+     *
+     * @param lotteryId id of the lottery
+     * @param onResult success or failure
+     */
+    fun declineLotteryInvite(
+        lotteryId: String,
+        onResult: (Result<Unit>) -> Unit = {}
+    ) {
+        if (currentDeviceId.isBlank()) {
+            onResult(Result.failure(IllegalStateException("No device id set")))
+            return
+        }
+        if (lotteryId.isBlank()) {
+            onResult(Result.failure(IllegalArgumentException("Lottery ID is required")))
+            return
+        }
+
+        lotteryRef.document(lotteryId).collection("invites").document(currentDeviceId)
+            .update("status", "DECLINED")
             .addOnSuccessListener {
                 notifyViews()
                 onResult(Result.success(Unit))
@@ -1861,16 +1892,22 @@ open class Model: ModelUpdater<View>{
      * @param userId The user to send the notification to
      * @param ownerId Device id of the owner sending the notification, or blank if system-sent
      * @param lotteryId Id of the lottery this notification is about, or blank if not about one
+     * @param type what kind of notification it is, INFO unless it needs buttons like a lottery invite
+     * @param campsiteId the campsite a lottery invite is for, blank otherwise
      */
     fun notifyUser(
         content: String,
         userId: String,
         ownerId: String = "",
         lotteryId: String = "",
+        type: NotificationType = NotificationType.INFO,
+        campsiteId: String = "",
     ) {
         // getUserObj is async so everything that needs the user has to happen inside the callback
         getUserObj(userId) { user ->
-            if (user == null || !user.notificationsEnabled) return@getUserObj
+            if (user == null) return@getUserObj
+            // opting out only stops info messages, an invite needs an answer so it always goes through
+            if (!user.notificationsEnabled && type == NotificationType.INFO) return@getUserObj
 
             val doc = notificationRef.document()
             val newNotification = Notification(
@@ -1882,6 +1919,8 @@ open class Model: ModelUpdater<View>{
                 timestamp = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)
                     .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
                 lotteryId = lotteryId,
+                type = type,
+                campsiteId = campsiteId,
             )
 
             doc.set(newNotification).addOnSuccessListener {
@@ -1911,6 +1950,29 @@ open class Model: ModelUpdater<View>{
             .addOnFailureListener {
                 onResult(emptyList())
             }
+    }
+
+    /**
+     * deletes one of the current users notifications, like an invite once its been answered
+     *
+     * also takes its id off the users notifications list
+     *
+     * @param notification the notification to delete
+     * @param onResult true if it was deleted
+     */
+    fun deleteNotification(notification: Notification, onResult: (Boolean) -> Unit = {}) {
+        if (notification.id.isBlank()) {
+            onResult(false)
+            return
+        }
+        notificationRef.document(notification.id).delete()
+            .addOnSuccessListener {
+                usersRef.document(notification.entrantId)
+                    .update("notifications", FieldValue.arrayRemove(notification.id))
+                notifyViews()
+                onResult(true)
+            }
+            .addOnFailureListener { onResult(false) }
     }
 
     /**
