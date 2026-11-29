@@ -352,8 +352,8 @@ open class CampsiteCard(
         ) {
             Text(
                 text = title,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.SemiBold,
                 color = colourTitleText,
                 textAlign = TextAlign.Start,
                 modifier = Modifier
