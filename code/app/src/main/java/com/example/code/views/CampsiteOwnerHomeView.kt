@@ -26,7 +26,8 @@ class CampsiteOwnerHomeView : HomeView() {
         Option("My Campsites", Routes.OWNER_CAMPSITES),
         Option("Reservations", Routes.OWNER_RESERVATIONS),
         Option("Lotteries", Routes.OWNER_LOTTERIES),
-        Option("QR Codes", ""),
+        Option("QR Codes", Routes.OWNER_QR),
+        Option("Sent Notifications", Routes.OWNER_SENT_NOTIFICATIONS),
         Option("Messages", Routes.MESSAGES),
     )
 

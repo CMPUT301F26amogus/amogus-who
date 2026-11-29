@@ -30,6 +30,7 @@ import com.example.code.views.NotificationsView
 import com.example.code.views.MessagesView
 import com.example.code.views.OwnerCampsiteListView
 import com.example.code.views.OwnerLotteriesView
+import com.example.code.views.OwnerSentNotificationsView
 import com.example.code.views.OwnerReservationsView
 import com.example.code.views.ProfileSettingsView
 import com.example.code.views.RegistrationView
@@ -37,6 +38,8 @@ import com.example.code.views.ReservationsView
 import com.example.code.views.ReserveCampsite
 import com.example.code.views.SearchResultsView
 import com.example.code.views.SearchView
+import com.example.code.views.OwnerQRView
+import com.example.code.views.ScanQRView
 
 /**
  * The names of every screen in the app.
@@ -63,14 +66,17 @@ object Routes {
     const val SEARCH = "search"
     const val SEARCH_RESULTS = "search_results"
     const val RESERVE_CAMPSITE = "reserve_campsite"
+    const val SCAN_QR = "scan_qr"
 
     // owner screens
     const val OWNER_CAMPSITES = "owner_campsites"
     const val OWNER_RESERVATIONS = "owner_reservations"
     const val OWNER_LOTTERIES = "owner_lotteries"
+    const val OWNER_SENT_NOTIFICATIONS = "owner_sent_notifications"
     const val ADD_EDIT_CAMPSITE = "add_edit_campsite"
 
     const val ADD_EDIT_LOTTERY = "add_edit_lottery"
+    const val OWNER_QR = "owner_qr"
 
 }
 
@@ -124,8 +130,11 @@ fun App(id: String, model: Model) {
     val ownerCampsitesView = remember { OwnerCampsiteListView(model) }
     val ownerReservationsView = remember { OwnerReservationsView(model) }
     val ownerLotteriesView = remember { OwnerLotteriesView(model) }
+    val ownerSentNotificationsView = remember { OwnerSentNotificationsView(model) }
     val addEditCampsiteView = remember { AddEditCampsite(model) }
     val addEditLotteryView = remember { AddEditLottery(model) }
+    val scanQRView = remember { ScanQRView(model) }
+    val ownerQRView = remember { OwnerQRView(model) }
 
     LaunchedEffect(Unit) {
         model.getUserObj { user -> startDestination = startRouteFor(user) }
@@ -193,12 +202,18 @@ fun App(id: String, model: Model) {
         model.addView(ownerLotteriesView)
         composable(Routes.OWNER_LOTTERIES) { ownerLotteriesView.ShowScreen(navController) }
 
+        model.addView(ownerSentNotificationsView)
+        composable(Routes.OWNER_SENT_NOTIFICATIONS) { ownerSentNotificationsView.ShowScreen(navController) }
+
         model.addView(addEditCampsiteView)
         composable(Routes.ADD_EDIT_CAMPSITE) { addEditCampsiteView.ShowScreen(navController) }
 
         model.addView(addEditLotteryView)
         composable(Routes.ADD_EDIT_LOTTERY) { addEditLotteryView.ShowScreen(navController) }
 
+        composable(Routes.SCAN_QR) { scanQRView.ShowScreen(navController) }
+
+        composable(Routes.OWNER_QR) { ownerQRView.ShowScreen(navController) }
     }
 
     // the views are registered above, so give them their data once now.

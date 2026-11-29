@@ -688,7 +688,7 @@ open class Model: ModelUpdater<View>{
             }
     }
 
-    fun getCampsiteByOwner(ownerId: String, onResult: (List<Campsite>) -> Unit) {
+    fun getCampsitesByOwner(ownerId: String, onResult: (List<Campsite>) -> Unit) {
         campsiteRef.whereEqualTo("ownerId", ownerId).get()
             .addOnSuccessListener { documents ->
                 val campsites = documents.toCampsites()
@@ -751,7 +751,7 @@ open class Model: ModelUpdater<View>{
     fun getCampsiteDetails(onResult: (List<Campsite>, String?) -> Unit) {
         campsiteRef.get()
             .addOnSuccessListener { result ->
-                val summaries = result.documents.mapNotNull { document ->
+                val details = result.documents.mapNotNull { document ->
                     val campsite = document.toObject(Campsite::class.java)
 
                     campsite?.let {
@@ -769,7 +769,7 @@ open class Model: ModelUpdater<View>{
                         )
                     }
                 }
-                onResult(summaries, null)
+                onResult(details, null)
             }
             .addOnFailureListener { exception ->
                 onResult(emptyList(), exception.message?: "Failed to retrieve campsite details")
@@ -823,9 +823,10 @@ open class Model: ModelUpdater<View>{
     }
 
     /** Sets the specific lottery to be displayed */
-    fun settTheLottery(newLottery: Lottery?) {
+    fun settTheLottery(newLottery: Lottery?, afterNotify: () -> Unit = {}) { // [4]
         theLottery = newLottery
         notifyViews()
+        afterNotify() // [4]
     }
 
     /**
@@ -900,8 +901,8 @@ open class Model: ModelUpdater<View>{
 
         batch.commit()
             .addOnSuccessListener {
-                onResult(Result.success(lottery))
-                notifyViews()
+                notifyViews() // [4]
+                onResult(Result.success(lottery)) // [4]
             }
             .addOnFailureListener { onResult(Result.failure(it)) }
     }
@@ -1028,31 +1029,40 @@ open class Model: ModelUpdater<View>{
         lottery.campsiteIds.forEach { batch.update(campsiteRef.document(it), "lotteryId", "") }
         batch.commit()
             .addOnSuccessListener {
-                onResult(true)
-                notifyViews()
+                notifyViews() // [4]
+                onResult(true) // [4]
             }
             .addOnFailureListener { onResult(false) }
     }
 
-    // TODO: this doesnt work, still need to fix this.
-    fun updateLottery(lottery: Lottery, onResult: (Result<Unit>) -> Unit) {
+    fun updateLottery( // The following portion of this function was modified with AI [3]
+        lotteryId: String,
+        campsiteIds: List<String>,
+        registrationStart: String,
+        registrationEnd: String,
+        bookingStart: String,
+        bookingEnd: String,
+        numWinners: Int,
+        waitlistCapacity: Int = 0,
+        name: String = "",
+        onResult: (Result<Unit>) -> Unit
+    ) {
         val updates = mapOf(
-            "name" to lottery.name,
-            "campsiteIds" to lottery.campsiteIds,
-            "registrationStart" to lottery.registrationStart,
-            "registrationEnd" to lottery.registrationEnd,
-            "bookingStart" to lottery.bookingStart,
-            "bookingEnd" to lottery.bookingEnd,
-            "numWinners" to lottery.numWinners,
-            "waitlistCapacity" to lottery.waitlistCapacity,
-            "status" to lottery.status.name
+            "name" to name,
+            "campsiteIds" to campsiteIds,
+            "registrationStart" to registrationStart,
+            "registrationEnd" to registrationEnd,
+            "bookingStart" to bookingStart,
+            "bookingEnd" to bookingEnd,
+            "numWinners" to numWinners,
+            "waitlistCapacity" to waitlistCapacity
         )
 
-        lotteryRef.document(lottery.id)
-            .update(updates)
+        lotteryRef.document(lotteryId)
+            .update(updates)                   // the rest of this fn was not modified by [3]
             .addOnSuccessListener {
-                onResult(Result.success(Unit))
-                notifyViews()
+                notifyViews() // [4]
+                onResult(Result.success(Unit)) // [4]
             }
             .addOnFailureListener { exception ->
                 onResult(Result.failure(exception))
@@ -1178,8 +1188,13 @@ open class Model: ModelUpdater<View>{
         }
             .addOnSuccessListener { (winners, others) ->
                 // only the device whose transaction went through gets here, so nobody is notified twice
-                winners.forEach { notifyUser("You won the lottery, you can book your dates now", it) }
-                others.forEach { notifyUser("You were not selected in the lottery this time", it) }
+                // the owner drawing is the sender so it shows in their sent notifications (US 02.10.02)
+                winners.forEach {
+                    notifyUser("You won the lottery, you can book your dates now", it, currentDeviceId, lotId)
+                }
+                others.forEach {
+                    notifyUser("You were not selected in the lottery this time", it, currentDeviceId, lotId)
+                }
                 onResult(Result.success(winners))
                 notifyViews()
             }
@@ -1476,7 +1491,7 @@ open class Model: ModelUpdater<View>{
         fun rejectReservation(reservation: Reservation, onResult: (Result<Unit>) -> Unit = {}) {
             endActiveReservation(reservation.id, ReservationStatus.REJECTED) { result ->
                 if (result.isSuccess) {
-                    notifyReservationEnded(reservation, reservation.entrantId, "was rejected by the campsite owner")
+                    notifyReservationEnded(reservation, reservation.entrantId, "was rejected by the campsite owner", currentDeviceId)
                 }
                 onResult(result)
             }
@@ -1511,14 +1526,16 @@ open class Model: ModelUpdater<View>{
          * @param reservation the reservation that ended
          * @param entrantId who to tell and nobody gets told if its blank
          * @param what how it ended like was cancelled
+         * @param ownerId the owner who ended it, or blank if the entrant cancelled it themselves (US 02.10.02)
          */
-        private fun notifyReservationEnded(reservation: Reservation, entrantId: String, what: String) {
+        private fun notifyReservationEnded(reservation: Reservation, entrantId: String, what: String, ownerId: String = "") {
             if (entrantId.isBlank()) return
             val sendNotification = { campsite: Campsite? ->
                 val where = campsite?.name ?: "your campsite"
                 notifyUser(
                     "Your reservation at $where from ${reservation.checkIn} to ${reservation.checkOut} $what",
-                    entrantId
+                    entrantId,
+                    ownerId
                 )
             }
             // firestore throws on a blank document id so skip the lookup then
@@ -2286,7 +2303,8 @@ open class Model: ModelUpdater<View>{
                 snapshot.documents.mapNotNull { it.getString("entrantId") }.distinct().forEach {
                     notifyUser(
                         "Your reservation was cancelled because the owner removed their campsite",
-                        it
+                        it,
+                        currentDeviceId
                     )
                 }
                 batch.commit()
