@@ -1613,6 +1613,79 @@ class UserStoryTests {
             deleteDrawLottery()
         }
     }
+
+    /* The following functions are from Anthropic, Claude Opus 5.5, "ok" (US 02.10.01 notify entrants who join the waitlist), 2026-11-29
+    */
+    private fun joinOwnerId() = "us-02-10-01-owner-$deviceId"
+    private fun joinLotteryId() = "us-02-10-01-lottery-$deviceId"
+
+    // another owners lottery this device can join, registration open unless told otherwise
+    private fun seedJoinLottery(registrationEndDaysFromNow: Long = 5): Lottery {
+        val today = LocalDate.now()
+        val lottery = Lottery(
+            name = "Pine Join",
+            id = joinLotteryId(),
+            ownerId = listOf(joinOwnerId()),
+            registrationStart = today.minusDays(1).toString(),
+            registrationEnd = today.plusDays(registrationEndDaysFromNow).toString(),
+            bookingStart = today.plusDays(30).toString(),
+            bookingEnd = today.plusDays(35).toString(),
+            numWinners = 1,
+        )
+        await(lotteryRef.document(lottery.id).set(lottery))
+        return lottery
+    }
+
+    // joins through the model like the join button does and waits for the answer
+    private fun joinAndWait(lottery: Lottery): Boolean {
+        var joined: Boolean? = null
+        val done = CountDownLatch(1)
+        Model().apply { setDeviceInformation(deviceId) }.joinWaitlist(lottery) {
+            joined = it
+            done.countDown()
+        }
+        assertTrue("join never answered", done.await(10, TimeUnit.SECONDS))
+        return joined!!
+    }
+
+    // US 02.10.01
+    // as a campsite owner i want entrants who join my lottery waitlist to get a notification
+    @Test
+    fun us_02_10_01_entrant_notified_when_joining_waitlist() {
+        try {
+            val lottery = seedJoinLottery()
+            assertTrue(joinAndWait(lottery))
+
+            waitForNotification("You joined the waitlist for the Pine Join lottery")
+            val saved = await(notificationRef.whereEqualTo("entrantId", deviceId).get()).documents
+                .single { (it.getString("content") ?: "").contains("Pine Join") }
+            // its from the lotterys owner so it shows in their sent notifications
+            assertEquals(joinOwnerId(), saved.getString("ownerId"))
+            assertEquals(lottery.id, saved.getString("lotteryId"))
+
+            // joining again doesnt work so theres no second notification
+            assertFalse(joinAndWait(lottery))
+            Thread.sleep(2_000)
+            assertEquals(1, myNotifications().count { "Pine Join" in it })
+        } finally {
+            await(lotteryRef.document(joinLotteryId()).delete())
+        }
+    }
+
+    // US 02.10.01
+    // nobody is told they joined when the join didnt happen
+    @Test
+    fun us_02_10_01_no_notification_when_join_fails() {
+        try {
+            // registration ends today so its closed
+            val lottery = seedJoinLottery(registrationEndDaysFromNow = 0)
+            assertFalse(joinAndWait(lottery))
+            Thread.sleep(2_000)
+            assertTrue(myNotifications().none { "Pine Join" in it })
+        } finally {
+            await(lotteryRef.document(joinLotteryId()).delete())
+        }
+    }
 }
 
 // see [19] in Citation.md
