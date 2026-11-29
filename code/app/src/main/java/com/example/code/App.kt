@@ -220,7 +220,7 @@ fun App(id: String, model: Model) {
     // otherwise update() only runs after something changes and screens start out empty
     LaunchedEffect(start) {
         model.loadViews()
-        // lotteries are drawn automatically once registration ends (US 02.05.01)
-        model.drawEndedLotteries()
+        // registration status is reconciled automatically (US 02.05.01) // nat[7]
+        model.refreshLotteryStatuses() // nat[7]
     }
 }

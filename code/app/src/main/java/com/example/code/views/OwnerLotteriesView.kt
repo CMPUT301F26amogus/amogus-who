@@ -25,9 +25,9 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue        // [4]
-import androidx.compose.runtime.mutableStateOf  // [4]
-import androidx.compose.runtime.setValue        // [4]
+import androidx.compose.runtime.getValue        // nat[4]
+import androidx.compose.runtime.mutableStateOf  // nat[4]
+import androidx.compose.runtime.setValue        // nat[4]
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,7 +55,7 @@ class OwnerLotteriesView(model : Model) : View() {
     val controller by lazy { OwnerLotteriesController(model = model) }
 
     // modify to pull real lotteries from model
-    var lotteries by mutableStateOf<List<Lottery>>(emptyList()) // [4]
+    var lotteries by mutableStateOf<List<Lottery>>(emptyList()) // nat[4]
 
     override fun update(model: Model) {
         model.getLotteriesByOwner(ownerId = model.currentDeviceId) { lotteries = it }
@@ -165,7 +165,6 @@ class OwnerLotteriesView(model : Model) : View() {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-//                        .weight(1f)
                         .padding(top = 5.dp)
                 ) {
                     SiteInfoBox(
@@ -260,7 +259,6 @@ class OwnerLotteriesView(model : Model) : View() {
                 )
             }
 
-            // TODO: change to add lottery button
             item {
                 ExtendedFloatingActionButton(
                     onClick = {

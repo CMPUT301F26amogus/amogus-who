@@ -29,3 +29,15 @@
    > notifies all views?
 
    2026-11-28
+7. GitHub Copilot selected GPT-6 to implement the following fix:
+
+   > Currently the app does not use the INACTIVE status for lotteries. On creation, whether the 
+   > registration period is present or not, the lottery is marked as OPEN. I need the app to 
+   > recognize when the lottery status should be INACTIVE or OPEN as soon as the lottery is created 
+   > or updated. Much like how the app currently automatically sets a lottery to DRAWN when the 
+   > registration end passes, I need it to also automatically update the status from INACTIVE to 
+   > OPEN and vice versa, based on the passing of registration start and updating registration start 
+   > to a future date. Theoretically, no views should be modified as this is a backend feature. Ask 
+   > for clarification.
+
+   2026-11-28
