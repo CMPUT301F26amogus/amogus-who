@@ -3,6 +3,7 @@ import com.google.android.gms.tasks.Tasks
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.Exclude
 import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.ListenerRegistration // nat[9]
 import com.google.firebase.firestore.firestore
 import kotlin.String
 
@@ -49,6 +50,7 @@ open class Model: ModelUpdater<View>{
     private val campsiteRef by lazy { db.collection("campsites") } // campsites and their availibilities
     private val reservationRef by lazy { db.collection("reservations") } // winners have their reservations stored here
     private val lotteryRef by lazy { db.collection("lotteries") } // lotteries and their entries/waitlist
+    private var lotteryStatusListener: ListenerRegistration? = null // nat[9]
     private val notificationRef by lazy { db.collection("notifications") }
     // we will need these in the future so why not
     private val reviewRef by lazy { db.collection("reviews") }
@@ -1188,6 +1190,29 @@ open class Model: ModelUpdater<View>{
                 onResult(0)
             }
     } // END nat[7]
+
+    fun startLotteryStatusListener() {                                                  // nat[9]
+        if (lotteryStatusListener != null) return                                       // nat[9]
+
+        lotteryStatusListener = lotteryRef                                              // nat[9]
+            .addSnapshotListener { snapshot, exception ->                               // nat[9]
+                if (exception != null) {                                                // nat[9]
+                    Log.e("Model", "Failed to listen for lottery changes", exception) // nat[9]
+                    return@addSnapshotListener                                          // nat[9]
+                }                                                                       // nat[9]
+                if (snapshot == null) {                                                 // nat[9]
+                    Log.e("Model", "Received an empty snapshot while listening for lottery changes") // nat[9]
+                    return@addSnapshotListener                                          // nat[9]
+                }                                                                       // nat[9]
+                notifyViews()                                                           // nat[9]
+                refreshLotteryStatuses()                                                // nat[9]
+            }                                                                           // nat[9]
+    }                                                                                   // nat[9]
+
+    fun stopLotteryStatusListener() {                                                   // nat[9]
+        lotteryStatusListener?.remove()                                                 // nat[9]
+        lotteryStatusListener = null                                                    // nat[9]
+    }                                                                                   // nat[9]
 
     // rewritten in [19] in Citation.md
     /**

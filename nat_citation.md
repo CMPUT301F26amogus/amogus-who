@@ -55,3 +55,19 @@
    > for clarification.
 
    2026-11-28
+8. GitHub Copilot selected GPT-6 Luna to implement the following:
+
+   > This is great when the registration dates are being edited, but it doesn't seem to work with 
+   > the passing of time. Staying on the page when the clock strikes 12 doesn't update it when it is 
+   > the start date. Navigating the app doesn't update it either. It only changed when I saved the 
+   > "new registration date" (I didn't change anything but I clicked the save button). How can you 
+   > modify the app's update function so that it always notes the local date, therefore being able 
+   > to update the lottery statuses?
+
+   2026-11-29
+9. GitHub Copilot selected GPT-6 Luna to implement the following:
+
+   > Would it be possible to call update whenever the Firebase database gets updated? (Live updates 
+   > essentially.)
+
+   2026-11-29
