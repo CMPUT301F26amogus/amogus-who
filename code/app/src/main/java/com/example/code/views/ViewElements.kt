@@ -468,7 +468,6 @@ open class ActionButton(
                 modifier = Modifier
                     .testTag(tag),
             ){
-
                 Content()
             }
         }
