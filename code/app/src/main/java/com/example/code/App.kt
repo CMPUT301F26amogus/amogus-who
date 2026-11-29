@@ -39,6 +39,7 @@ import com.example.code.views.ReserveCampsite
 import com.example.code.views.SearchResultsView
 import com.example.code.views.SearchView
 import com.example.code.views.OwnerQRView
+import com.example.code.views.ReviewsView
 import com.example.code.views.ScanQRView
 
 /**
@@ -47,6 +48,7 @@ import com.example.code.views.ScanQRView
  */
 object Routes {
     const val REGISTRATION = "registration"
+    const val REVIEWS = "reviews"
 
     // home screens, one per role
     const val ENTRANT_HOME = "entrant_home"
@@ -135,6 +137,7 @@ fun App(id: String, model: Model) {
     val addEditLotteryView = remember { AddEditLottery(model) }
     val scanQRView = remember { ScanQRView(model) }
     val ownerQRView = remember { OwnerQRView(model) }
+    val reviews = remember { ReviewsView(model) }
 
     LaunchedEffect(Unit) {
         model.getUserObj { user -> startDestination = startRouteFor(user) }
@@ -214,6 +217,9 @@ fun App(id: String, model: Model) {
         composable(Routes.SCAN_QR) { scanQRView.ShowScreen(navController) }
 
         composable(Routes.OWNER_QR) { ownerQRView.ShowScreen(navController) }
+
+        model.addView(reviews)
+        composable(Routes.REVIEWS) {reviews.ShowScreen(navController)}
     }
 
     // the views are registered above, so give them their data once now.
