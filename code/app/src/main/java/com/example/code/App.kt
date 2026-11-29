@@ -27,6 +27,7 @@ import com.example.code.model.User
 import com.example.code.views.AddEditCampsite
 import com.example.code.views.AddEditLottery
 import com.example.code.views.AdminHomeView
+import com.example.code.views.AdminRatingsView
 import com.example.code.views.CampsiteDetailsView
 import com.example.code.views.CampsiteOwnerHomeView
 import com.example.code.views.EntrantHomeView
@@ -93,6 +94,8 @@ object Routes {
     const val ADD_EDIT_LOTTERY = "add_edit_lottery"
     const val OWNER_QR = "owner_qr"
 
+    // admin screens
+    const val ADMIN_RATINGS = "admin_ratings"
 }
 
 /**
@@ -186,6 +189,7 @@ fun App(id: String, model: Model) {
     val scanQRView = remember { ScanQRView(model) }
     val ownerQRView = remember { OwnerQRView(model) }
     val reviews = remember { ReviewsView(model) }
+    val adminRatingsView = remember { AdminRatingsView(model) }
 
     LaunchedEffect(Unit) {
         model.getUserObj { user -> startDestination = startRouteFor(user) }
@@ -271,6 +275,8 @@ fun App(id: String, model: Model) {
 
         model.addView(reviews)
         composable(Routes.REVIEWS) {reviews.ShowScreen(navController)}
+
+        composable(Routes.ADMIN_RATINGS) { adminRatingsView.ShowScreen(navController) }
     }
 
     // the views are registered above, so give them their data once now.
