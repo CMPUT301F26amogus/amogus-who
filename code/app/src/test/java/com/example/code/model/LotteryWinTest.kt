@@ -19,8 +19,8 @@ class LotteryWinTest {
             bookingEnd = bookingEnd,
             numWinners = 1,
             waitlist = listOfNotNull(
-                WaitlistEntry(id = "someone-else", lotteryId = "lottery-1", status = EntryStatus.NOT_SELECTED),
-                status?.let { WaitlistEntry(id = "me", lotteryId = "lottery-1", status = it) },
+                WaitlistEntry(deviceId = "someone-else", lotteryId = "lottery-1", status = EntryStatus.NOT_SELECTED),
+                status?.let { WaitlistEntry(deviceId = "me", lotteryId = "lottery-1", status = it) },
             ),
         )
 
