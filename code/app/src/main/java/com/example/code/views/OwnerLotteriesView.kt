@@ -25,14 +25,14 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue        // [4]
-import androidx.compose.runtime.mutableStateOf  // [4]
-import androidx.compose.runtime.setValue        // [4]
+import androidx.compose.runtime.getValue        // nat[4]
+import androidx.compose.runtime.mutableStateOf  // nat[4]
+import androidx.compose.runtime.setValue        // nat[4]
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.testTag // [6]
+import androidx.compose.ui.platform.testTag     // nat[6]
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -165,7 +165,6 @@ class OwnerLotteriesView(model : Model) : View() {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-//                        .weight(1f)
                         .padding(top = 5.dp)
                 ) {
                     SiteInfoBox(
@@ -225,8 +224,8 @@ class OwnerLotteriesView(model : Model) : View() {
                 Spacer(modifier = Modifier.weight(1f))
 
                 ExtendedFloatingActionButton(
-                    modifier = Modifier.testTag("lotteryWaitlist-${lottery.id}"), // [6]
-                    onClick = { controller.onWaitlist(navController, lottery) }, // [5]
+                    modifier = Modifier.testTag("lotteryWaitlist-${lottery.id}"), // nat[6]
+                    onClick = { controller.onWaitlist(navController, lottery) }, // nat[5]
                     shape = CircleShape,
                     containerColor = cardAccent,
                     contentColor = primaryTextColor,
@@ -261,7 +260,6 @@ class OwnerLotteriesView(model : Model) : View() {
                 )
             }
 
-            // TODO: change to add lottery button
             item {
                 ExtendedFloatingActionButton(
                     onClick = {

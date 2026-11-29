@@ -3,6 +3,7 @@ import com.google.android.gms.tasks.Tasks
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.Exclude
 import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.ListenerRegistration // nat[9]
 import com.google.firebase.firestore.firestore
 import kotlin.String
 
@@ -49,6 +50,7 @@ open class Model: ModelUpdater<View>{
     private val campsiteRef by lazy { db.collection("campsites") } // campsites and their availibilities
     private val reservationRef by lazy { db.collection("reservations") } // winners have their reservations stored here
     private val lotteryRef by lazy { db.collection("lotteries") } // lotteries and their entries/waitlist
+    private var lotteryStatusListener: ListenerRegistration? = null // nat[9]
     private val notificationRef by lazy { db.collection("notifications") }
     // we will need these in the future so why not
     private val reviewRef by lazy { db.collection("reviews") }
@@ -837,7 +839,8 @@ open class Model: ModelUpdater<View>{
      * creates a lottery for one or more campsites of the current user
      *
      * the id is made here and the current user becomes the initial owner
-     * the lottery starts OPEN and is saved on the lottery and on each selected campsite
+     * the lottery starts INACTIVE before registration opens, otherwise OPEN, and is saved on   nat[7]
+         * the lottery and on each selected campsite                                            nat[7]
      *
      * dates are strings like 2027-05-01 and the end days are exclusive like DateRange
      * registration has to end before booking starts
@@ -893,8 +896,8 @@ open class Model: ModelUpdater<View>{
             bookingEnd = bookingEnd,
             numWinners = numWinners,
             waitlistCapacity = waitlistCapacity,
-            status = LotteryStatus.OPEN
         )
+        lottery.status = lottery.registrationStatusOn() // nat[7]
 
         // one batch so the lottery and every campsite pointing at it are saved together or not at all
         val batch = db.batch()
@@ -1070,7 +1073,7 @@ open class Model: ModelUpdater<View>{
             .addOnFailureListener { onResult(false) }
     }
 
-    fun updateLottery( // The following portion of this function was modified with AI [3]
+    fun updateLottery( // The following portion of this function was modified with AI nat[3]
         lotteryId: String,
         campsiteIds: List<String>,
         registrationStart: String,
@@ -1082,27 +1085,134 @@ open class Model: ModelUpdater<View>{
         name: String = "",
         onResult: (Result<Unit>) -> Unit
     ) {
-        val updates = mapOf(
-            "name" to name,
-            "campsiteIds" to campsiteIds,
-            "registrationStart" to registrationStart,
-            "registrationEnd" to registrationEnd,
-            "bookingStart" to bookingStart,
-            "bookingEnd" to bookingEnd,
-            "numWinners" to numWinners,
-            "waitlistCapacity" to waitlistCapacity
-        )
+        val updatedStatus = try { // START nat[7]
+            Lottery(
+                registrationStart = registrationStart,
+                registrationEnd = registrationEnd,
+                bookingStart = bookingStart,
+                bookingEnd = bookingEnd,
+            ).registrationStatusOn()
+        } catch (exception: RuntimeException) {
+            onResult(Result.failure(exception))
+            return
+        }
 
-        lotteryRef.document(lotteryId)
-            .update(updates)                   // the rest of this fn was not modified by [3]
-            .addOnSuccessListener {
-                notifyViews() // [4]
-                onResult(Result.success(Unit)) // [4]
+        val document = lotteryRef.document(lotteryId)
+        document.get()
+            .addOnSuccessListener { snapshot ->
+                val currentLottery = snapshot.toObject(Lottery::class.java)
+                if (!snapshot.exists() || currentLottery == null) {
+                    onResult(Result.failure(IllegalStateException("Lottery not found")))
+                    return@addOnSuccessListener
+                }
+
+                val updates = mutableMapOf<String, Any>(
+                    "name" to name,
+                    "campsiteIds" to campsiteIds,
+                    "registrationStart" to registrationStart,
+                    "registrationEnd" to registrationEnd,
+                    "bookingStart" to bookingStart,
+                    "bookingEnd" to bookingEnd,
+                    "numWinners" to numWinners,
+                    "waitlistCapacity" to waitlistCapacity,
+                )
+                if (currentLottery.status != LotteryStatus.DRAWN) {
+                    updates["status"] = updatedStatus.name
+                }
+
+                document.update(updates)
+                    .addOnSuccessListener {
+                        notifyViews()                           // nat[4], nat[7]
+                        onResult(Result.success(Unit))  // nat[4], nat[7]
+                    }
+                    .addOnFailureListener { exception ->
+                        onResult(Result.failure(exception))
+                    } // END nat[7]
             }
             .addOnFailureListener { exception ->
                 onResult(Result.failure(exception))
             }
     }
+
+    // START nat[7]
+    /**
+     * reconciles registration status with today's date, then draws registrations that have ended
+     *
+     * there is no server-side scheduler, so app startup calls this method
+     */
+    fun refreshLotteryStatuses(onResult: (Int) -> Unit = {}) {
+        lotteryRef.whereIn(
+            "status",
+            listOf(LotteryStatus.INACTIVE.name, LotteryStatus.OPEN.name),
+        ).get()
+            .addOnSuccessListener { snapshot ->
+                val updates = snapshot.documents.mapNotNull { document ->
+                    val lottery = document.toObject(Lottery::class.java)
+                    if (lottery == null) {
+                        Log.e("Model", "Cannot read lottery ${document.id} to refresh its status")
+                        return@mapNotNull null
+                    }
+
+                    val status = try {
+                        lottery.registrationStatusOn()
+                    } catch (exception: RuntimeException) {
+                        Log.e("Model", "Cannot determine status for lottery ${document.id}", exception)
+                        return@mapNotNull null
+                    }
+
+                    if (status == lottery.status) {
+                        null
+                    } else {
+                        document.id to document.reference.update("status", status.name)
+                    }
+                }
+
+                Tasks.whenAllComplete(updates.map { it.second })
+                    .addOnSuccessListener { completed ->
+                        completed.forEachIndexed { index, task ->
+                            if (!task.isSuccessful) {
+                                Log.e(
+                                    "Model",
+                                    "Failed to refresh status for lottery ${updates[index].first}",
+                                    task.exception,
+                                )
+                            }
+                        }
+                        drawEndedLotteries(onResult)
+                    }
+                    .addOnFailureListener { exception ->
+                        Log.e("Model", "Failed to refresh lottery statuses", exception)
+                        onResult(0)
+                    }
+            }
+            .addOnFailureListener { exception ->
+                Log.e("Model", "Failed to load lotteries for status refresh", exception)
+                onResult(0)
+            }
+    } // END nat[7]
+
+    fun startLotteryStatusListener() {                                                  // nat[9]
+        if (lotteryStatusListener != null) return                                       // nat[9]
+
+        lotteryStatusListener = lotteryRef                                              // nat[9]
+            .addSnapshotListener { snapshot, exception ->                               // nat[9]
+                if (exception != null) {                                                // nat[9]
+                    Log.e("Model", "Failed to listen for lottery changes", exception) // nat[9]
+                    return@addSnapshotListener                                          // nat[9]
+                }                                                                       // nat[9]
+                if (snapshot == null) {                                                 // nat[9]
+                    Log.e("Model", "Received an empty snapshot while listening for lottery changes") // nat[9]
+                    return@addSnapshotListener                                          // nat[9]
+                }                                                                       // nat[9]
+                notifyViews()                                                           // nat[9]
+                refreshLotteryStatuses()                                                // nat[9]
+            }                                                                           // nat[9]
+    }                                                                                   // nat[9]
+
+    fun stopLotteryStatusListener() {                                                   // nat[9]
+        lotteryStatusListener?.remove()                                                 // nat[9]
+        lotteryStatusListener = null                                                    // nat[9]
+    }                                                                                   // nat[9]
 
     // rewritten in [19] in Citation.md
     /**

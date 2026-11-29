@@ -1107,7 +1107,7 @@ class UserStoryTests {
 
         assertEquals(deviceId, lottery.ownerId)
         assertEquals(listOf(firstLotteryCampsite.id), lottery.campsiteIds)
-        assertEquals(LotteryStatus.OPEN, lottery.status)
+        assertEquals(LotteryStatus.INACTIVE, lottery.status) // nat[7]
         assertEquals(dates[0], lottery.registrationStart)
         assertEquals(dates[1], lottery.registrationEnd)
         assertEquals(dates[2], lottery.bookingStart)
@@ -1194,7 +1194,10 @@ class UserStoryTests {
 
     @Test
     fun us_02_04_06_owner_updates_lottery_listing() {
-        val original = createLottery(listOf(firstLotteryCampsite.id))
+        val original = createLottery( // START nat[7]
+            listOf(firstLotteryCampsite.id),
+            dates = lotteryDates(startOffset = -1),
+        ) // END nat[7]
         val updatedDates = lotteryDates(startOffset = 60)
         val updated = Lottery(
             id = original.id,
@@ -1232,6 +1235,7 @@ class UserStoryTests {
         assertEquals(updatedDates[1], saved.getString("registrationEnd"))
         assertEquals(updatedDates[2], saved.getString("bookingStart"))
         assertEquals(updatedDates[3], saved.getString("bookingEnd"))
+        assertEquals(LotteryStatus.INACTIVE.name, saved.getString("status")) // nat[7]
         assertEquals(3L, saved.getLong("numWinners"))
         assertEquals(8L, saved.getLong("waitlistCapacity"))
     }

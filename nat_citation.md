@@ -43,3 +43,31 @@
    > Now write a user story test for it (US 02.09.01) and run it
 
    2026-11-28
+7. GitHub Copilot selected GPT-6 to implement the following fix:
+
+   > Currently the app does not use the INACTIVE status for lotteries. On creation, whether the 
+   > registration period is present or not, the lottery is marked as OPEN. I need the app to 
+   > recognize when the lottery status should be INACTIVE or OPEN as soon as the lottery is created 
+   > or updated. Much like how the app currently automatically sets a lottery to DRAWN when the 
+   > registration end passes, I need it to also automatically update the status from INACTIVE to 
+   > OPEN and vice versa, based on the passing of registration start and updating registration start 
+   > to a future date. Theoretically, no views should be modified as this is a backend feature. Ask 
+   > for clarification.
+
+   2026-11-28
+8. GitHub Copilot selected GPT-6 Luna to implement the following:
+
+   > This is great when the registration dates are being edited, but it doesn't seem to work with 
+   > the passing of time. Staying on the page when the clock strikes 12 doesn't update it when it is 
+   > the start date. Navigating the app doesn't update it either. It only changed when I saved the 
+   > "new registration date" (I didn't change anything but I clicked the save button). How can you 
+   > modify the app's update function so that it always notes the local date, therefore being able 
+   > to update the lottery statuses?
+
+   2026-11-29
+9. GitHub Copilot selected GPT-6 Luna to implement the following:
+
+   > Would it be possible to call update whenever the Firebase database gets updated? (Live updates 
+   > essentially.)
+
+   2026-11-29
