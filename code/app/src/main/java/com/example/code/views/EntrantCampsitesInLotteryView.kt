@@ -26,16 +26,17 @@ class EntrantCampsitesInLotteryView (M: Model) : SearchResultsView(M) {
 
     override val controller = EntrantCampsitesInLotteryController(M)
     var showReservationButton: Boolean = true
+    var myLottery: Lottery? = null
+
 
     override fun update(model: Model) {
-        // TODO: update `Campsites` with the campsites within a lottery
-        val myLottery = model.gettTheLottery()
+        myLottery = model.gettTheLottery()
         var tempCampsiteIds: List<String> = emptyList()
         val tempCampsiteList = mutableListOf<Campsite>()
         showReservationButton = model.showReserveButton
 
         if (myLottery != null){
-            tempCampsiteIds = myLottery.campsiteIds
+            tempCampsiteIds = myLottery!!.campsiteIds
             for (campID in tempCampsiteIds){
                 model.getCampsite(campID) { result ->
                     if (result != null){ tempCampsiteList.add(result) }
@@ -69,7 +70,7 @@ class EntrantCampsitesInLotteryView (M: Model) : SearchResultsView(M) {
                     light,
                     secondaryPurple,
                     tag = campsite.name + "Card",
-                    onReserve = {controller.onReserve(campsite.id, navController)},
+                    onReserve = {controller.onReserve(campsite.id, if (myLottery != null) {myLottery!!.id} else {""} ,navController)},
                     showReserve = showReservationButton
                 ).Draw()
             }
@@ -83,7 +84,7 @@ fun EntrantCampsitesInLotteryPreview() {
     val mp = EntrantCampsitesInLotteryView(Model())
     mp.CampsiteList = List(2) {
         Campsite(
-            name = "Site - $it",
+            name = "Site - $it really really really long name",
             location = "Banff $it"
         )
     }

@@ -227,6 +227,7 @@ open class CampsiteCard(
             color = colourTitleText,
             textAlign = TextAlign.Start,
             modifier = Modifier
+                .fillMaxWidth()
                 .testTag("Title")
         )
     }

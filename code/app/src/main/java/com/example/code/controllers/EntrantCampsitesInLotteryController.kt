@@ -16,7 +16,14 @@ class EntrantCampsitesInLotteryController(
     /**onReserve
      *
      * navigate to the reserve campsite page of the inputted campID*/
-    fun onReserve(campID : String, navController: NavController) {
-        // TODO: implement traversal to Campsite Reservation view
+    fun onReserve(campID : String, lotteryID: String, navController: NavController) {
+        model.getLotteryById(lotteryID) { lotteryResult ->
+            model.getCampsite(campID) { campResult ->
+                model.settLotteryReservation(
+                    lottery = lotteryResult,
+                    campsite = campResult
+                )
+            }
+        }
     }
 }
