@@ -21,6 +21,8 @@ import com.example.code.model.Campsite
 import com.example.code.model.EntrantReservation
 import com.example.code.model.Lottery
 import com.example.code.model.LotteryStatus
+import com.example.code.model.Notification
+import com.example.code.model.NotificationType
 import com.example.code.model.Reservation
 import com.example.code.model.ReservationStatus
 import com.example.code.model.Role
@@ -1315,6 +1317,120 @@ class UserStoryTests {
         assertTrue(sent.any { "rejected" in it.content && testCampsite.name in it.content })
         assertTrue(sent.all { it.ownerId == deviceId })
         assertFalse(sent.any { "is confirmed" in it.content })
+    }
+
+    /* The following functions are from Anthropic, Claude Opus 5.5, "go ahead ona new branch off dev" (notification types for lottery invites), 2026-11-28
+    */
+    // another owner's lottery that this device gets invited to, its id ends in the device id so tests dont share it
+    private fun invitingOwnerId() = "us-02-04-08-inviter-$deviceId"
+    private fun inviteLotteryId() = "us-02-04-08-lottery-$deviceId"
+
+    // makes another owner's lottery and has them invite this device's campsite, like adams screen will
+    private fun sendInviteToMe(): Notification {
+        val lottery = Lottery(
+            name = "US 02.04.08 Invite Lottery",
+            id = inviteLotteryId(),
+            ownerId = listOf(invitingOwnerId()),
+        )
+        await(lotteryRef.document(lottery.id).set(lottery))
+        val sent = CountDownLatch(1)
+        Model().apply { setDeviceInformation(invitingOwnerId()) }
+            .inviteOwnerToLottery(lottery.id, deviceId, firstLotteryCampsite.id) { sent.countDown() }
+        assertTrue("invite never answered", sent.await(10, TimeUnit.SECONDS))
+
+        // the model doesnt hand back the notification so keep checking until it shows up
+        val giveUpAt = System.currentTimeMillis() + 10_000
+        while (true) {
+            await(notificationRef.whereEqualTo("entrantId", deviceId).get()).documents
+                .mapNotNull { it.toObject(Notification::class.java) }
+                .firstOrNull { it.type == NotificationType.LOTTERY_INVITE && it.lotteryId == lottery.id }
+                ?.let { return it }
+            check(System.currentTimeMillis() < giveUpAt) { "No invite notification showed up" }
+            Thread.sleep(250)
+        }
+    }
+
+    // the invite and lottery arent covered by the seed rule so tests clean them up
+    private fun deleteInviteLottery() {
+        val lotteryDoc = lotteryRef.document(inviteLotteryId())
+        await(lotteryDoc.collection("invites").document(deviceId).delete())
+        await(lotteryDoc.delete())
+    }
+
+    // goes from the owner home to the notifications screen and waits for the invite
+    private fun openInviteInNotifications() {
+        composeTestRule.waitUntil(10_000) {
+            composeTestRule.onAllNodesWithTag("Reservations").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeTestRule
+            .onNodeWithContentDescription("Notifications")
+            .performClick()
+        waitForText("invited to add your campsite")
+    }
+
+    // waits until the answered invite is gone from firestore
+    private fun waitForNotificationDeleted(id: String) {
+        val giveUpAt = System.currentTimeMillis() + 10_000
+        while (await(notificationRef.document(id).get()).exists()) {
+            check(System.currentTimeMillis() < giveUpAt) { "Invite notification $id was never deleted" }
+            Thread.sleep(250)
+        }
+    }
+
+    // a lottery invite shows up as its own type with accept, which adds the campsite to the lottery
+    @Test
+    fun us_02_04_08_owner_accepts_lottery_invite_from_notification() {
+        try {
+            val invite = sendInviteToMe()
+            assertEquals(firstLotteryCampsite.id, invite.campsiteId)
+            openInviteInNotifications()
+
+            composeTestRule
+                .onNodeWithTag("acceptInvite-${invite.id}")
+                .performClick()
+            waitForNotificationDeleted(invite.id)
+
+            val lottery = await(lotteryRef.document(inviteLotteryId()).get()).toObject(Lottery::class.java)!!
+            assertTrue(deviceId in lottery.ownerId)
+            assertTrue(firstLotteryCampsite.id in lottery.campsiteIds)
+            assertEquals(
+                "ACCEPTED",
+                await(lotteryRef.document(inviteLotteryId()).collection("invites").document(deviceId).get())
+                    .getString("status"),
+            )
+            // answered invites go away so the buttons cant be pressed twice
+            composeTestRule.waitUntil(10_000) {
+                composeTestRule.onAllNodesWithText("invited to add your campsite", substring = true)
+                    .fetchSemanticsNodes().isEmpty()
+            }
+        } finally {
+            deleteInviteLottery()
+        }
+    }
+
+    // deny leaves the lottery alone and marks the invite declined
+    @Test
+    fun us_02_04_08_owner_declines_lottery_invite_from_notification() {
+        try {
+            val invite = sendInviteToMe()
+            openInviteInNotifications()
+
+            composeTestRule
+                .onNodeWithTag("declineInvite-${invite.id}")
+                .performClick()
+            waitForNotificationDeleted(invite.id)
+
+            val lottery = await(lotteryRef.document(inviteLotteryId()).get()).toObject(Lottery::class.java)!!
+            assertFalse(deviceId in lottery.ownerId)
+            assertFalse(firstLotteryCampsite.id in lottery.campsiteIds)
+            assertEquals(
+                "DECLINED",
+                await(lotteryRef.document(inviteLotteryId()).collection("invites").document(deviceId).get())
+                    .getString("status"),
+            )
+        } finally {
+            deleteInviteLottery()
+        }
     }
 
     /* The following functions are from Anthropic, Claude Opus 5.5, "nathaniel gave me the go to finish up #29, #35, #38 lets sdo that" (automatic lottery draw), 2026-11-28
