@@ -55,4 +55,40 @@ class OwnerLotteriesController(
     fun onWaitlist(navController: NavController, lottery: Lottery) {
 
     }
+
+    /**
+     * sends a notification to everyone waiting on a lottery's waitlist (US 02.10.01)
+     *
+     * the model checks the owner owns the lottery, and it shows up in their sent notifications
+     *
+     * @param lottery the lottery whose waitlist gets the message
+     * @param message what the owner typed
+     * @param onResult a message saying how it went, to show the owner
+     */
+    fun onNotifyWaitlist(lottery: Lottery, message: String, onResult: (String) -> Unit) {
+        if (message.isBlank()) {
+            onResult("Please write a message first")
+            return
+        }
+        if (lottery.id.isBlank()) {
+            onResult("This lottery hasn't been saved yet")
+            return
+        }
+        if (lottery.status != LotteryStatus.OPEN) {
+            onResult("This lottery has already been drawn")
+            return
+        }
+        model.notifyWaitlistEntrants(lottery.id, message) { result ->
+            result.onSuccess { sent ->
+                onResult(
+                    when (sent) {
+                        0 -> "Nobody is on the waitlist yet"
+                        1 -> "Sent to 1 entrant"
+                        else -> "Sent to $sent entrants"
+                    }
+                )
+            }
+            result.onFailure { onResult(it.message ?: "Couldn't send the notification") }
+        }
+    }
 }
