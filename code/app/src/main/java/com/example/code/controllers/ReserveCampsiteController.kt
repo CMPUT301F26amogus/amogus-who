@@ -2,6 +2,7 @@ package com.example.code.controllers
 
 import Model
 import com.example.code.model.Campsite
+import com.example.code.model.DateRange
 import com.example.code.model.EntrantReservation
 import com.example.code.model.Lottery
 import java.time.LocalDate
@@ -65,9 +66,8 @@ class ReserveCampsiteController(
         // someone else might have booked these dates first
         // not a transaction so two people at the exact same time could still both get it
         model.getBookedDates(campsite.id) { booked ->
-            // dates like 2027-05-01 sort right as text and back to back stays dont count
-            if (booked.any { it.start < checkOut && checkIn < it.end }) {
-                onResult(Result.failure(IllegalArgumentException("Those dates are already booked")))
+            whyCantBook(campsite, checkIn, checkOut, booked, today)?.let {
+                onResult(Result.failure(IllegalArgumentException(it)))
                 return@getBookedDates
             }
             model.makeReservation(
@@ -178,6 +178,35 @@ class ReserveCampsiteController(
         if (count < 1) return "You need at least 1 guest"
         if (count > campsite.maxOccupancy) return "This campsite fits at most ${campsite.maxOccupancy} guests"
         if (campsite.hasRules() && !rulesAccepted) return "You have to agree to the campsite rules first"
+        return null
+    }
+
+    // see [38] in Citation.md
+    /**
+     * checks a stay against the campsites other reservations and the owners open period
+     *
+     * a campsite with no open period can be booked any time like before, older ones dont have one
+     *
+     * @param campsite the campsite being reserved
+     * @param checkIn first night like 2027-05-01
+     * @param checkOut the day they leave like 2027-05-03
+     * @param booked the campsites active reservations
+     * @param today nights before this cant be booked so tests can pick one
+     * @return what to tell the entrant or null if the dates are free
+     */
+    fun whyCantBook(
+        campsite: Campsite,
+        checkIn: String,
+        checkOut: String,
+        booked: List<DateRange>,
+        today: LocalDate = LocalDate.now(),
+    ): String? {
+        // dates like 2027-05-01 sort right as text and back to back stays dont count
+        if (booked.any { it.start < checkOut && checkIn < it.end }) return "Those dates are already booked"
+        val availability = campsite.availability
+        if (availability.hasOpenPeriod() && !availability.canBook(DateRange(checkIn, checkOut), booked, today)) {
+            return "This campsite can only be booked from ${availability.openNights[0]} to ${availability.openNights[1]}"
+        }
         return null
     }
 
