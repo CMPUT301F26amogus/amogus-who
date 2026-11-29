@@ -29,7 +29,7 @@ class Admin {
         TODO("Fetch and return notification logs")
     }
 
-    fun removeCampsiteRating(campsite: String, rating: Int) {
+    fun removeCampsiteRating(campsite: Campsite, rating: Int) {
         TODO("Remove rating from campsite")
     }
 
@@ -37,7 +37,9 @@ class Admin {
         TODO("Remove review from campsite")
     }
 
+    /* Not sure about this one yet.
     fun viewMessageLogs(): List<Notification> {
         TODO("Fetch and return message logs")
     }
+     */
 }

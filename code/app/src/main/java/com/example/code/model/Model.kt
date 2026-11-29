@@ -1911,11 +1911,12 @@ open class Model: ModelUpdater<View>{
      * @param ownerId Device id of the owner sending the notification, or blank if system-sent
      * @param lotteryId Id of the lottery this notification is about, or blank if not about one
      */
-    fun notifyUser(
+    fun notifyUser( // [2.h]
         content: String,
         userId: String,
         ownerId: String = "",
         lotteryId: String = "",
+        notificationType: NotificationType = NotificationType.REGULAR,
     ) {
         // getUserObj is async so everything that needs the user has to happen inside the callback
         getUserObj(userId) { user ->
@@ -1931,6 +1932,7 @@ open class Model: ModelUpdater<View>{
                 timestamp = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)
                     .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
                 lotteryId = lotteryId,
+                notificationType
             )
 
             doc.set(newNotification).addOnSuccessListener {
@@ -1947,7 +1949,7 @@ open class Model: ModelUpdater<View>{
      * @param userId device id of the recipient, defaults to [currentDeviceId]
      * @param onResult gets the notifications oldest first or an empty list if it failed
      */
-    fun getNotifications(
+    fun getNotifications( // [2.h]
         userId: String = currentDeviceId,
         onResult: (List<Notification>) -> Unit,
     ) {
@@ -1968,7 +1970,7 @@ open class Model: ModelUpdater<View>{
      * @param ownerId device id of the owner, defaults to [currentDeviceId]
      * @param onResult gets the sent notifications newest first or an empty list if it failed
      */
-    fun getSentNotifications(
+    fun getSentNotifications( // [2.h]
         ownerId: String = currentDeviceId,
         onResult: (List<Notification>) -> Unit,
     ) {
@@ -1996,7 +1998,7 @@ open class Model: ModelUpdater<View>{
      * @param content the notification message (must not be blank)
      * @param onResult gets the number of waiting entrants notified or the failure
      */
-    fun notifyWaitlistEntrants(
+    fun notifyWaitlistEntrants( // [2.h]
         lotteryId: String,
         content: String,
         onResult: (Result<Int>) -> Unit = {},
