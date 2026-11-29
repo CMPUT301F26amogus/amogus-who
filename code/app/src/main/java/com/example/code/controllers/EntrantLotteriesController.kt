@@ -41,24 +41,33 @@ class EntrantLotteriesController(
     }
 
     /**
-     * Cancels a lottery
+     * takes the current user off the lottery's waitlist
+     *
+     * @param lottery the lottery to leave
+     * @param onResult a message to show the user
      */
-    public fun cancelLottery(lottery: Lottery){
-        model.leaveWaitlist(
-            lottery = lottery,
-        ){}
+    public fun cancelLottery(lottery: Lottery, onResult: (String) -> Unit = {}) {
+        model.leaveWaitlist(lottery = lottery) { left ->
+            onResult(if (left) "You left the lottery" else "Couldn't leave the lottery")
+        }
     }
 
     /**
      * Sets the active site to view
      */
-    public fun viewCampsite(cid: String, navController: NavController){
+    public fun viewCampsite(cid: String, navController: NavController, onError: (String) -> Unit = {}) {
+        if (cid.isBlank()) {
+            onError("Campsite not found")
+            return
+        }
         // getCampsite is async so the campsite is only here inside the callback,
         // set it and navigate in there or the details screen opens with nothing
         model.getCampsite(cid){ result ->
             if (result != null) {
                 model.settTempCampsite(result) // why are we even using 2 t's in this model func, idk man
                 navController.navigate(Routes.CAMPSITE_DETAILS)
+            } else {
+                onError("Couldn't load that campsite")
             }
         }
     }

@@ -198,6 +198,7 @@ class LotteriesView(M: Model): View() {
         navController: NavController,
         onDecline: () -> Unit,
     ) {
+        val context = LocalContext.current
         Row(modifier = Modifier.padding(50.dp).height(150.dp).width(500.dp)){
             Column() {
                 Row(
@@ -241,7 +242,11 @@ class LotteriesView(M: Model): View() {
                             "X Cancel", color = Color(0xff5530a4),
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.clickable {controller.cancelLottery(lottery)},
+                            modifier = Modifier.clickable {
+                                controller.cancelLottery(lottery) { message ->
+                                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                                }
+                            },
                         )
                     }
                     Spacer(modifier = Modifier.width(25.dp))

@@ -917,7 +917,7 @@ open class Model: ModelUpdater<View>{
         includeSelf: Boolean = false,
         onResult: (List<User>) -> Unit
     ) {
-        usersRef.whereEqualTo("role", Role.OWNER.name).get()
+        usersRef.whereArrayContains("roles", Role.OWNER.name).get()
             .addOnSuccessListener { documents ->
                 val owners = documents.toObjects(User::class.java)
                     .filter { includeSelf || it.deviceId != currentDeviceId }
@@ -1034,8 +1034,24 @@ open class Model: ModelUpdater<View>{
             }
             .addOnFailureListener { onResult(false) }
     }
+    // the checks createLottery and updateLottery share, throws if something isnt valid [3.h]
+    private fun validateLottery(
+        campsiteIds: List<String>, registrationStart: String, registrationEnd: String,
+        bookingStart: String, bookingEnd: String, numWinners: Int, waitlistCapacity: Int,
+    ) {
+        require(campsiteIds.isNotEmpty()) { "A lottery needs at least one saved campsite" }
+        val regStart = LocalDate.parse(registrationStart)
+        val regEnd = LocalDate.parse(registrationEnd)
+        val bookStart = LocalDate.parse(bookingStart)
+        val bookEnd = LocalDate.parse(bookingEnd)
+        require(regStart.isBefore(regEnd)) { "Registration must end after it starts" }
+        require(bookStart.isBefore(bookEnd)) { "Booking must end after it starts" }
+        require(!bookStart.isBefore(regEnd)) { "Registration period must end before the booking period starts" }
+        require(numWinners > 0) { "Number of winners must be more than 0, was $numWinners" }
+        require(waitlistCapacity >= 0) { "Waitlist capacity must be 0 or more, was $waitlistCapacity" }
+    }
 
-    fun updateLottery( // The following portion of this function was modified with AI [3]
+    fun updateLottery( // modified by AI [3.h]
         lotteryId: String,
         campsiteIds: List<String>,
         registrationStart: String,
@@ -1047,26 +1063,59 @@ open class Model: ModelUpdater<View>{
         name: String = "",
         onResult: (Result<Unit>) -> Unit
     ) {
-        val updates = mapOf(
-            "name" to name,
-            "campsiteIds" to campsiteIds,
-            "registrationStart" to registrationStart,
-            "registrationEnd" to registrationEnd,
-            "bookingStart" to bookingStart,
-            "bookingEnd" to bookingEnd,
-            "numWinners" to numWinners,
-            "waitlistCapacity" to waitlistCapacity
-        )
+        val cleanIds = campsiteIds.filter { it.isNotBlank() }.distinct()
+        try {
+            require(currentDeviceId.isNotBlank()) { "No device id set" }
+            require(lotteryId.isNotBlank()) { "Lottery not found" }
+            validateLottery(cleanIds, registrationStart, registrationEnd, bookingStart, bookingEnd, numWinners, waitlistCapacity)
+        } catch (e: Exception) {
+            onResult(Result.failure(e))
+            return
+        }
 
-        lotteryRef.document(lotteryId)
-            .update(updates)                   // the rest of this fn was not modified by [3]
-            .addOnSuccessListener {
-                notifyViews() // [4]
-                onResult(Result.success(Unit)) // [4]
+        val lotteryDoc = lotteryRef.document(lotteryId)
+        lotteryDoc.get()
+            .addOnSuccessListener { snapshot ->
+                val current = try {
+                    snapshot.toObject(Lottery::class.java)
+                } catch (e: RuntimeException) {
+                    null
+                }
+                if (current == null) {
+                    onResult(Result.failure(IllegalArgumentException("Lottery not found")))
+                    return@addOnSuccessListener
+                }
+                if (currentDeviceId !in current.ownerId) {
+                    onResult(Result.failure(IllegalStateException("Only an owner of this lottery can change it")))
+                    return@addOnSuccessListener
+                }
+
+                // one batch so the lottery and the campsites pointing at it change together
+                val batch = db.batch()
+                batch.update(lotteryDoc, mapOf(
+                    "name" to name,
+                    "campsiteIds" to cleanIds,
+                    "registrationStart" to registrationStart,
+                    "registrationEnd" to registrationEnd,
+                    "bookingStart" to bookingStart,
+                    "bookingEnd" to bookingEnd,
+                    "numWinners" to numWinners,
+                    "waitlistCapacity" to waitlistCapacity,
+                ))
+                (current.campsiteIds - cleanIds.toSet()).forEach {
+                    batch.update(campsiteRef.document(it), "lotteryId", "")
+                }
+                (cleanIds - current.campsiteIds.toSet()).forEach {
+                    batch.update(campsiteRef.document(it), "lotteryId", lotteryId)
+                }
+                batch.commit()
+                    .addOnSuccessListener {
+                        notifyViews()
+                        onResult(Result.success(Unit))
+                    }
+                    .addOnFailureListener { onResult(Result.failure(it)) }
             }
-            .addOnFailureListener { exception ->
-                onResult(Result.failure(exception))
-            }
+            .addOnFailureListener { onResult(Result.failure(it)) }
     }
 
     // rewritten in [19] in Citation.md
