@@ -15,7 +15,7 @@ import java.io.FileOutputStream
 
 class QrController(private val model: Model) {
     fun loadMyCampsite(onResult: (List<Campsite>) -> Unit) {
-        model.getCampsiteByOwner(model.currentDeviceId, onResult)
+        model.getCampsitesByOwner(model.currentDeviceId, onResult)
     }
 
     fun qrFor(campsite: Campsite): Bitmap = QRCodeUtils.generateQRCode(QRCodeUtils.contentFor(campsite.id))

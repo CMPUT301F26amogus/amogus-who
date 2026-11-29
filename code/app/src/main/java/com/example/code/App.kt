@@ -26,10 +26,13 @@ import com.example.code.views.CampsiteDetailsView
 import com.example.code.views.CampsiteOwnerHomeView
 import com.example.code.views.EntrantHomeView
 import com.example.code.views.LotteriesView
+import com.example.code.views.LotteryWaitlistView // [5]
 import com.example.code.views.MapView
 import com.example.code.views.NotificationsView
+import com.example.code.views.MessagesView
 import com.example.code.views.OwnerCampsiteListView
 import com.example.code.views.OwnerLotteriesView
+import com.example.code.views.OwnerSentNotificationsView
 import com.example.code.views.OwnerReservationsView
 import com.example.code.views.ProfileSettingsView
 import com.example.code.views.RegistrationView
@@ -55,6 +58,7 @@ object Routes {
     // shared screens
     const val PROFILE = "profile"
     const val NOTIFICATIONS = "notifications"
+    const val MESSAGES = "messages"
     const val CAMPSITE_DETAILS = "campsite_details"
     const val MAP = "map"
 
@@ -70,6 +74,8 @@ object Routes {
     const val OWNER_CAMPSITES = "owner_campsites"
     const val OWNER_RESERVATIONS = "owner_reservations"
     const val OWNER_LOTTERIES = "owner_lotteries"
+    const val LOTTERY_WAITLIST = "lottery_waitlist" // [5]
+    const val OWNER_SENT_NOTIFICATIONS = "owner_sent_notifications"
     const val ADD_EDIT_CAMPSITE = "add_edit_campsite"
 
     const val ADD_EDIT_LOTTERY = "add_edit_lottery"
@@ -118,6 +124,7 @@ fun App(id: String, model: Model) {
     val adminHomeView = remember { AdminHomeView() }
     val profileView = remember { ProfileSettingsView(model) }
     val notificationsView = remember { NotificationsView(model) }
+    val messagesView = remember { MessagesView(model) }
     val campsiteDetailsView = remember { CampsiteDetailsView(model) }
     val mapView = remember { MapView() }
     val reservationsView = remember { ReservationsView(model) }
@@ -128,6 +135,8 @@ fun App(id: String, model: Model) {
     val ownerCampsitesView = remember { OwnerCampsiteListView(model) }
     val ownerReservationsView = remember { OwnerReservationsView(model) }
     val ownerLotteriesView = remember { OwnerLotteriesView(model) }
+    val lotteryWaitlistView = remember { LotteryWaitlistView() } // [5]
+    val ownerSentNotificationsView = remember { OwnerSentNotificationsView(model) }
     val addEditCampsiteView = remember { AddEditCampsite(model) }
     val addEditLotteryView = remember { AddEditLottery(model) }
     val scanQRView = remember { ScanQRView(model) }
@@ -167,6 +176,9 @@ fun App(id: String, model: Model) {
         model.addView(notificationsView)
         composable(Routes.NOTIFICATIONS) { notificationsView.ShowScreen(navController) }
 
+        model.addView(messagesView)
+        composable(Routes.MESSAGES) { messagesView.ShowScreen(navController) }
+
         model.addView(campsiteDetailsView)
         composable(Routes.CAMPSITE_DETAILS) { campsiteDetailsView.ShowScreen(navController) }
 
@@ -197,6 +209,12 @@ fun App(id: String, model: Model) {
         model.addView(ownerLotteriesView)
         composable(Routes.OWNER_LOTTERIES) { ownerLotteriesView.ShowScreen(navController) }
 
+        model.addView(lotteryWaitlistView) // [5]
+        composable(Routes.LOTTERY_WAITLIST) { lotteryWaitlistView.ShowScreen(navController) } // [5]
+
+        model.addView(ownerSentNotificationsView)
+        composable(Routes.OWNER_SENT_NOTIFICATIONS) { ownerSentNotificationsView.ShowScreen(navController) }
+
         model.addView(addEditCampsiteView)
         composable(Routes.ADD_EDIT_CAMPSITE) { addEditCampsiteView.ShowScreen(navController) }
 
@@ -212,5 +230,9 @@ fun App(id: String, model: Model) {
 
     // the views are registered above, so give them their data once now.
     // otherwise update() only runs after something changes and screens start out empty
-    LaunchedEffect(start) { model.loadViews() }
+    LaunchedEffect(start) {
+        model.loadViews()
+        // lotteries are drawn automatically once registration ends (US 02.05.01)
+        model.drawEndedLotteries()
+    }
 }
