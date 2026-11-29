@@ -12,9 +12,10 @@ package com.example.code.model
  * @property content what it says
  * @property timestamp when it was sent as YYYY-MM-DDTHH:MM:SS eg 2020-06-07T17:38:21
  * @property lotteryId the lottery its about or blank if its not about one
- * @property type what its about so the log can be filtered, older ones are OTHER
+ * @property type what its about so the log can be filtered, also decides if it has buttons, older ones are INFO
  * @property delivered false if the user had notifications off so it was only logged
  * @property campsiteName the campsite its about or blank if the sender didnt know one
+ * @property campsiteId the campsite a lottery invite is for, blank for other types
  */
 data class Notification(
     var id: String = "",
@@ -23,7 +24,9 @@ data class Notification(
     var content: String = "",
     var timestamp: String = "",
     var lotteryId: String = "",
-    var type: NotificationType = NotificationType.OTHER, // see [32] in Citation.md
+    // old notifications in firestore dont have these so they load as plain INFO ones
+    var type: NotificationType = NotificationType.INFO, // see [32] in Citation.md
     var delivered: Boolean = true,
     var campsiteName: String = "",
+    var campsiteId: String = "",
 )

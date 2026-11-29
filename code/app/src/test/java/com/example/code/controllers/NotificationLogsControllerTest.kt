@@ -88,7 +88,7 @@ class NotificationLogsControllerTest {
 
     @Test
     fun unreadableTimeGoesInEarlierWithNoLabel() {
-        val broken = log("broken", NotificationType.OTHER, "not a time", "Someone", "")
+        val broken = log("broken", NotificationType.INFO, "not a time", "Someone", "")
         assertEquals(listOf(NotificationLogsController.EARLIER to listOf(broken)), controller.sections(listOf(broken), today))
         assertEquals("", controller.timeLabel(broken, today))
     }
@@ -112,9 +112,9 @@ class NotificationLogsControllerTest {
     }
 
     @Test
-    fun oldNotificationsDefaultToDeliveredOther() {
+    fun oldNotificationsDefaultToDeliveredInfo() {
         val old = Notification(id = "old", content = "from before types")
-        assertEquals(NotificationType.OTHER, old.type)
+        assertEquals(NotificationType.INFO, old.type)
         assertTrue(old.delivered)
         assertFalse(NotificationLog(old, "Someone", "").matches("pine"))
     }

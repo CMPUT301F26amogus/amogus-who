@@ -17,7 +17,7 @@ class AdminHomeView : HomeView() {
     override val options = mutableStateListOf(
         Option("Browse Profiles", ""),
         Option("Browse Campsites", ""),
-        Option("Browse Images", ""),
+        Option("Browse Images", Routes.IMAGES), // see [36] in Citation.md
         Option("Notification Logs", Routes.NOTIFICATION_LOGS), // see [32] in Citation.md
         Option("Message Logs", ""),
         Option("View as Camper", Routes.ENTRANT_HOME),

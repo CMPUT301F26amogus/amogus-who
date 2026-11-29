@@ -199,8 +199,8 @@ class NotificationLogsView(model: Model) : View() {
     @OptIn(ExperimentalLayoutApi::class)
     @Composable
     private fun TypeChips(selected: NotificationType?, onPick: (NotificationType?) -> Unit) {
-        // other is only for old notifications so it doesnt get a chip
-        val choices = listOf<NotificationType?>(null) + NotificationType.entries.filter { it != NotificationType.OTHER }
+        // info is the untyped fallback, mostly old notifications, so it doesnt get a chip
+        val choices = listOf<NotificationType?>(null) + NotificationType.entries.filter { it != NotificationType.INFO }
         FlowRow(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),

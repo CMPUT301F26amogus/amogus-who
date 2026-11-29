@@ -5,6 +5,7 @@ import androidx.navigation.NavController
 import com.example.code.Routes
 import com.example.code.model.Campsite
 import com.example.code.model.DateInput
+import com.example.code.model.DateRange
 import java.time.LocalDate
 
 class SearchController(
@@ -60,11 +61,20 @@ class SearchController(
         // filterCampsite is async so the results are only here inside the callback,
         // save them and navigate in there or the results screen opens with an old list
         model.filterCampsite(filter) { filtered ->
-            val results = filtered.filter {
-                matchesName(it, name) && isOpenFor(it, arrivalDate, departureDate)
+            val named = filtered.filter { matchesName(it, name) }
+            val showResults = { results: List<Campsite> ->
+                model.settCampsiteList(ArrayList(results))
+                navController.navigate(Routes.SEARCH_RESULTS)
             }
-            model.settCampsiteList(ArrayList(results))
-            navController.navigate(Routes.SEARCH_RESULTS)
+            if (noDates) {
+                showResults(named)
+                return@filterCampsite
+            }
+            // see [38] in Citation.md
+            // reservations arent saved on the campsite so load them to hide campsites booked on those dates
+            model.getAllBookedDates { booked ->
+                showResults(named.filter { isOpenFor(it, arrivalDate, departureDate, booked[it.id].orEmpty()) })
+            }
         }
     }
 
@@ -80,29 +90,27 @@ class SearchController(
                 campsite.description.contains(query, ignoreCase = true)
     }
 
+    // see [38] in Citation.md
     /**
      * true if the campsite can be booked for the whole stay
      *
      * the owner's booking period is saved as availability.openNights = [first night, last day],
-     * the stay has to fit inside it and can't overlap a booking.
+     * the stay has to fit inside it, can't be in the past and can't overlap a reservation.
      * no dates searched means every campsite is fine, but if dates are searched a campsite
      * without a booking period doesn't show, since we can't tell if it's open
+     *
+     * @param booked the campsite's active reservations, from [Model.getAllBookedDates]
+     * @param today nights before this can't be booked so tests can pick one
      */
-    fun isOpenFor(campsite: Campsite, arrival: LocalDate?, departure: LocalDate?): Boolean {
+    fun isOpenFor(
+        campsite: Campsite,
+        arrival: LocalDate?,
+        departure: LocalDate?,
+        booked: List<DateRange> = emptyList(),
+        today: LocalDate = LocalDate.now(),
+    ): Boolean {
         if (arrival == null || departure == null) return true
-
-        val open = campsite.availability.openNights
-        val periodStart = dateInput.toLocalDate(open.getOrNull(0) ?: "")
-        val periodEnd = dateInput.toLocalDate(open.getOrNull(1) ?: "")
-        if (periodStart == null || periodEnd == null) return false
-        if (arrival.isBefore(periodStart) || departure.isAfter(periodEnd)) return false
-
-        for (booking in campsite.availability.bookings) {
-            val bookedFrom = dateInput.toLocalDate(booking.start) ?: continue
-            val bookedTo = dateInput.toLocalDate(booking.end) ?: continue
-            // stays overlap if each starts before the other ends
-            if (arrival.isBefore(bookedTo) && bookedFrom.isBefore(departure)) return false
-        }
-        return true
+        // same check a lottery winner's booking goes through so they always agree
+        return campsite.availability.canBook(DateRange(arrival.toString(), departure.toString()), booked, today)
     }
 }

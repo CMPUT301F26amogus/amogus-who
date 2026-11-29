@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.code.controllers.SearchResultsController
 import com.example.code.model.Campsite
+import com.example.code.model.Rating
 import com.example.code.ui.theme.CodeTheme
 
 class SearchResultsView(M:Model): View() {
@@ -63,9 +64,9 @@ class SearchResultsView(M:Model): View() {
                             campsite.maxOccupancy.toString(),
                             campsite.location,
                             if (campsite.averageRating != null)
-                                {campsite.averageRating.toString()}
+                                {campsite.ratingText}
                             else
-                                {"0.00"},
+                                {"0.0"},
                             {controller.viewCampsite(campsite.id, navController)},
                             primaryGreenTextColor,
                             light,
@@ -143,8 +144,8 @@ fun searchResultsViewPreview() {
     val mp = SearchResultsView(Model())
     mp.CampsiteList = List(2) {
         Campsite(
-            name = "Site - $it",
-            location = "Banff $it"
+            name = "moderately long Site - $it",
+            location = "Banff $it",
         )
     }
     CodeTheme {

@@ -54,7 +54,9 @@ class AddEditLotteryController(
                 result ->
                 result.onSuccess {
                     print("success")
-                    navController?.popBackStack() // [4]
+                    // if registration already ended it gets drawn when saved (US 02.05.01) // nat[7]
+                    model.drawEndedLotteries() // nat[7]
+                    navController?.popBackStack() // nat[4]
                 }
                 result.onFailure { e ->
                     print(e.message) // The exception is caught in the model, this is error message if the exception is thrown.
@@ -62,7 +64,7 @@ class AddEditLotteryController(
                 }
                 onResult(result)
             }
-        } else { // the following else block is AI-generated [3]
+        } else { // the following else block is AI-generated nat[3]
             val lottery = model.gettTheLottery()!!
             model.updateLottery(
                 lotteryId = lottery.id,
@@ -74,13 +76,15 @@ class AddEditLotteryController(
                 numWinners = numWinners.toIntOrNull() ?: 0,
                 waitlistCapacity = waitlistCapacity.toIntOrNull() ?: 0,
                 name = name,
-            ) { result -> // START citation [4]
+            ) { result -> // START citation nat[4]
                 result.onSuccess {
+                    // moving registration into the past draws it when saved (US 02.05.01) // nat[7]
+                    model.drawEndedLotteries() // nat[7]
                     navController?.popBackStack()
                 }
                 result.onFailure { exception ->
                     print(exception.message)
-                } // END citation [4]
+                } // END citation nat[4]
             }
         }
         return errorMessage
@@ -139,7 +143,7 @@ class AddEditLotteryController(
      * @param lottery to be deleted
      * @param navController to switch out of this page once deleted
      */
-    fun onDelete(lottery: Lottery,navController: NavController) { // the following fn was modded [4]
+    fun onDelete(lottery: Lottery,navController: NavController) { // the following fn was modded nat[4]
         model.deleteLottery(lottery) { deleted ->
             if (deleted) navController.popBackStack()
         }

@@ -2,13 +2,20 @@ package com.example.code.model
 
 // see [32] in Citation.md
 /**
- * what a notification is about so admins can filter the log by it (US 03.08.01)
+ * what a notification is about, admins filter the log by it (US 03.08.01)
+ * and the notifications screen uses it to know which ones need buttons
+ *
+ * LOTTERY_INVITE is another owner asking you to add your campsite to their lottery, it has accept and deny buttons
+ * everything else is just a message to read
  *
  * @property label what the filter chip and the tag on each log row say
  */
 enum class NotificationType(val label: String) {
-    /** lottery invites and draw results */
+    /** lottery draw results and waitlist joins */
     LOTTERY("Lottery"),
+
+    /** another owner inviting you to add your campsite to their lottery, has accept and deny buttons */
+    LOTTERY_INVITE("Invite"),
 
     /** a reservation was made or confirmed */
     RESERVATION("Reservation"),
@@ -22,6 +29,6 @@ enum class NotificationType(val label: String) {
     /** someone sent a message about a reservation */
     MESSAGE("Message"),
 
-    /** anything sent before notifications had a type */
-    OTHER("Other"),
+    /** a plain message that isnt any of the above, also anything sent before notifications had a type */
+    INFO("Other"),
 }

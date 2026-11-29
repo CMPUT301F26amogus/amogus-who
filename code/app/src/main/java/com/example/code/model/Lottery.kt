@@ -136,6 +136,14 @@ class Lottery(
     fun registrationOpenOn(date: LocalDate = LocalDate.now()): Boolean =
         isWithin(registrationStart, registrationEnd, date)
 
+    // START nat[7]
+    /** the registration status before the lottery is drawn; inactive before start, open on/after start */
+    fun registrationStatusOn(date: LocalDate = LocalDate.now()): LotteryStatus {
+        val start = dateOrNull(registrationStart)
+            ?: throw IllegalStateException("Registration start is required")
+        return if (date.isBefore(start)) LotteryStatus.INACTIVE else LotteryStatus.OPEN
+    } // END nat[7]
+
     /**
      * checks if registration is over so the draw can happen
      *
@@ -165,7 +173,7 @@ class Lottery(
      * @param deviceId device id of the entrant
      * @return their entry or null if theyre not on the waitlist
      */
-    fun entryFor(deviceId: String): WaitlistEntry? = waitlist.firstOrNull { it.id == deviceId }
+    fun entryFor(deviceId: String): WaitlistEntry? = waitlist.firstOrNull { it.deviceId == deviceId }
 
     // see [19] in Citation.md
     /**
