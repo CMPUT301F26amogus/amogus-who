@@ -2,6 +2,7 @@ package com.example.code.controllers
 
 import Model
 import androidx.navigation.NavController
+import com.example.code.Routes
 import com.example.code.model.Lottery
 import com.example.code.model.LotteryStatus
 
@@ -75,6 +76,6 @@ class CampsiteDetailsController(
         model.getCampsite(campID){
             model.settTempCampsite(it)
         }
-        navController.navigate((Routes.Re))
+        navController.navigate((Routes.REVIEWS))
     }
 }
