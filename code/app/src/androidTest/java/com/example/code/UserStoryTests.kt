@@ -21,6 +21,8 @@ import com.example.code.model.Campsite
 import com.example.code.model.EntrantReservation
 import com.example.code.model.Lottery
 import com.example.code.model.LotteryStatus
+import com.example.code.model.Notification
+import com.example.code.model.NotificationType
 import com.example.code.model.Reservation
 import com.example.code.model.ReservationStatus
 import com.example.code.model.Role
@@ -128,7 +130,7 @@ class UserStoryTests {
             campsiteIds = listOf(firstLotteryCampsite.id),
             numWinners = 1,
             waitlist = seededEntrants.take(2).map {
-                WaitlistEntry(id = it.deviceId, lotteryId = "us-02-10-01-open-$deviceId")
+                WaitlistEntry(deviceId = it.deviceId, lotteryId = "us-02-10-01-open-$deviceId")
             },
         )
     }
@@ -1286,6 +1288,49 @@ class UserStoryTests {
     }
     /* END AI-generated implementation here [2]  */
 
+    // START citation [6]
+    // US 02.09.01
+    // as a campsite owner i want to view entrants on my campsite lottery waitlist
+    @Test
+    fun us_02_09_01_owner_views_lottery_waitlist() {
+        val lottery = createLottery(listOf(firstLotteryCampsite.id))
+        val entrants = listOf(
+            User(deviceId = "us-02-09-01-waiting-$deviceId", name = "US 02.09.01 Waiting Entrant"),
+            User(deviceId = "us-02-09-01-selected-$deviceId", name = "US 02.09.01 Selected Entrant"),
+        )
+        val entries = listOf(
+            WaitlistEntry(entrants[0].deviceId, lottery.id, EntryStatus.WAITING),
+            WaitlistEntry(entrants[1].deviceId, lottery.id, EntryStatus.SELECTED),
+        )
+        val waitlistTag = "lotteryWaitlist-${lottery.id}"
+        try {
+            entrants.forEach { await(usersRef.document(it.deviceId).set(it)) }
+            await(lotteryRef.document(lottery.id).update(
+                mapOf(
+                    "name" to "US 02.09.01 Lottery $deviceId",
+                    "waitlist" to entries,
+                    "entrantIds" to entrants.map { it.deviceId },
+                ),
+            ))
+            composeTestRule.waitUntil(10_000) {
+                composeTestRule.onAllNodesWithTag("Lotteries")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            composeTestRule.onNodeWithTag("Lotteries").performClick()
+            composeTestRule.onNodeWithTag("Header: Lotteries").assertIsDisplayed()
+            composeTestRule.onNodeWithTag(waitlistTag).performClick()
+            composeTestRule.onNodeWithTag("Header: Waitlist").assertIsDisplayed()
+            waitForText(entrants[0].name)
+            assertShown(entrants[0].name)
+            assertShown(entrants[1].name)
+            composeTestRule.onNodeWithText(EntryStatus.WAITING.toString()).assertIsDisplayed()
+            composeTestRule.onNodeWithText(EntryStatus.SELECTED.toString()).assertIsDisplayed()
+        } finally {
+            await(lotteryRef.document(lottery.id).delete())
+            entrants.forEach { await(usersRef.document(it.deviceId).delete()) }
+        }
+    } // END citation [6]
+
     /* The following function is from Anthropic, Claude Opus 5.5, "ok lets do # 17" (US 02.10.02), 2026-11-27
     */
     // US 02.10.02
@@ -1400,6 +1445,258 @@ class UserStoryTests {
             assertEquals(openNotifyLottery.id, saved.getString("lotteryId"))
         }
     }
+
+    /* The following functions are from Anthropic, Claude Opus 5.5, "go ahead ona new branch off dev" (notification types for lottery invites), 2026-11-28
+    */
+    // another owner's lottery that this device gets invited to, its id ends in the device id so tests dont share it
+    private fun invitingOwnerId() = "us-02-04-08-inviter-$deviceId"
+    private fun inviteLotteryId() = "us-02-04-08-lottery-$deviceId"
+
+    // makes another owner's lottery and has them invite this device's campsite, like adams screen will
+    private fun sendInviteToMe(): Notification {
+        val lottery = Lottery(
+            name = "US 02.04.08 Invite Lottery",
+            id = inviteLotteryId(),
+            ownerId = listOf(invitingOwnerId()),
+        )
+        await(lotteryRef.document(lottery.id).set(lottery))
+        val sent = CountDownLatch(1)
+        Model().apply { setDeviceInformation(invitingOwnerId()) }
+            .inviteOwnerToLottery(lottery.id, deviceId, firstLotteryCampsite.id) { sent.countDown() }
+        assertTrue("invite never answered", sent.await(10, TimeUnit.SECONDS))
+
+        // the model doesnt hand back the notification so keep checking until it shows up
+        val giveUpAt = System.currentTimeMillis() + 10_000
+        while (true) {
+            await(notificationRef.whereEqualTo("entrantId", deviceId).get()).documents
+                .mapNotNull { it.toObject(Notification::class.java) }
+                .firstOrNull { it.type == NotificationType.LOTTERY_INVITE && it.lotteryId == lottery.id }
+                ?.let { return it }
+            check(System.currentTimeMillis() < giveUpAt) { "No invite notification showed up" }
+            Thread.sleep(250)
+        }
+    }
+
+    // the invite and lottery arent covered by the seed rule so tests clean them up
+    private fun deleteInviteLottery() {
+        val lotteryDoc = lotteryRef.document(inviteLotteryId())
+        await(lotteryDoc.collection("invites").document(deviceId).delete())
+        await(lotteryDoc.delete())
+    }
+
+    // goes from the owner home to the notifications screen and waits for the invite
+    private fun openInviteInNotifications() {
+        composeTestRule.waitUntil(10_000) {
+            composeTestRule.onAllNodesWithTag("Reservations").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeTestRule
+            .onNodeWithContentDescription("Notifications")
+            .performClick()
+        waitForText("invited to add your campsite")
+    }
+
+    // waits until the answered invite is gone from firestore
+    private fun waitForNotificationDeleted(id: String) {
+        val giveUpAt = System.currentTimeMillis() + 10_000
+        while (await(notificationRef.document(id).get()).exists()) {
+            check(System.currentTimeMillis() < giveUpAt) { "Invite notification $id was never deleted" }
+            Thread.sleep(250)
+        }
+    }
+
+    // a lottery invite shows up as its own type with accept, which adds the campsite to the lottery
+    @Test
+    fun us_02_04_08_owner_accepts_lottery_invite_from_notification() {
+        try {
+            val invite = sendInviteToMe()
+            assertEquals(firstLotteryCampsite.id, invite.campsiteId)
+            openInviteInNotifications()
+
+            composeTestRule
+                .onNodeWithTag("acceptInvite-${invite.id}")
+                .performClick()
+            waitForNotificationDeleted(invite.id)
+
+            val lottery = await(lotteryRef.document(inviteLotteryId()).get()).toObject(Lottery::class.java)!!
+            assertTrue(deviceId in lottery.ownerId)
+            assertTrue(firstLotteryCampsite.id in lottery.campsiteIds)
+            assertEquals(
+                "ACCEPTED",
+                await(lotteryRef.document(inviteLotteryId()).collection("invites").document(deviceId).get())
+                    .getString("status"),
+            )
+            // answered invites go away so the buttons cant be pressed twice
+            composeTestRule.waitUntil(10_000) {
+                composeTestRule.onAllNodesWithText("invited to add your campsite", substring = true)
+                    .fetchSemanticsNodes().isEmpty()
+            }
+        } finally {
+            deleteInviteLottery()
+        }
+    }
+
+    // deny leaves the lottery alone and marks the invite declined
+    @Test
+    fun us_02_04_08_owner_declines_lottery_invite_from_notification() {
+        try {
+            val invite = sendInviteToMe()
+            openInviteInNotifications()
+
+            composeTestRule
+                .onNodeWithTag("declineInvite-${invite.id}")
+                .performClick()
+            waitForNotificationDeleted(invite.id)
+
+            val lottery = await(lotteryRef.document(inviteLotteryId()).get()).toObject(Lottery::class.java)!!
+            assertFalse(deviceId in lottery.ownerId)
+            assertFalse(firstLotteryCampsite.id in lottery.campsiteIds)
+            assertEquals(
+                "DECLINED",
+                await(lotteryRef.document(inviteLotteryId()).collection("invites").document(deviceId).get())
+                    .getString("status"),
+            )
+        } finally {
+            deleteInviteLottery()
+        }
+    }
+
+    /* The following functions are from Anthropic, Claude Opus 5.5, "nathaniel gave me the go to finish up #29, #35, #38 lets sdo that" (automatic lottery draw), 2026-11-28
+    */
+    private fun drawLotteryId() = "us-02-05-lottery-$deviceId"
+
+    // this device owns a lottery with two seeded entrants waiting and one winner spot
+    private fun seedDrawLottery(registrationEndDaysFromNow: Long): Lottery {
+        val today = LocalDate.now()
+        val lottery = Lottery(
+            name = "Pine Test",
+            id = drawLotteryId(),
+            ownerId = listOf(deviceId),
+            campsiteIds = listOf(firstLotteryCampsite.id),
+            registrationStart = today.minusDays(10).toString(),
+            registrationEnd = today.plusDays(registrationEndDaysFromNow).toString(),
+            bookingStart = today.plusDays(30).toString(),
+            bookingEnd = today.plusDays(35).toString(),
+            numWinners = 1,
+            waitlist = seededEntrants.take(2).map { WaitlistEntry(deviceId = it.deviceId, lotteryId = drawLotteryId()) },
+        )
+        await(lotteryRef.document(lottery.id).set(lottery))
+        return lottery
+    }
+
+    // runs the automatic draw from a device and waits until the lottery is drawn
+    private fun runAutomaticDrawFrom(drawingDeviceId: String): Lottery {
+        Model().apply { setDeviceInformation(drawingDeviceId) }.drawEndedLotteries()
+        val giveUpAt = System.currentTimeMillis() + 10_000
+        while (true) {
+            val saved = await(lotteryRef.document(drawLotteryId()).get()).toObject(Lottery::class.java)!!
+            if (saved.status == LotteryStatus.DRAWN) return saved
+            check(System.currentTimeMillis() < giveUpAt) { "Lottery was never drawn" }
+            Thread.sleep(250)
+        }
+    }
+
+    // the seeded entrants notifications are cleaned by the seed rule but the lottery isnt
+    private fun deleteDrawLottery() {
+        await(lotteryRef.document(drawLotteryId()).delete())
+    }
+
+    // US 02.05.01
+    // once registration ends the lottery is drawn without the owner doing anything
+    @Test
+    fun us_02_05_01_lottery_drawn_automatically_after_registration_ends() {
+        try {
+            seedDrawLottery(registrationEndDaysFromNow = -1)
+            // an entrants phone does the draw, its whoever opens the app first
+            val drawn = runAutomaticDrawFrom(seededEntrants[0].deviceId)
+
+            assertEquals(LotteryStatus.DRAWN, drawn.status)
+            assertEquals(1, drawn.waitlist.count { it.status == EntryStatus.SELECTED })
+            assertEquals(1, drawn.waitlist.count { it.status == EntryStatus.NOT_SELECTED })
+        } finally {
+            deleteDrawLottery()
+        }
+    }
+
+    // US 02.05.01
+    // a lottery still taking sign ups is left alone
+    @Test
+    fun us_02_05_01_lottery_not_drawn_before_registration_ends() {
+        try {
+            seedDrawLottery(registrationEndDaysFromNow = 3)
+            val done = CountDownLatch(1)
+            var ready = -1
+            Model().apply { setDeviceInformation(deviceId) }.drawEndedLotteries {
+                ready = it
+                done.countDown()
+            }
+            assertTrue("draw never answered", done.await(10, TimeUnit.SECONDS))
+            Thread.sleep(2_000)
+
+            val saved = await(lotteryRef.document(drawLotteryId()).get()).toObject(Lottery::class.java)!!
+            assertEquals(LotteryStatus.OPEN, saved.status)
+            assertTrue(saved.waitlist.all { it.status == EntryStatus.WAITING })
+            assertTrue(seededEntrants.take(2).all { myNotifications(it.deviceId).none { m -> "Pine Test" in m } })
+        } finally {
+            deleteDrawLottery()
+        }
+    }
+
+    // US 02.05.01
+    // once registration closes nobody can join, or theyd be stuck waiting on a drawn lottery
+    @Test
+    fun us_02_05_01_cant_join_after_registration_ends() {
+        try {
+            val lottery = seedDrawLottery(registrationEndDaysFromNow = 0)
+            var joined: Boolean? = null
+            val done = CountDownLatch(1)
+            Model().apply { setDeviceInformation(deviceId) }.joinWaitlist(lottery) {
+                joined = it
+                done.countDown()
+            }
+            assertTrue("join never answered", done.await(10, TimeUnit.SECONDS))
+            assertFalse(joined!!)
+            val saved = await(lotteryRef.document(drawLotteryId()).get()).toObject(Lottery::class.java)!!
+            assertTrue(saved.waitlist.none { it.deviceId == deviceId })
+        } finally {
+            deleteDrawLottery()
+        }
+    }
+
+    // US 01.03.01
+    // the winner is told they won, and it comes from the owner
+    @Test
+    fun us_01_03_01_winner_gets_win_notification() {
+        try {
+            seedDrawLottery(registrationEndDaysFromNow = -1)
+            val drawn = runAutomaticDrawFrom(seededEntrants[0].deviceId)
+            val winner = drawn.waitlist.single { it.status == EntryStatus.SELECTED }.deviceId
+
+            waitForNotificationTo(winner, "You won the Pine Test lottery")
+            val sent = await(notificationRef.whereEqualTo("entrantId", winner).get()).documents
+                .single { "Pine Test" in (it.getString("content") ?: "") }
+            assertEquals(deviceId, sent.getString("ownerId"))
+            assertEquals(drawLotteryId(), sent.getString("lotteryId"))
+        } finally {
+            deleteDrawLottery()
+        }
+    }
+
+    // US 01.03.02
+    // everyone who didnt win is told, and only once
+    @Test
+    fun us_01_03_02_others_get_lose_notification() {
+        try {
+            seedDrawLottery(registrationEndDaysFromNow = -1)
+            val drawn = runAutomaticDrawFrom(seededEntrants[0].deviceId)
+            val loser = drawn.waitlist.single { it.status == EntryStatus.NOT_SELECTED }.deviceId
+
+            waitForNotificationTo(loser, "You were not selected in the Pine Test lottery")
+            assertTrue(myNotifications(loser).none { "You won" in it })
+            assertEquals(1, myNotifications(loser).count { "Pine Test" in it })
+        } finally {
+            deleteDrawLottery()
+        }
+    }
 }
 
 // see [19] in Citation.md
@@ -1471,7 +1768,7 @@ class LotteryWinUserStoryTests {
         bookingStart = today.minusDays(1).toString(),
         bookingEnd = today.plusDays(10).toString(),
         numWinners = 1,
-        waitlist = listOf(WaitlistEntry(id = deviceId, lotteryId = lotteryId, status = EntryStatus.SELECTED)),
+        waitlist = listOf(WaitlistEntry(deviceId = deviceId, lotteryId = lotteryId, status = EntryStatus.SELECTED)),
     )
 
     private lateinit var model: Model

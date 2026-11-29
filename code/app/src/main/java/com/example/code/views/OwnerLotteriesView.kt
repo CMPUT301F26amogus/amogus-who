@@ -38,11 +38,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag // [6]
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.code.controllers.OwnerLotteriesController
+import com.example.code.model.EntryStatus
 import com.example.code.model.Lottery
 import com.example.code.model.LotteryStatus
 import com.example.code.model.WaitlistEntry
@@ -59,7 +61,6 @@ class OwnerLotteriesView(model : Model) : View() {
     val drawnStatusColor = Color(0xffe2dde6)
     val controller by lazy { OwnerLotteriesController(model = model) }
 
-    // modify to pull real lotteries from model
     var lotteries by mutableStateOf<List<Lottery>>(emptyList()) // [4]
     // the lottery the owner is writing a waitlist notification for, null when the popup is closed (US 02.10.01)
     var toNotify by mutableStateOf<Lottery?>(null)
@@ -186,7 +187,8 @@ class OwnerLotteriesView(model : Model) : View() {
 
                     SiteInfoBox(
                         info = "Winners",
-                        data = 0.toString(),    // TODO: needs a method to obtain the list of winners
+                        // winners are SELECTED once the lottery is drawn automatically (US 02.05.01)
+                        data = lottery.waitlist.count { it.status == EntryStatus.SELECTED }.toString(),
                     )
 
                     Spacer(
@@ -251,7 +253,8 @@ class OwnerLotteriesView(model : Model) : View() {
                 }
 
                 ExtendedFloatingActionButton(
-                    onClick = { controller.onWaitlist(navController, Lottery()) },
+                    modifier = Modifier.testTag("lotteryWaitlist-${lottery.id}"), // [6]
+                    onClick = { controller.onWaitlist(navController, lottery) }, // [5]
                     shape = CircleShape,
                     containerColor = cardAccent,
                     contentColor = primaryTextColor,

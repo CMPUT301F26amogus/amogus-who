@@ -2,6 +2,7 @@ package com.example.code.controllers
 
 import Model
 import com.example.code.model.Lottery
+import com.example.code.model.LotteryStatus
 
 class CampsiteDetailsController(
     private val model : Model
@@ -15,6 +16,22 @@ class CampsiteDetailsController(
     public fun joinLottery(lottery: Lottery, onResult: (String) -> Unit) {
         if (lottery.id.isBlank()) {
             onResult("This campsite has no lottery yet")
+            return
+        }
+        // you can only join during the registration period, say which side of it we're on
+        if (lottery.status != LotteryStatus.OPEN) {
+            onResult("This lottery has already been drawn")
+            return
+        }
+        if (lottery.registrationEndedOn()) {
+            onResult("Registration closed on ${lottery.registrationEnd}")
+            return
+        }
+        if (!lottery.registrationOpenOn()) {
+            onResult(
+                if (lottery.registrationStart.isBlank()) "Registration isn't open for this lottery"
+                else "Registration opens on ${lottery.registrationStart}"
+            )
             return
         }
         model.joinWaitlist(lottery = lottery) { joined ->

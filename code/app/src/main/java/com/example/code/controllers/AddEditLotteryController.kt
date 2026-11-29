@@ -54,6 +54,8 @@ class AddEditLotteryController(
                 result ->
                 result.onSuccess {
                     print("success")
+                    // if registration already ended it gets drawn now, not only next time the app opens (US 02.05.01)
+                    model.drawEndedLotteries()
                     navController?.popBackStack() // [4]
                 }
                 result.onFailure { e ->
@@ -76,6 +78,8 @@ class AddEditLotteryController(
                 name = name,
             ) { result -> // START citation [4]
                 result.onSuccess {
+                    // moving registration into the past draws it now, not only next time the app opens (US 02.05.01)
+                    model.drawEndedLotteries()
                     navController?.popBackStack()
                 }
                 result.onFailure { exception ->

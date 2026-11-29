@@ -29,3 +29,17 @@
    > notifies all views?
 
    2026-11-28
+5. GitHub Copilot selected GPT-6 to finish US 02.09.01 with the following prompt:
+
+   > LotteryWaitlistView should list Entrants in the waitlist of a given lottery, navigated to 
+   > through the OwnerLotteriesView. It should list the name of the entrant and the WaitlistEntry 
+   > status, similarly to the OnwerLotteriesView. Could you build upon the existing code to provide 
+   > this functionality, and then generate the Preview so that I can see your changes with an 
+   > example list?
+
+   2026-11-28
+6. GitHub Copilot selected GPT-6 to generate the following unit test:
+
+   > Now write a user story test for it (US 02.09.01) and run it
+
+   2026-11-28

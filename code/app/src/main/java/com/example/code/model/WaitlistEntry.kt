@@ -4,14 +4,12 @@ package com.example.code.model
  * one entrant on a lottery waitlist
  *
  * @property lotteryId which lottery they joined
- * @property id device id of the WaitlistEntry (it is just the deviceId)
- * @property joinedAt when they joined
+ * @property deviceId device id of the WaitlistEntry (it is just the deviceId)
  * @property status if they are waiting won lost declined or reserved
  */
 class WaitlistEntry(
-    val id: String = "",
+    val deviceId: String = "",
     val lotteryId: String="",
- //   val joinedAt: Long = 0L, this was here before, but not in UML do we need this? TODO: Chek this
     var status: EntryStatus = EntryStatus.WAITING,
 ){
 
