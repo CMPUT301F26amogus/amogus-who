@@ -60,6 +60,18 @@ class AvailabilitySchedule(
         return free
     }
 
+    // see [38] in Citation.md
+    /**
+     * checks if the owner set an open period, older campsites and ones with the boxes left blank dont have one
+     *
+     * @return true if both open dates can be read
+     */
+    fun hasOpenPeriod(): Boolean {
+        val dateInput = DateInput()
+        return dateInput.toLocalDate(openNights.getOrNull(0) ?: "") != null &&
+            dateInput.toLocalDate(openNights.getOrNull(1) ?: "") != null
+    }
+
     // see [19] in Citation.md
     /**
      * checks if a whole stay fits inside one of the [freeStays]

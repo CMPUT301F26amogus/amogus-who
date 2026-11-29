@@ -31,7 +31,6 @@ import androidx.navigation.compose.rememberNavController
 import com.example.code.controllers.OwnerEditCampsiteController
 import com.example.code.model.AvailabilitySchedule
 import com.example.code.model.Campsite
-import com.example.code.model.DateInput
 import com.example.code.ui.theme.CodeTheme
 
 class AddEditCampsite (model: Model): View(), InputFieldFunctions {
@@ -87,6 +86,9 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
             parkName = tempCampsite.location
             maxGuests = tempCampsite.maxOccupancy.toString()
             pricePerNight = tempCampsite.pricePerNight.toString()
+            // the saved booking period goes back in the boxes so editing shows it, see [39] in Citation.md
+            bookingPeriodStart = controller.toDateField(tempCampsite.availability.openNights.getOrNull(0))
+            bookingPeriodEnd = controller.toDateField(tempCampsite.availability.openNights.getOrNull(1))
             headerName = "Edit Campsite"
         }
         else {
@@ -117,8 +119,8 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
         val addressState = rememberTextFieldState(address)
         val maxGuestsState = rememberTextFieldState(maxGuests)
         val pricePerNightState = rememberTextFieldState(pricePerNight)
-        val bookingPeriodStartState = rememberTextFieldState("")
-        val bookingPeriodEndState = rememberTextFieldState("")
+        val bookingPeriodStartState = rememberTextFieldState(bookingPeriodStart)
+        val bookingPeriodEndState = rememberTextFieldState(bookingPeriodEnd)
 
         Column() {
             Row() {
@@ -276,6 +278,15 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                                 Toast.makeText(context, "Enter a valid price per night", Toast.LENGTH_SHORT).show()
                                 return@Button
                             }
+                            // see [39] in Citation.md
+                            // without a booking period lottery winners have no dates to pick
+                            val bookingOpen = bookingPeriodStartState.text.toString()
+                            val bookingEnd = bookingPeriodEndState.text.toString()
+                            controller.bookingPeriodError(bookingOpen, bookingEnd)?.let {
+                                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+                                return@Button
+                            }
+                            val bookingPeriod = controller.bookingPeriod(bookingOpen, bookingEnd)
 
                             if (oldCampsite != null) {
                                 controller.onEditCampsite(
@@ -287,7 +298,8 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                                         "description" to description,
                                         "rulesAndPolicy" to rulesAndPolicy,
                                         "maxOccupancy" to maxOccupancy,
-                                        "pricePerNight" to pricePerNight
+                                        "pricePerNight" to pricePerNight,
+                                        "availability.openNights" to bookingPeriod,
                                     )
                                 ) { success, error ->
                                     if (success) {
@@ -299,11 +311,8 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                             } else {
                                 controller.onAddCampsite(
                                     navController, name, location, description, maxOccupancy, pricePerNight,
-                                    // read the Bookings Open/End boxes (saved as YYYY-MM-DD) so search can filter by date
-                                    AvailabilitySchedule(listOf(
-                                        DateInput().toSaved(bookingPeriodStartState.text.toString()),
-                                        DateInput().toSaved(bookingPeriodEndState.text.toString())
-                                    ), emptyList()),
+                                    // the Bookings Open/End boxes saved as YYYY-MM-DD so search and lottery winners can use them
+                                    AvailabilitySchedule(bookingPeriod, emptyList()),
                                     rulesAndPolicy
                                 ) { success ->
                                     val message = if (success) "Campsite registered" else "Could not register the campsite"
@@ -340,6 +349,8 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
         address = ""
         maxGuests = ""
         pricePerNight = ""
+        bookingPeriodStart = ""
+        bookingPeriodEnd = ""
     }
 }
 

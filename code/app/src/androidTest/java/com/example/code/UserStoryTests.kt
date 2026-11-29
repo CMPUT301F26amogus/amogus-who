@@ -22,6 +22,7 @@ import com.example.code.model.EntrantReservation
 import com.example.code.model.Lottery
 import com.example.code.model.LotteryStatus
 import com.example.code.model.Notification
+import com.example.code.model.NotificationLog
 import com.example.code.model.NotificationType
 import com.example.code.model.Reservation
 import com.example.code.model.ReservationStatus
@@ -41,7 +42,9 @@ import org.junit.rules.TestRule
 import org.junit.runners.model.Statement
 import org.junit.runner.RunWith
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -251,14 +254,34 @@ class UserStoryTests {
         maxOccupancy = 4,
     ).also { entrantCampsites.add(it) }
 
+    // see [32] in Citation.md
+    // someone the admin log tests sent notifications to, seeded like the other entrants so their notifications get cleaned up
+    private val logEntrant = User(deviceId = "us-03-08-entrant-$deviceId", name = "US 03.08.01 Camper")
+        .also { seededEntrants.add(it) }
+    private val logCampsite = "US 03.08.01 Log Site"
+
+    // see [36] in Citation.md
+    // someone with a profile picture who also owns the campsite with a photo, for the admin images tests
+    // the links go nowhere so the tiles stay grey, removing one skips storage since nothing is stored there
+    private val imageUploader = User(
+        deviceId = "us-03-06-uploader-$deviceId",
+        name = "US 03.06.01 Uploader",
+        profileImageUrl = "https://example.com/us-03-06-profile.png",
+    ).also { seededEntrants.add(it) }
+
     // runs before the compose rule because the app picks owner or entrant home as soon as it opens
     // every test gets all the data since owner and entrant data cant show up in each others lists
     @get:Rule(order = 0)
     val seedData = TestRule { base, description ->
         object : Statement() {
             override fun evaluate() {
-                // entrant stories start with us_01 and need the entrant home so everything else is an owner
-                val role = if (description.methodName.startsWith("us_01")) Role.ENTRANT else Role.OWNER
+                // entrant stories start with us_01 and need the entrant home, admin ones start with us_03
+                // and need the admin home so everything else is an owner
+                val role = when {
+                    description.methodName.startsWith("us_01") -> Role.ENTRANT
+                    description.methodName.startsWith("us_03") -> Role.ADMIN // see [32] in Citation.md
+                    else -> Role.OWNER
+                }
                 // opted out tests check the csv still works when notifications are off (US 01.10.01)
                 val notificationsOn = !description.methodName.contains("opted_out")
                 // keep whatever profile this device had so we can put it back after
@@ -327,8 +350,10 @@ class UserStoryTests {
     }
 
     // what every notification sent to this device says or to a seeded entrant when given their id
+    // ones held back because notifications were off are only in the admin log so they dont count (see [32] in Citation.md)
     private fun myNotifications(entrantId: String = deviceId): List<String> =
         await(notificationRef.whereEqualTo("entrantId", entrantId).get()).documents
+            .filter { it.getBoolean("delivered") != false }
             .mapNotNull { it.getString("content") }
 
     /* START AI-generated implementation here [2] */
@@ -1364,6 +1389,379 @@ class UserStoryTests {
         assertTrue(sent.any { "rejected" in it.content && testCampsite.name in it.content })
         assertTrue(sent.all { it.ownerId == deviceId })
         assertFalse(sent.any { "is confirmed" in it.content })
+    }
+
+    // see [32] in Citation.md
+    // saves a notification to the log entrant straight into firestore like the app would have sent it
+    private fun seedLog(key: String, type: NotificationType, sentAt: LocalDateTime, delivered: Boolean): Notification {
+        val notification = Notification(
+            id = "us-03-08-$key-$deviceId",
+            entrantId = logEntrant.deviceId,
+            content = "US 03.08.01 $key notification",
+            timestamp = sentAt.truncatedTo(ChronoUnit.SECONDS).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
+            type = type,
+            delivered = delivered,
+            campsiteName = logCampsite,
+        )
+        await(notificationRef.document(notification.id).set(notification))
+        return notification
+    }
+
+    // goes from the admin home to the notification logs and searches for something so only the tests rows show
+    private fun openNotificationLogs(search: String) {
+        composeTestRule.waitUntil(10_000) {
+            composeTestRule.onAllNodesWithTag("Notification Logs")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeTestRule
+            .onNodeWithTag("Notification Logs")
+            .performClick()
+        composeTestRule
+            .onNodeWithTag("Header: Notification Logs")
+            .assertExists()
+        composeTestRule
+            .onNodeWithTag("logSearch")
+            .performTextInput(search)
+    }
+
+    // waits for a log row to load
+    private fun waitForLogRow(id: String) {
+        composeTestRule.waitUntil(10_000) {
+            composeTestRule.onAllNodesWithTag("logRow-$id")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    // US 03.08.01
+    // as an administrator i want to review logs of all notifications
+    // each row says what it was, who got it, what campsite and if it was delivered
+    @Test
+    fun us_03_08_01_admin_reviews_notification_logs() {
+        val delivered = seedLog("reservation", NotificationType.RESERVATION, LocalDateTime.now(), delivered = true)
+        val heldBack = seedLog("lottery", NotificationType.LOTTERY, LocalDateTime.now().minusDays(3), delivered = false)
+
+        openNotificationLogs(logCampsite)
+        waitForLogRow(delivered.id)
+        waitForLogRow(heldBack.id)
+
+        // what it said and who it went to about which campsite
+        composeTestRule
+            .onNodeWithText(delivered.content)
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(heldBack.content)
+            .assertIsDisplayed()
+        composeTestRule
+            .onAllNodesWithText("To: ${logEntrant.name} · $logCampsite")
+            .onFirst()
+            .assertIsDisplayed()
+
+        // whether it reached them
+        composeTestRule
+            .onNodeWithTag("logStatus-${delivered.id}")
+            .assertTextEquals("Delivered")
+        composeTestRule
+            .onNodeWithTag("logStatus-${heldBack.id}")
+            .assertTextEquals("Not sent: notifications off")
+
+        // split into today and earlier like the mockup
+        composeTestRule
+            .onNodeWithTag("logSection-Today")
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithTag("logSection-Earlier")
+            .assertIsDisplayed()
+    }
+
+    // US 03.08.01
+    // the admin can filter the log by type and search it by recipient or campsite
+    @Test
+    fun us_03_08_01_admin_filters_notification_logs() {
+        val reservation = seedLog("reservation", NotificationType.RESERVATION, LocalDateTime.now(), delivered = true)
+        val lottery = seedLog("lottery", NotificationType.LOTTERY, LocalDateTime.now().minusHours(1), delivered = true)
+        val message = seedLog("message", NotificationType.MESSAGE, LocalDateTime.now().minusHours(2), delivered = true)
+
+        openNotificationLogs(logCampsite)
+        waitForLogRow(reservation.id)
+        waitForLogRow(lottery.id)
+        waitForLogRow(message.id)
+
+        // the lottery chip only shows lottery notifications
+        composeTestRule
+            .onNodeWithTag("logFilter-Lottery")
+            .performClick()
+        composeTestRule
+            .onNodeWithTag("logRow-${lottery.id}")
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithTag("logRow-${reservation.id}")
+            .assertDoesNotExist()
+        composeTestRule
+            .onNodeWithTag("logRow-${message.id}")
+            .assertDoesNotExist()
+
+        // all brings them back
+        composeTestRule
+            .onNodeWithTag("logFilter-All")
+            .performClick()
+        waitForLogRow(reservation.id)
+        waitForLogRow(message.id)
+
+        // searching by who it went to finds them too
+        composeTestRule
+            .onNodeWithTag("clearLogSearch")
+            .performClick()
+        composeTestRule
+            .onNodeWithTag("logSearch")
+            .performTextInput(logEntrant.name)
+        waitForLogRow(reservation.id)
+        waitForLogRow(lottery.id)
+
+        // and a search nobody matches says so
+        composeTestRule
+            .onNodeWithTag("clearLogSearch")
+            .performClick()
+        composeTestRule
+            .onNodeWithTag("logSearch")
+            .performTextInput("nobody is called this $deviceId")
+        composeTestRule
+            .onNodeWithText("No notifications match")
+            .assertIsDisplayed()
+    }
+
+    // US 03.08.01
+    // a notification the app really sends shows in the log with its type and campsite
+    @Test
+    fun us_03_08_01_sent_notification_shows_in_log() {
+        val checkIn = LocalDate.now().plusDays(60)
+        assertTrue(reserve(reserveCampsite, checkIn, checkIn.plusDays(2), "2").isSuccess)
+        waitForNotification("is confirmed", reserveCampsite.name)
+
+        openNotificationLogs(reserveCampsite.name)
+        composeTestRule
+            .onNodeWithTag("logFilter-Reservation")
+            .performClick()
+        waitForText("$checkIn to ${checkIn.plusDays(2)} is confirmed")
+        composeTestRule
+            .onAllNodesWithText("To: US Test ADMIN · ${reserveCampsite.name}")
+            .onFirst()
+            .assertIsDisplayed()
+        composeTestRule
+            .onAllNodesWithText("Delivered")
+            .onFirst()
+            .assertIsDisplayed()
+    }
+
+    // US 03.08.01
+    // someone with notifications off doesnt get it but the admin still sees it was held back
+    @Test
+    fun us_03_08_01_opted_out_notification_is_logged_not_delivered() {
+        val model = Model().apply { setDeviceInformation(deviceId) }
+        val content = "US 03.08.01 held back ${System.currentTimeMillis()}"
+        model.notifyUser(content, deviceId, type = NotificationType.RESERVATION, campsiteName = logCampsite)
+
+        // the model doesnt hand back a task so keep checking until its saved
+        val giveUpAt = System.currentTimeMillis() + 10_000
+        var saved: Notification? = null
+        while (saved == null) {
+            saved = await(notificationRef.whereEqualTo("entrantId", deviceId).get())
+                .toObjects(Notification::class.java).firstOrNull { it.content == content }
+            check(saved != null || System.currentTimeMillis() < giveUpAt) { "notification was never logged" }
+            if (saved == null) Thread.sleep(250)
+        }
+        val logged = checkNotNull(saved)
+        assertFalse(logged.delivered)
+        assertEquals(NotificationType.RESERVATION, logged.type)
+
+        // the user never sees it
+        var mine: List<Notification> = emptyList()
+        val gotMine = CountDownLatch(1)
+        model.getNotifications(deviceId) {
+            mine = it
+            gotMine.countDown()
+        }
+        assertTrue("notifications never loaded", gotMine.await(10, TimeUnit.SECONDS))
+        assertFalse(mine.any { it.id == logged.id })
+        assertFalse(content in myNotifications())
+
+        // but the admin log has it with who it was for
+        var logs: List<NotificationLog> = emptyList()
+        val gotLogs = CountDownLatch(1)
+        model.getNotificationLogs {
+            logs = it
+            gotLogs.countDown()
+        }
+        assertTrue("logs never loaded", gotLogs.await(15, TimeUnit.SECONDS))
+        val row = logs.first { it.notification.id == logged.id }
+        assertEquals("US Test ADMIN", row.recipientName)
+        assertEquals(logCampsite, row.about)
+    }
+
+    // see [36] in Citation.md
+    // a campsite with a photo, only made by the image tests so it doesnt show up in anyone elses
+    private fun seedImageCampsite(): Campsite {
+        val campsite = Campsite(
+            id = "us-03-06-site-$deviceId",
+            ownerId = imageUploader.deviceId,
+            name = "US 03.06.01 Photo Site",
+            location = "Test Park",
+            imageUrl = "https://example.com/us-03-06-site.png",
+        )
+        await(campsiteRef.document(campsite.id).set(campsite))
+        return campsite
+    }
+
+    // goes from the admin home to the images screen and searches so only the tests pictures show
+    private fun openImages(search: String) {
+        composeTestRule.waitUntil(10_000) {
+            composeTestRule.onAllNodesWithTag("Browse Images").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeTestRule
+            .onNodeWithTag("Browse Images")
+            .performClick()
+        composeTestRule
+            .onNodeWithTag("Header: Images")
+            .assertExists()
+        composeTestRule
+            .onNodeWithTag("imageSearch")
+            .performTextInput(search)
+    }
+
+    private fun waitForTag(tag: String) {
+        composeTestRule.waitUntil(10_000) {
+            composeTestRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun waitForTagGone(tag: String) {
+        composeTestRule.waitUntil(10_000) {
+            composeTestRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isEmpty()
+        }
+    }
+
+    // US 03.06.01
+    // as an administrator i want to browse uploaded images so i can remove them if necessary
+    // campsite photos and profile pictures each have a tab and the search finds the uploader
+    @Test
+    fun us_03_06_01_admin_browses_images() {
+        val campsite = seedImageCampsite()
+        try {
+            val siteTile = "imageTile-CAMPSITE-${campsite.id}"
+            val profileTile = "imageTile-PROFILE-${imageUploader.deviceId}"
+            openImages("US 03.06.01")
+
+            // campsite photos is the first tab
+            waitForTag(siteTile)
+            composeTestRule
+                .onNodeWithText(campsite.name)
+                .assertIsDisplayed()
+            composeTestRule
+                .onNodeWithTag("imageCount")
+                .assertTextEquals("1 campsite photo · newest first")
+            composeTestRule
+                .onNodeWithTag(profileTile)
+                .assertDoesNotExist()
+
+            // the profile pictures tab has the uploaders picture and not the campsite
+            composeTestRule
+                .onNodeWithText("Profile pictures")
+                .performClick()
+            waitForTag(profileTile)
+            composeTestRule
+                .onNodeWithTag(siteTile)
+                .assertDoesNotExist()
+
+            // back on campsite photos searching by who uploaded it finds the campsite photo
+            composeTestRule
+                .onNodeWithText("Campsite photos")
+                .performClick()
+            composeTestRule
+                .onNodeWithTag("clearImageSearch")
+                .performClick()
+            composeTestRule
+                .onNodeWithTag("imageSearch")
+                .performTextInput(imageUploader.name)
+            waitForTag(siteTile)
+
+            // and a search nobody matches says so
+            composeTestRule
+                .onNodeWithTag("clearImageSearch")
+                .performClick()
+            composeTestRule
+                .onNodeWithTag("imageSearch")
+                .performTextInput("nobody is called this $deviceId")
+            composeTestRule
+                .onNodeWithText("No pictures match")
+                .assertIsDisplayed()
+        } finally {
+            await(campsiteRef.document(campsite.id).delete())
+        }
+    }
+
+    // US 03.03.01
+    // as an administrator i want to remove images, cancel keeps it and remove takes it off the campsite
+    @Test
+    fun us_03_03_01_admin_removes_campsite_image() {
+        val campsite = seedImageCampsite()
+        try {
+            val tile = "imageTile-CAMPSITE-${campsite.id}"
+            openImages(campsite.name)
+            waitForTag(tile)
+
+            // cancel leaves it alone
+            composeTestRule
+                .onNodeWithTag("removeImage-CAMPSITE-${campsite.id}")
+                .performClick()
+            composeTestRule
+                .onNodeWithText("Remove picture?")
+                .assertIsDisplayed()
+            composeTestRule
+                .onNodeWithText("Cancel")
+                .performClick()
+            composeTestRule
+                .onNodeWithTag(tile)
+                .assertIsDisplayed()
+            assertEquals(campsite.imageUrl, await(campsiteRef.document(campsite.id).get()).getString("imageUrl"))
+
+            // remove takes the photo off and the campsite stays
+            composeTestRule
+                .onNodeWithTag("removeImage-CAMPSITE-${campsite.id}")
+                .performClick()
+            composeTestRule
+                .onNodeWithTag("confirmRemoveImage")
+                .performClick()
+            waitForTagGone(tile)
+            val saved = await(campsiteRef.document(campsite.id).get())
+            assertEquals(null, saved.getString("imageUrl"))
+            assertEquals(campsite.name, saved.getString("name"))
+        } finally {
+            await(campsiteRef.document(campsite.id).delete())
+        }
+    }
+
+    // US 03.03.01
+    // removing a profile picture only takes the picture, the profile stays
+    @Test
+    fun us_03_03_01_admin_removes_profile_image() {
+        val tile = "imageTile-PROFILE-${imageUploader.deviceId}"
+        openImages(imageUploader.name)
+        composeTestRule
+            .onNodeWithText("Profile pictures")
+            .performClick()
+        waitForTag(tile)
+
+        composeTestRule
+            .onNodeWithTag("removeImage-PROFILE-${imageUploader.deviceId}")
+            .performClick()
+        composeTestRule
+            .onNodeWithTag("confirmRemoveImage")
+            .performClick()
+        waitForTagGone(tile)
+
+        val saved = await(usersRef.document(imageUploader.deviceId).get())
+        assertTrue(saved.exists())
+        assertEquals(null, saved.getString("profileImageUrl"))
+        assertEquals(imageUploader.name, saved.getString("name"))
     }
 
     /* The following functions are from Anthropic, Claude Opus 5.5, "go ahead ona new branch off dev" (notification types for lottery invites), 2026-11-28
