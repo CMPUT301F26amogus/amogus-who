@@ -12,7 +12,6 @@ import com.google.firebase.storage.StorageException
 import com.google.firebase.storage.StorageMetadata
 import com.google.firebase.storage.storage
 import com.google.firebase.storage.StorageReference
-
 import com.example.code.model.*
 import com.google.android.gms.tasks.Task
 import com.google.firebase.firestore.CollectionReference
@@ -20,6 +19,7 @@ import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.FieldPath
+import com.google.firebase.firestore.WriteBatch
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -533,42 +533,71 @@ open class Model: ModelUpdater<View>{
      *
      * removes, in this order:
      *  - the lotteries the user owns, with their waitlists. a lottery shared with other owners
-     *    is kept for them, the user and their campsites are just taken out of it
+     *    is kept for them, the user and their campsites are just taken out of it.
+     *    people still waiting on or picked in a deleted lottery get a notification
      *  - the campsites the user owns, with their availability, ratings and pictures.
      *    active reservations other people had on them get rejected and those people get a notification
-     *  - the users own waitlist entries, reservations, ratings, messages and notifications
+     *  - the users own waitlist entries, reservations, ratings, messages and notifications.
+     *    messages go for both sides of the conversation
+     *  - notifications the user sent as an owner stay for the people who got them, with the sender cleared
      *  - their profile picture
      *  - the user profile itself, last
      *
      * the profile goes last on purpose, if a step fails the profile still exists
      * and this can just be run again, every step is safe to repeat
      *
-     * @param onResult true if everything was deleted, false if a step failed
+     * anyone can delete their own profile, only an admin can delete someone elses
+     *
+     * @param deviceId the user to delete, defaults to the current user. an admin passes someone elses id
+     * @param onResult true if everything was deleted, false if a step failed or the caller isnt allowed
      */
-    fun deleteProfile(deviceId : String = currentDeviceId,onResult: (Boolean) -> Unit = {}) { // [4.h]
+    fun deleteProfile(deviceId: String = currentDeviceId, onResult: (Boolean) -> Unit = {}) { // [4.h], then modified in [5.h]
         if (deviceId.isBlank()) {
             onResult(false)
             return
         }
+        if (deviceId == currentDeviceId) {
+            deleteProfileData(deviceId, onResult)
+            return
+        }
+        // same check as removeImage
+        getUserObj { me ->
+            if (me == null || !me.hasRole(Role.ADMIN)) {
+                Log.w("Model", "Refused to delete profile $deviceId, $currentDeviceId is not an admin")
+                onResult(false)
+                return@getUserObj
+            }
+            deleteProfileData(deviceId, onResult)
+        }
+    }
+
+    // the deleting part of deleteProfile, only call it once the caller is known to be allowed
+    private fun deleteProfileData(deviceId: String, onResult: (Boolean) -> Unit) {
         val userDoc = usersRef.document(deviceId)
+        // checked now in case currentDeviceId changes while the deletes run
+        val deletingSelf = deviceId == currentDeviceId
 
         // lotteries go before campsites so shared lotteries still know which campsites to drop
-        leaveOrDeleteOwnedLotteries()
-            .onSuccessTask { deleteOwnedCampsites() }
-            .onSuccessTask { deleteMyWaitlistEntries() }
-            .onSuccessTask { deleteMyReservations() }
-            .onSuccessTask { deleteMyRatings() }
-            .onSuccessTask { deleteMyMessages() }
-            .onSuccessTask { deleteMyNotifications() }
+        leaveOrDeleteOwnedLotteries(deviceId)
+            .onSuccessTask { deleteOwnedCampsites(deviceId) }
+            .onSuccessTask { deleteMyWaitlistEntries(deviceId) }
+            .onSuccessTask { deleteMyReservations(deviceId) }
+            .onSuccessTask { deleteMyRatings(deviceId) }
+            .onSuccessTask { deleteMyMessages(deviceId) }
+            .onSuccessTask { deleteMyNotifications(deviceId) }
+            .onSuccessTask { clearSentNotifications(deviceId) }
             .onSuccessTask { deleteStoredProfileImage(deviceId) }
             .onSuccessTask { userDoc.delete() }
             .addOnSuccessListener {
                 // nothing belongs to this device anymore so forget what the screens were showing
-                tempCampsite = null
-                theLottery = null
-                lotteryToReserve = null
-                messageReservationId = ""
-                messageTitle = ""
+                // an admin deleting someone else keeps their own screens as they were
+                if (deletingSelf) {
+                    tempCampsite = null
+                    theLottery = null
+                    lotteryToReserve = null
+                    messageReservationId = ""
+                    messageTitle = ""
+                }
                 onResult(true)
                 notifyViews()
             }
@@ -835,51 +864,26 @@ open class Model: ModelUpdater<View>{
             return
         }
 
-        //Check ownership and delete in a transaction
-        db.runTransaction { transaction ->
-
-            // Retrieve the campsite
-            val document = transaction.get(campsiteRef.document(campId))
-
-            //Check that the campsite exists
-            if (!document.exists()) {
-                throw Exception("Campsite does not exist.")
+        campsiteRef.document(campId).get()
+            .onSuccessTask { document ->
+                if (!document.exists()) {
+                    throw Exception("Campsite does not exist.")
+                }
+                if (document.getString("ownerId") != deviceId) {
+                    throw Exception("You do not own this campsite")
+                }
+                if (document.getString("id") != campId) {
+                    throw Exception("Campsite ID does not match its document ID")
+                }
+                deleteCampsiteData(campId)
             }
-
-            //Check that the user owns the campsite
-            val ownerId = document.getString("ownerId")
-
-            if (ownerId != deviceId) {
-                throw Exception("You do not own this campsite.")
+            .addOnSuccessListener {
+                notifyViews()
+                onResult(true, null)
             }
-
-            // Check that the stored campsite ID matches
-            // the document ID
-            val storedId = document.getString("id")
-
-            if (storedId != campId) {
-                throw Exception("Campsite ID does not match its document ID.")
+            .addOnFailureListener { exception ->
+                onResult(false, exception.message ?: "Failed to delete campsite")
             }
-
-            //Delete the campsite
-            transaction.delete(campsiteRef.document(campId))
-
-            null
-
-        }.addOnSuccessListener {
-
-            //Deletion successful
-            notifyViews()
-            onResult(true, null)
-
-        }.addOnFailureListener { exception ->
-
-            //Deletion failed
-            onResult(
-                false,
-                exception.message ?: "Failed to delete campsite."
-            )
-        }
     }
 
     /**
@@ -1071,6 +1075,7 @@ open class Model: ModelUpdater<View>{
      */
     fun createLottery(
         campsiteIds: List<String>,
+        pendingCampsiteIds: List<String> = emptyList(),  // nat[17]
         registrationStart: String,
         registrationEnd: String,
         bookingStart: String,
@@ -1081,9 +1086,11 @@ open class Model: ModelUpdater<View>{
         onResult: (Result<Lottery>) -> Unit
     ) {
         val cleanCampsiteIds = campsiteIds.filter { it.isNotBlank() }.distinct()
+        val cleanPendingIds = pendingCampsiteIds.filter { it.isNotBlank() }.distinct()  // nat[17]
         try {
             require(currentDeviceId.isNotBlank()) { "No device id set" }
-            require(cleanCampsiteIds.isNotEmpty()) { "A lottery needs at least one saved campsite" }
+            require(cleanCampsiteIds.isNotEmpty()) { "A lottery needs at least one official campsite" }                             // nat[17]
+            require(cleanCampsiteIds.intersect(cleanPendingIds.toSet()).isEmpty()) { "A campsite cannot be official and pending" }  // nat[17]
             val regStart = LocalDate.parse(registrationStart)
             val regEnd = LocalDate.parse(registrationEnd)
             val bookStart = LocalDate.parse(bookingStart)
@@ -1110,22 +1117,52 @@ open class Model: ModelUpdater<View>{
             bookingEnd = bookingEnd,
             numWinners = numWinners,
             waitlistCapacity = waitlistCapacity,
+            pendingCampsiteIds = cleanPendingIds,  // nat[17]
         )
         lottery.status = lottery.registrationStatusOn() // nat[7]
 
-        // one batch so the lottery and every campsite pointing at it are saved together or not at all
-        val batch = db.batch()
-        batch.set(doc, lottery)
-        cleanCampsiteIds.forEach { campId ->
-            batch.update(campsiteRef.document(campId), "lotteryId", doc.id)
-        }
-
-        batch.commit()
-            .addOnSuccessListener {
-                notifyViews() // [4]
-                onResult(Result.success(lottery)) // [4]
-            }
-            .addOnFailureListener { onResult(Result.failure(it)) }
+        db.runTransaction<String?> { transaction ->                                                                                                                       // nat[17]
+            val selectedIds = (cleanCampsiteIds + cleanPendingIds).distinct()                                                                                             // nat[17]
+            val campsites = selectedIds.associateWith { campsiteId ->                                                                                                     // nat[17]
+                transaction.get(campsiteRef.document(campsiteId)).toObject(Campsite::class.java)                                                                          // nat[17]
+            }                                                                                                                                                             // nat[17]
+            for (campsiteId in selectedIds) {                                                                                                                             // nat[17]
+                if (campsites[campsiteId] == null) return@runTransaction "Campsite not found: $campsiteId"                                                                // nat[17]
+            }                                                                                                                                                             // nat[17]
+            for (campsiteId in cleanCampsiteIds) {                                                                                                                        // nat[17]
+                val campsite = campsites[campsiteId]!!                                                                                                                    // nat[17]
+                if (campsite.ownerId != currentDeviceId) return@runTransaction "Only your campsites can be official when creating a lottery"                              // nat[17]
+                if (campsite.lotteryId.isNotBlank() || campsite.pendingLotteryId.isNotBlank()) return@runTransaction "Campsite ${campsite.name} is already in a lottery"  // nat[17]
+            }                                                                                                                                                             // nat[17]
+            for (campsiteId in cleanPendingIds) {                                                                                                                         // nat[17]
+                val campsite = campsites[campsiteId]!!                                                                                                                    // nat[17]
+                if (campsite.ownerId == currentDeviceId) return@runTransaction "Your campsite cannot be pending"                                                          // nat[17]
+                if (campsite.lotteryId.isNotBlank() || campsite.pendingLotteryId.isNotBlank()) return@runTransaction "Campsite ${campsite.name} is already in a lottery"  // nat[17]
+            }                                                                                                                                                             // nat[17]
+            val recipientIds = cleanPendingIds.map { campsites[it]!!.ownerId }.distinct()                                                                                 // nat[17]
+            val recipients = recipientIds.associateWith { ownerId ->                                                                                                      // nat[17]
+                transaction.get(usersRef.document(ownerId))                                                                                                               // nat[17]
+            }                                                                                                                                                             // nat[17]
+            if (recipients.values.any { !it.exists() }) return@runTransaction "A campsite owner could not be found"                                                       // nat[17]
+            transaction.set(doc, lottery)                                                                                                                                 // nat[17]
+            for (campsiteId in cleanCampsiteIds) {                                                                                                                        // nat[17]
+                transaction.update(campsiteRef.document(campsiteId), mapOf("lotteryId" to doc.id, "pendingLotteryId" to ""))                                              // nat[17]
+            }                                                                                                                                                             // nat[17]
+            for (campsiteId in cleanPendingIds) {                                                                                                                         // nat[17]
+                transaction.update(campsiteRef.document(campsiteId), "pendingLotteryId", doc.id)                                                                          // nat[17]
+                val invite = createLotteryInvite(lottery, campsites[campsiteId]!!)                                                                                        // nat[17]
+                transaction.set(notificationRef.document(invite.id), invite)                                                                                              // nat[17]
+                transaction.update(usersRef.document(invite.entrantId), "notifications", FieldValue.arrayUnion(invite.id))                                                // nat[17]
+            }                                                                                                                                                             // nat[17]
+            null                                                                                                                                                          // nat[17]
+        }.addOnSuccessListener { error ->                                                                                                                                 // nat[17]
+            if (error != null) {                                                                                                                                          // nat[17]
+                onResult(Result.failure(IllegalStateException(error)))                                                                                                    // nat[17]
+            } else {                                                                                                                                                      // nat[17]
+                notifyViews()                                                                                                                                             // nat[17]
+                onResult(Result.success(lottery))                                                                                                                         // nat[17]
+            }                                                                                                                                                             // nat[17]
+        }.addOnFailureListener { onResult(Result.failure(it)) }                                                                                                           // nat[17]
     }
 
     /**
@@ -1150,10 +1187,24 @@ open class Model: ModelUpdater<View>{
             }
     }
 
-    // invites are notifications with a fixed id, so an owner has at most one invite per lottery
-    // and it can be found again from just the lottery and the owner
-    private fun lotteryInviteId(lotteryId: String, invitedOwnerId: String) =
-        "invite_${lotteryId}_$invitedOwnerId"
+    // Each campsite gets its own invite so one owner can receive multiple invites for a lottery.                           // nat[17]
+    private fun lotteryInviteId(lotteryId: String, campsiteId: String) = "invite_${lotteryId}_$campsiteId"                  // nat[17]
+
+    private fun createLotteryInvite(lottery: Lottery, campsite: Campsite): Notification {                                   // nat[17]
+        val inviteRef = notificationRef.document(lotteryInviteId(lottery.id, campsite.id))                                  // nat[17]
+        return Notification(                                                                                                // nat[17]
+            id = inviteRef.id,                                                                                              // nat[17]
+            entrantId = campsite.ownerId,                                                                                   // nat[17]
+            ownerId = currentDeviceId,                                                                                      // nat[17]
+            content = "You have been invited to add ${campsite.name} to ${lottery.name.ifBlank { "a lottery" }}.",          // nat[17]
+            timestamp = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),  // nat[17]
+            lotteryId = lottery.id,                                                                                         // nat[17]
+            type = NotificationType.LOTTERY_INVITE,                                                                         // nat[17]
+            delivered = true,                                                                                               // nat[17]
+            campsiteName = campsite.name,                                                                                   // nat[17]
+            campsiteId = campsite.id,                                                                                       // nat[17]
+        )                                                                                                                   // nat[17]
+    }                                                                                                                       // nat[17]
 
     /**
      * invites another campsite owner to add one of their campsites to a lottery
@@ -1187,56 +1238,38 @@ open class Model: ModelUpdater<View>{
             onResult(Result.failure(IllegalArgumentException("You cannot invite yourself")))
             return
         }
-
-        // load the lottery and the campsite together so both can be checked before sending
-        Tasks.whenAllComplete(lotteryRef.document(lotteryId).get(), campsiteRef.document(campsiteId).get())
-            .addOnSuccessListener { tasks ->
-                val docs = tasks.map { if (it.isSuccessful) it.result as DocumentSnapshot else null }
-                val lottery = runCatching { docs[0]?.toObject(Lottery::class.java) }.getOrNull()
-                val campsite = runCatching { docs[1]?.toObject(Campsite::class.java) }.getOrNull()
-                val error = when {
-                    lottery == null -> "Lottery not found"
-                    campsite == null -> "Campsite not found"
-                    currentDeviceId !in lottery.ownerId -> "Only an owner of this lottery can invite other owners"
-                    invitedOwnerId in lottery.ownerId -> "That owner is already part of this lottery"
-                    campsite.ownerId != invitedOwnerId -> "That campsite doesn't belong to the owner you're inviting"
-                    campsite.lotteryId.isNotBlank() -> "That campsite is already in a lottery"
-                    else -> null
-                }
-                if (lottery == null || error != null) {
-                    onResult(Result.failure(IllegalStateException(error)))
-                    return@addOnSuccessListener
-                }
-
-                val lotteryName = lottery.name.ifBlank { "a lottery" }
-                val doc = notificationRef.document(lotteryInviteId(lotteryId, invitedOwnerId))
-                val invite = Notification(
-                    id = doc.id,
-                    entrantId = invitedOwnerId, // the recipient, same field every notification uses
-                    ownerId = currentDeviceId,  // who sent the invite
-                    content = "You have been invited to add ${campsite!!.name} to $lotteryName.",
-                    timestamp = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)
-                        .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
-                    lotteryId = lotteryId,
-                    type = NotificationType.LOTTERY_INVITE, // has accept and deny buttons on the notifications screen
-                    delivered = true, // invites need an answer so they go through even with notifications off
-                    campsiteName = campsite.name,
-                    campsiteId = campsiteId,
-                )
-
-                // one batch so the invite and the pointer on the user are saved together,
-                // the user update also fails the batch if the invited owner doesnt exist
-                val batch = db.batch()
-                batch.set(doc, invite)
-                batch.update(usersRef.document(invitedOwnerId), "notifications", FieldValue.arrayUnion(doc.id))
-                batch.commit()
-                    .addOnSuccessListener {
-                        notifyViews()
-                        onResult(Result.success(invite))
-                    }
-                    .addOnFailureListener { onResult(Result.failure(it)) }
-            }
-            .addOnFailureListener { onResult(Result.failure(it)) }
+        val lotteryDoc = lotteryRef.document(lotteryId)                                                                                                                                               // nat[17]
+        val campsiteDoc = campsiteRef.document(campsiteId)                                                                                                                                            // nat[17]
+        val inviteDoc = notificationRef.document(lotteryInviteId(lotteryId, campsiteId))                                                                                                              // nat[17]
+        var createdInvite: Notification? = null                                                                                                                                                       // nat[17]
+        db.runTransaction<String?> { transaction ->                                                                                                                                                   // nat[17]
+            val lottery = transaction.get(lotteryDoc).toObject(Lottery::class.java)                                                                                                                   // nat[17]
+                ?: return@runTransaction "Lottery not found"                                                                                                                                          // nat[17]
+            if (currentDeviceId !in lottery.ownerId) return@runTransaction "Only an owner of this lottery can invite other owners"                                                                    // nat[17]
+            val campsite = transaction.get(campsiteDoc).toObject(Campsite::class.java)                                                                                                                // nat[17]
+                ?: return@runTransaction "Campsite not found"                                                                                                                                         // nat[17]
+            if (campsite.ownerId != invitedOwnerId) return@runTransaction "That campsite doesn't belong to the owner you're inviting"                                                                 // nat[17]
+            if (campsiteId in lottery.campsiteIds) return@runTransaction "That campsite is already in this lottery"                                                                                   // nat[17]
+            if (campsite.lotteryId.isNotBlank() || (campsite.pendingLotteryId.isNotBlank() && campsite.pendingLotteryId != lotteryId)) return@runTransaction "That campsite is already in a lottery"  // nat[17]
+            val userDoc = transaction.get(usersRef.document(invitedOwnerId))                                                                                                                          // nat[17]
+            if (!userDoc.exists()) return@runTransaction "Campsite owner not found"                                                                                                                   // nat[17]
+            val invite = createLotteryInvite(lottery, campsite)                                                                                                                                       // nat[17]
+            createdInvite = invite                                                                                                                                                                    // nat[17]
+            transaction.update(lotteryDoc, "pendingCampsiteIds", FieldValue.arrayUnion(campsiteId))                                                                                                   // nat[17]
+            transaction.update(campsiteDoc, "pendingLotteryId", lotteryId)                                                                                                                            // nat[17]
+            transaction.set(inviteDoc, invite)                                                                                                                                                        // nat[17]
+            transaction.update(userDoc.reference, "notifications", FieldValue.arrayUnion(invite.id))                                                                                                  // nat[17]
+            null                                                                                                                                                                                      // nat[17]
+        }.addOnSuccessListener { error ->                                                                                                                                                             // nat[17]
+            if (error != null) {                                                                                                                                                                      // nat[17]
+                onResult(Result.failure(IllegalStateException(error)))                                                                                                                                // nat[17]
+            } else {                                                                                                                                                                                  // nat[17]
+                notifyViews()                                                                                                                                                                         // nat[17]
+                val invite = createdInvite                                                                                                                                                            // nat[17]
+                if (invite == null) onResult(Result.failure(IllegalStateException("Created invite was not returned")))                                                                                // nat[17]
+                else onResult(Result.success(invite))                                                                                                                                                 // nat[17]
+            }                                                                                                                                                                                         // nat[17]
+        }.addOnFailureListener { onResult(Result.failure(it)) }                                                                                                                                       // nat[17]
     }
 
     /**
@@ -1249,14 +1282,15 @@ open class Model: ModelUpdater<View>{
     fun getLotteryInvite(
         lotteryId: String,
         invitedOwnerId: String = currentDeviceId,
+        campsiteId: String = "",  // nat[17]
         onResult: (Result<Notification?>) -> Unit,
     ) {
-        if (lotteryId.isBlank() || invitedOwnerId.isBlank()) {
-            onResult(Result.failure(IllegalArgumentException("Lottery ID and owner ID are required")))
+        if (lotteryId.isBlank() || invitedOwnerId.isBlank() || campsiteId.isBlank()) {                                // nat[17]
+            onResult(Result.failure(IllegalArgumentException("Lottery ID, owner ID, and campsite ID are required")))  // nat[17]
             return
         }
 
-        notificationRef.document(lotteryInviteId(lotteryId, invitedOwnerId)).get()
+        notificationRef.document(lotteryInviteId(lotteryId, campsiteId)).get()  // nat[17]
             .addOnSuccessListener { document ->
                 if (!document.exists()) {
                     onResult(Result.success(null))
@@ -1298,7 +1332,7 @@ open class Model: ModelUpdater<View>{
             return
         }
 
-        val inviteId = lotteryInviteId(lotteryId, currentDeviceId)
+        val inviteId = lotteryInviteId(lotteryId, campsiteId)  // nat[17]
         val inviteDoc = notificationRef.document(inviteId)
         val lotteryDoc = lotteryRef.document(lotteryId)
         val campDoc = campsiteRef.document(campsiteId)
@@ -1312,21 +1346,27 @@ open class Model: ModelUpdater<View>{
                 return@runTransaction "That notification isn't a lottery invite"
             }
             if (invite.campsiteId != campsiteId) return@runTransaction "That campsite isn't the one on the invite"
+            if (invite.entrantId != currentDeviceId) return@runTransaction "That invite belongs to another owner"  // nat[17]
             val lottery = transaction.get(lotteryDoc).toObject(Lottery::class.java)
                 ?: return@runTransaction "Lottery not found"
+            if (campsiteId !in lottery.pendingCampsiteIds) return@runTransaction "That campsite is no longer pending"  // nat[17]
             val campsite = transaction.get(campDoc).toObject(Campsite::class.java)
                 ?: return@runTransaction "Campsite not found"
             if (campsite.ownerId != currentDeviceId) return@runTransaction "You can only add your own campsite"
             if (campsite.lotteryId.isNotBlank() && campsite.lotteryId != lottery.id) {
                 return@runTransaction "That campsite is already in another lottery"
             }
+            if (campsite.pendingLotteryId.isNotBlank() && campsite.pendingLotteryId != lottery.id) {  // nat[17]
+                return@runTransaction "That campsite is pending in another lottery"                   // nat[17]
+            }                                                                                         // nat[17]
 
             transaction.update(
                 lotteryDoc,
                 "ownerId", FieldValue.arrayUnion(currentDeviceId),
                 "campsiteIds", FieldValue.arrayUnion(campsiteId),
+                "pendingCampsiteIds", FieldValue.arrayRemove(campsiteId),  // nat[17]
             )
-            transaction.update(campDoc, "lotteryId", lottery.id)
+            transaction.update(campDoc, mapOf("lotteryId" to lottery.id, "pendingLotteryId" to ""))  // nat[17]
             transaction.delete(inviteDoc)
             transaction.update(usersRef.document(currentDeviceId), "notifications", FieldValue.arrayRemove(inviteId))
             null
@@ -1354,6 +1394,7 @@ open class Model: ModelUpdater<View>{
      */
     fun rejectLotteryInvite(
         lotteryId: String,
+        campsiteId: String = "",  // nat[17]
         onResult: (Result<Unit>) -> Unit = {}
     ) {
         if (currentDeviceId.isBlank()) {
@@ -1364,18 +1405,31 @@ open class Model: ModelUpdater<View>{
             onResult(Result.failure(IllegalArgumentException("Lottery ID is required")))
             return
         }
+        if (campsiteId.isBlank()) {                                                        // nat[17]
+            onResult(Result.failure(IllegalArgumentException("Campsite ID is required")))  // nat[17]
+            return                                                                         // nat[17]
+        }                                                                                  // nat[17]
 
-        val inviteId = lotteryInviteId(lotteryId, currentDeviceId)
+        val inviteId = lotteryInviteId(lotteryId, campsiteId)                              // nat[17]
         val inviteDoc = notificationRef.document(inviteId)
+        val lotteryDoc = lotteryRef.document(lotteryId)                                  // nat[17]
+        val campDoc = campsiteRef.document(campsiteId)                                   // nat[17]
 
-        // gives back why it couldnt reject or null if it did, like acceptLotteryInvite
+        // gives back why it couldnt reject or null if it did, like acceptLotteryInvite  // nat[17]
         db.runTransaction<String?> { transaction ->
-            // the invite id already includes the current owner, so it can only be one sent to them
+            // the invite id includes this campsite, and the notification verifies its recipient  // nat[17]
             val invite = transaction.get(inviteDoc).toObject(Notification::class.java)
                 ?: return@runTransaction "This invite was already answered"
             if (invite.type != NotificationType.LOTTERY_INVITE) {
                 return@runTransaction "That notification isn't a lottery invite"
             }
+            if (invite.campsiteId != campsiteId || invite.entrantId != currentDeviceId) return@runTransaction "That invite doesn't match this campsite or owner"  // nat[17]
+            val lottery = transaction.get(lotteryDoc).toObject(Lottery::class.java)                                                                               // nat[17]
+                ?: return@runTransaction "Lottery not found"                                                                                                      // nat[17]
+            if (campsiteId !in lottery.pendingCampsiteIds) return@runTransaction "That campsite is no longer pending"                                             // nat[17]
+            val campsite = transaction.get(campDoc).toObject(Campsite::class.java)                                                                                // nat[17]
+            transaction.update(lotteryDoc, "pendingCampsiteIds", FieldValue.arrayRemove(campsiteId))                                                              // nat[17]
+            if (campsite?.pendingLotteryId == lotteryId) transaction.update(campDoc, "pendingLotteryId", "")                                                      // nat[17]
             transaction.delete(inviteDoc)
             transaction.update(usersRef.document(currentDeviceId), "notifications", FieldValue.arrayRemove(inviteId))
             null
@@ -1392,15 +1446,50 @@ open class Model: ModelUpdater<View>{
     }
 
     fun deleteLottery(lottery: Lottery, onResult: (Boolean) -> Unit = {}) {
-        val batch = db.batch()
-        batch.delete(lotteryRef.document(lottery.id))
-        lottery.campsiteIds.forEach { batch.update(campsiteRef.document(it), "lotteryId", "") }
-        batch.commit()
-            .addOnSuccessListener {
-                notifyViews() // [4]
-                onResult(true) // [4]
-            }
-            .addOnFailureListener { onResult(false) }
+        val lotteryDoc = lotteryRef.document(lottery.id)                                                                               // nat[17]
+        db.runTransaction<String?> { transaction ->                                                                                    // nat[17]
+            val current = transaction.get(lotteryDoc).toObject(Lottery::class.java)                                                    // nat[17]
+                ?: return@runTransaction "Lottery not found"                                                                           // nat[17]
+            if (currentDeviceId !in current.ownerId) return@runTransaction "Only a lottery owner can delete it"                        // nat[17]
+            val campsiteIds = (current.campsiteIds + current.pendingCampsiteIds).distinct()                                            // nat[17]
+            val campsiteById = campsiteIds.associateWith { campsiteId ->                                                               // nat[17]
+                transaction.get(campsiteRef.document(campsiteId)).toObject(Campsite::class.java)                                       // nat[17]
+            }                                                                                                                          // nat[17]
+            val inviteByCampsiteId = current.pendingCampsiteIds.associateWith { campsiteId ->                                          // nat[17]
+                transaction.get(notificationRef.document(lotteryInviteId(current.id, campsiteId))).toObject(Notification::class.java)  // nat[17]
+            }                                                                                                                          // nat[17]
+            val recipientIds = current.pendingCampsiteIds.mapNotNull { campsiteId ->                                                   // nat[17]
+                inviteByCampsiteId[campsiteId]?.entrantId ?: campsiteById[campsiteId]?.ownerId                                         // nat[17]
+            }.distinct()                                                                                                               // nat[17]
+            val recipientDocs = recipientIds.associateWith { ownerId ->                                                                // nat[17]
+                transaction.get(usersRef.document(ownerId))                                                                            // nat[17]
+            }                                                                                                                          // nat[17]
+            for (campsiteId in current.campsiteIds) {                                                                                  // nat[17]
+                if (campsiteById[campsiteId]?.lotteryId == current.id) {                                                               // nat[17]
+                    transaction.update(campsiteRef.document(campsiteId), "lotteryId", "")                                              // nat[17]
+                }                                                                                                                      // nat[17]
+            }                                                                                                                          // nat[17]
+            for (campsiteId in current.pendingCampsiteIds) {                                                                           // nat[17]
+                if (campsiteById[campsiteId]?.pendingLotteryId == current.id) {                                                        // nat[17]
+                    transaction.update(campsiteRef.document(campsiteId), "pendingLotteryId", "")                                       // nat[17]
+                }                                                                                                                      // nat[17]
+                val inviteId = lotteryInviteId(current.id, campsiteId)                                                                 // nat[17]
+                transaction.delete(notificationRef.document(inviteId))                                                                 // nat[17]
+                val recipientId = inviteByCampsiteId[campsiteId]?.entrantId ?: campsiteById[campsiteId]?.ownerId                       // nat[17]
+                if (recipientId != null && recipientDocs[recipientId]?.exists() == true) {                                             // nat[17]
+                    transaction.update(usersRef.document(recipientId), "notifications", FieldValue.arrayRemove(inviteId))              // nat[17]
+                }                                                                                                                      // nat[17]
+            }                                                                                                                          // nat[17]
+            transaction.delete(lotteryDoc)                                                                                             // nat[17]
+            null                                                                                                                       // nat[17]
+        }.addOnSuccessListener { error ->                                                                                              // nat[17]
+            if (error != null) {                                                                                                       // nat[17]
+                onResult(false)                                                                                                        // nat[17]
+            } else {                                                                                                                   // nat[17]
+                notifyViews()                                                                                                          // nat[17]
+                onResult(true)                                                                                                         // nat[17]
+            }                                                                                                                          // nat[17]
+        }.addOnFailureListener { onResult(false) }                                                                                     // nat[17]
     }
     // the checks createLottery and updateLottery share, throws if something isnt valid [3.h]
     private fun validateLottery(
@@ -1422,6 +1511,7 @@ open class Model: ModelUpdater<View>{
     fun updateLottery( // modified by AI [3.h], status handling nat[7]
         lotteryId: String,
         campsiteIds: List<String>,
+        pendingCampsiteIds: List<String> = emptyList(),  // nat[17]
         registrationStart: String,
         registrationEnd: String,
         bookingStart: String,
@@ -1429,13 +1519,15 @@ open class Model: ModelUpdater<View>{
         numWinners: Int,
         waitlistCapacity: Int = 0,
         name: String = "",
-        onResult: (Result<Unit>) -> Unit
+        onResult: (Result<Lottery>) -> Unit  // nat[17]
     ) {
         val cleanIds = campsiteIds.filter { it.isNotBlank() }.distinct()
+        val cleanPendingIds = pendingCampsiteIds.filter { it.isNotBlank() }.distinct()  // nat[17]
         val updatedStatus = try { // START nat[7]
             require(currentDeviceId.isNotBlank()) { "No device id set" }
             require(lotteryId.isNotBlank()) { "Lottery not found" }
             validateLottery(cleanIds, registrationStart, registrationEnd, bookingStart, bookingEnd, numWinners, waitlistCapacity)
+            require(cleanIds.intersect(cleanPendingIds.toSet()).isEmpty()) { "A campsite cannot be official and pending" }  // nat[17]
             Lottery(
                 registrationStart = registrationStart,
                 registrationEnd = registrationEnd,
@@ -1448,54 +1540,129 @@ open class Model: ModelUpdater<View>{
         }
 
         val lotteryDoc = lotteryRef.document(lotteryId)
-        lotteryDoc.get()
-            .addOnSuccessListener { snapshot ->
-                val current = try {
-                    snapshot.toObject(Lottery::class.java)
-                } catch (e: RuntimeException) {
-                    null
-                }
-                if (current == null) {
-                    onResult(Result.failure(IllegalArgumentException("Lottery not found")))
-                    return@addOnSuccessListener
-                }
-                if (currentDeviceId !in current.ownerId) {
-                    onResult(Result.failure(IllegalStateException("Only an owner of this lottery can change it")))
-                    return@addOnSuccessListener
-                }
-
-                val updates = mutableMapOf<String, Any>(
-                    "name" to name,
-                    "campsiteIds" to cleanIds,
-                    "registrationStart" to registrationStart,
-                    "registrationEnd" to registrationEnd,
-                    "bookingStart" to bookingStart,
-                    "bookingEnd" to bookingEnd,
-                    "numWinners" to numWinners,
-                    "waitlistCapacity" to waitlistCapacity,
-                )
-                // a drawn lottery keeps its status, otherwise it follows the new registration dates nat[7]
-                if (current.status != LotteryStatus.DRAWN) {
-                    updates["status"] = updatedStatus.name
-                }
-
-                // one batch so the lottery and the campsites pointing at it change together
-                val batch = db.batch()
-                batch.update(lotteryDoc, updates)
-                (current.campsiteIds - cleanIds.toSet()).forEach {
-                    batch.update(campsiteRef.document(it), "lotteryId", "")
-                }
-                (cleanIds - current.campsiteIds.toSet()).forEach {
-                    batch.update(campsiteRef.document(it), "lotteryId", lotteryId)
-                }
-                batch.commit()
-                    .addOnSuccessListener {
-                        notifyViews()                   // nat[4], nat[7]
-                        onResult(Result.success(Unit))  // nat[4], nat[7]
-                    }
-                    .addOnFailureListener { onResult(Result.failure(it)) } // END nat[7]
-            }
-            .addOnFailureListener { onResult(Result.failure(it)) }
+        var savedLottery: Lottery? = null                                                                                             // nat[17]
+        db.runTransaction<String?> { transaction ->                                                                                   // nat[17]
+            val current = transaction.get(lotteryDoc).toObject(Lottery::class.java)                                                   // nat[17]
+                ?: return@runTransaction "Lottery not found"                                                                          // nat[17]
+            if (currentDeviceId !in current.ownerId) return@runTransaction "Only an owner of this lottery can change it"              // nat[17]
+            val referencedIds = (current.campsiteIds + current.pendingCampsiteIds + cleanIds + cleanPendingIds).distinct()            // nat[17]
+            val campsiteById = referencedIds.associateWith { campsiteId ->                                                            // nat[17]
+                transaction.get(campsiteRef.document(campsiteId)).toObject(Campsite::class.java)                                      // nat[17]
+            }                                                                                                                         // nat[17]
+            val inviteIds = (current.pendingCampsiteIds + cleanPendingIds).distinct()                                                 // nat[17]
+            val inviteByCampsiteId = inviteIds.associateWith { campsiteId ->                                                          // nat[17]
+                transaction.get(notificationRef.document(lotteryInviteId(lotteryId, campsiteId))).toObject(Notification::class.java)  // nat[17]
+            }                                                                                                                         // nat[17]
+            for (campsiteId in cleanIds) {                                                                                            // nat[17]
+                val campsite = campsiteById[campsiteId] ?: return@runTransaction "Campsite not found: $campsiteId"                    // nat[17]
+                if (campsite.ownerId != currentDeviceId && campsiteId !in current.campsiteIds) {                                      // nat[17]
+                    return@runTransaction "A foreign campsite must be accepted before it becomes official"                            // nat[17]
+                }                                                                                                                     // nat[17]
+                if (campsite.lotteryId.isNotBlank() && campsite.lotteryId != lotteryId) {                                             // nat[17]
+                    return@runTransaction "Campsite ${campsite.name} is already in another lottery"                                   // nat[17]
+                }                                                                                                                     // nat[17]
+                if (campsite.pendingLotteryId.isNotBlank() && campsite.pendingLotteryId != lotteryId) {                               // nat[17]
+                    return@runTransaction "Campsite ${campsite.name} is already pending in another lottery"                           // nat[17]
+                }                                                                                                                     // nat[17]
+            }                                                                                                                         // nat[17]
+            for (campsiteId in cleanPendingIds) {                                                                                     // nat[17]
+                val campsite = campsiteById[campsiteId] ?: return@runTransaction "Campsite not found: $campsiteId"                    // nat[17]
+                if (campsite.ownerId == currentDeviceId) return@runTransaction "Your campsite cannot be pending"                      // nat[17]
+                if (campsiteId in current.campsiteIds) return@runTransaction "An accepted campsite cannot also be pending"            // nat[17]
+                if (campsite.lotteryId.isNotBlank()) return@runTransaction "Campsite ${campsite.name} is already in a lottery"        // nat[17]
+                if (campsite.pendingLotteryId.isNotBlank() && campsite.pendingLotteryId != lotteryId) {                               // nat[17]
+                    return@runTransaction "Campsite ${campsite.name} is already pending in another lottery"                           // nat[17]
+                }                                                                                                                     // nat[17]
+                val invite = inviteByCampsiteId[campsiteId]                                                                           // nat[17]
+                if (invite != null && (invite.campsiteId != campsiteId || invite.entrantId != campsite.ownerId)) {                    // nat[17]
+                    return@runTransaction "The pending invite does not match its campsite owner"                                      // nat[17]
+                }                                                                                                                     // nat[17]
+            }                                                                                                                         // nat[17]
+            val newlyInvitedIds = cleanPendingIds.filter { campsiteId ->                                                              // nat[17]
+                campsiteId !in current.pendingCampsiteIds || inviteByCampsiteId[campsiteId] == null                                   // nat[17]
+            }                                                                                                                         // nat[17]
+            val revokedIds = current.pendingCampsiteIds.filterNot { it in cleanPendingIds }                                           // nat[17]
+            val recipientIds = (newlyInvitedIds.mapNotNull { campsiteById[it]?.ownerId } +                                            // nat[17]
+                revokedIds.mapNotNull { inviteByCampsiteId[it]?.entrantId ?: campsiteById[it]?.ownerId }).distinct()                  // nat[17]
+            val recipientDocs = recipientIds.associateWith { ownerId ->                                                               // nat[17]
+                transaction.get(usersRef.document(ownerId))                                                                           // nat[17]
+            }                                                                                                                         // nat[17]
+            if (newlyInvitedIds.any { campsiteById[it]?.ownerId?.let { ownerId -> recipientDocs[ownerId]?.exists() } != true }) {     // nat[17]
+                return@runTransaction "A campsite owner could not be found"                                                           // nat[17]
+            }                                                                                                                         // nat[17]
+            val newOwnerIds = cleanIds.map { campsiteById[it]!!.ownerId }.distinct()                                                  // nat[17]
+            val newStatus = if (current.status == LotteryStatus.DRAWN) current.status else updatedStatus                              // nat[17]
+            val updated = Lottery(                                                                                                    // nat[17]
+                name = name,                                                                                                          // nat[17]
+                id = current.id,                                                                                                      // nat[17]
+                ownerId = newOwnerIds,                                                                                                // nat[17]
+                campsiteIds = cleanIds,                                                                                               // nat[17]
+                registrationStart = registrationStart,                                                                                // nat[17]
+                registrationEnd = registrationEnd,                                                                                    // nat[17]
+                bookingStart = bookingStart,                                                                                          // nat[17]
+                bookingEnd = bookingEnd,                                                                                              // nat[17]
+                numWinners = numWinners,                                                                                              // nat[17]
+                waitlistCapacity = waitlistCapacity,                                                                                  // nat[17]
+                status = newStatus,                                                                                                   // nat[17]
+                waitlist = current.waitlist,                                                                                          // nat[17]
+                pendingCampsiteIds = cleanPendingIds,                                                                                 // nat[17]
+            )                                                                                                                         // nat[17]
+            val updates = mutableMapOf<String, Any>(                                                                                  // nat[17]
+                "name" to name,                                                                                                       // nat[17]
+                "ownerId" to newOwnerIds,                                                                                             // nat[17]
+                "campsiteIds" to cleanIds,                                                                                            // nat[17]
+                "pendingCampsiteIds" to cleanPendingIds,                                                                              // nat[17]
+                "registrationStart" to registrationStart,                                                                             // nat[17]
+                "registrationEnd" to registrationEnd,                                                                                 // nat[17]
+                "bookingStart" to bookingStart,                                                                                       // nat[17]
+                "bookingEnd" to bookingEnd,                                                                                           // nat[17]
+                "numWinners" to numWinners,                                                                                           // nat[17]
+                "waitlistCapacity" to waitlistCapacity,                                                                               // nat[17]
+            )                                                                                                                         // nat[17]
+            if (current.status != LotteryStatus.DRAWN) updates["status"] = updatedStatus.name                                         // nat[17]
+            transaction.update(lotteryDoc, updates)                                                                                   // nat[17]
+            for (campsiteId in current.campsiteIds - cleanIds.toSet()) {                                                              // nat[17]
+                if (campsiteById[campsiteId] != null) transaction.update(campsiteRef.document(campsiteId), "lotteryId", "")           // nat[17]
+            }                                                                                                                         // nat[17]
+            for (campsiteId in current.pendingCampsiteIds - cleanPendingIds.toSet()) {                                                // nat[17]
+                if (campsiteById[campsiteId]?.pendingLotteryId == lotteryId) {                                                        // nat[17]
+                    transaction.update(campsiteRef.document(campsiteId), "pendingLotteryId", "")                                      // nat[17]
+                }                                                                                                                     // nat[17]
+            }                                                                                                                         // nat[17]
+            for (campsiteId in cleanIds) {                                                                                            // nat[17]
+                transaction.update(campsiteRef.document(campsiteId), mapOf("lotteryId" to lotteryId, "pendingLotteryId" to ""))       // nat[17]
+            }                                                                                                                         // nat[17]
+            for (campsiteId in cleanPendingIds) {                                                                                     // nat[17]
+                transaction.update(campsiteRef.document(campsiteId), "pendingLotteryId", lotteryId)                                   // nat[17]
+            }                                                                                                                         // nat[17]
+            for (campsiteId in newlyInvitedIds) {                                                                                     // nat[17]
+                val invite = createLotteryInvite(updated, campsiteById[campsiteId]!!)                                                 // nat[17]
+                transaction.set(notificationRef.document(invite.id), invite)                                                          // nat[17]
+                transaction.update(usersRef.document(invite.entrantId), "notifications", FieldValue.arrayUnion(invite.id))            // nat[17]
+            }                                                                                                                         // nat[17]
+            for (campsiteId in revokedIds) {                                                                                          // nat[17]
+                val inviteId = lotteryInviteId(lotteryId, campsiteId)                                                                 // nat[17]
+                transaction.delete(notificationRef.document(inviteId))                                                                // nat[17]
+                val recipientId = inviteByCampsiteId[campsiteId]?.entrantId ?: campsiteById[campsiteId]?.ownerId                      // nat[17]
+                if (recipientId != null && recipientDocs[recipientId]?.exists() == true) {                                            // nat[17]
+                    transaction.update(usersRef.document(recipientId), "notifications", FieldValue.arrayRemove(inviteId))             // nat[17]
+                }                                                                                                                     // nat[17]
+            }                                                                                                                         // nat[17]
+            savedLottery = updated                                                                                                    // nat[17]
+            null                                                                                                                      // nat[17]
+        }.addOnSuccessListener { error ->                                                                                             // nat[17]
+            if (error != null) {                                                                                                      // nat[17]
+                onResult(Result.failure(IllegalStateException(error)))                                                                // nat[17]
+            } else {                                                                                                                  // nat[17]
+                val updated = savedLottery                                                                                            // nat[17]
+                if (updated == null) {                                                                                                // nat[17]
+                    onResult(Result.failure(IllegalStateException("Lottery update returned no result")))                              // nat[17]
+                } else {                                                                                                              // nat[17]
+                    notifyViews()                                                                                                     // nat[17]
+                    onResult(Result.success(updated))                                                                                 // nat[17]
+                }                                                                                                                     // nat[17]
+            }                                                                                                                         // nat[17]
+        }.addOnFailureListener { onResult(Result.failure(it)) }                                                                       // nat[17]
     }
 
     // START nat[7]
@@ -1623,6 +1790,31 @@ open class Model: ModelUpdater<View>{
                 onResult(lottery)
             }
             .addOnFailureListener { onResult(null) }
+    }
+
+    /**
+     * gets every lottery a campsite is in, a lottery lists its campsites in campsiteIds
+     *
+     * @param campsiteId id of the campsite
+     * @param onResult gets the lotteries or an empty list if it failed, unreadable ones are skipped
+     */
+    fun getLotteriesForCampsite(campsiteId: String, onResult: (List<Lottery>) -> Unit) {
+        if (campsiteId.isBlank()) {
+            onResult(emptyList())
+            return
+        }
+        lotteryRef.whereArrayContains("campsiteIds", campsiteId).get()
+            .addOnSuccessListener { documents ->
+                onResult(documents.documents.mapNotNull { d ->
+                    try {
+                        d.toObject(Lottery::class.java)
+                    } catch (e: RuntimeException) {
+                        Log.e("Model", "Skipping unreadable lottery ${d.id}", e)
+                        null
+                    }
+                })
+            }
+            .addOnFailureListener { onResult(emptyList()) }
     }
 
     /**
@@ -1830,15 +2022,15 @@ open class Model: ModelUpdater<View>{
 
     // takes the current user out of one lottery, arrayRemove cant be used because it needs the exact entry
     // and the entry status may have changed since they joined
-    fun removeFromWaitlist(lotteryId: String): Task<Void> {
+    fun removeFromWaitlist(lotteryId: String, deviceId: String = currentDeviceId): Task<Void> { // modified [6.h]
         val lotteryDoc = lotteryRef.document(lotteryId)
         return db.runTransaction<Void> { transaction ->
             val snapshot = transaction.get(lotteryDoc)
             val entries = snapshot.toObject(Lottery::class.java)?.waitlist ?: emptyList()
             transaction.update(
                 lotteryDoc,
-                "waitlist", entries.filter { it.deviceId != currentDeviceId },
-                "entrantIds", FieldValue.arrayRemove(currentDeviceId)
+                "waitlist", entries.filter { it.deviceId != deviceId },
+                "entrantIds", FieldValue.arrayRemove(deviceId)
             )
             null
         }
@@ -2666,6 +2858,10 @@ open class Model: ModelUpdater<View>{
     var messageReservationId: String = ""
     var messageTitle: String = ""
 
+    // what the admin Message Logs screen opens already searched for, eg a users name from their profile details
+    // the screen takes it once when it opens so opening the logs from the admin home starts blank again
+    var messageLogsSearch: String = ""
+
     /**
      * picks the conversation the Messages screen shows, like settTempCampsite does for campsites
      *
@@ -2887,6 +3083,46 @@ open class Model: ModelUpdater<View>{
                 onResult(emptyList())
             }
     }
+
+    /**
+     * gets every message a campsite owner sent to an entrant who reserved their campsite,
+     * for the admins message log (US 03.12.01)
+     *
+     * a message only keeps the reservation id, so this looks up the reservation and its
+     * campsite to tell which messages came from the owner, and fills in everyones names.
+     * messages whose reservation or campsite is gone are left out since theres no owner to check
+     *
+     * @param onResult gets the log newest first or an empty list if it failed
+     */
+    fun getMessageLogs(onResult: (List<MessageLog>) -> Unit) {
+        val messages = messageRef.get()
+        val users = usersRef.get()
+        val reservations = reservationRef.get()
+        val campsites = campsiteRef.get()
+        Tasks.whenAllSuccess<QuerySnapshot>(messages, users, reservations, campsites)
+            .addOnSuccessListener {
+                val names = users.result.documents.associate { it.id to (it.getString("name") ?: "") }
+                val campsiteOf = reservations.result.documents.associate { it.id to (it.getString("campsiteId") ?: "") }
+                val campsiteDocs = campsites.result.documents.associateBy { it.id }
+                // a deleted profile or one with no name still shows who it was
+                fun nameOf(id: String) = names[id]?.ifBlank { null } ?: id
+
+                val logs = messages.result.toObjects(Message::class.java).mapNotNull { message ->
+                    val campsite = campsiteDocs[campsiteOf[message.reservationId]] ?: return@mapNotNull null
+                    val ownerId = campsite.getString("ownerId") ?: return@mapNotNull null
+                    // only owner to entrant, the entrants replies arent part of this log
+                    if (message.senderId != ownerId) return@mapNotNull null
+                    MessageLog(
+                        message = message,
+                        ownerName = nameOf(message.senderId),
+                        entrantName = nameOf(message.recipientId),
+                        campsiteName = campsite.getString("name") ?: "",
+                    )
+                }
+                onResult(logs.sortedByDescending { it.message.timestamp })
+            }
+            .addOnFailureListener { onResult(emptyList()) }
+    }
     //endregion
 
 
@@ -2894,12 +3130,16 @@ open class Model: ModelUpdater<View>{
     // these return a Task so deleteProfile can chain them, onSuccessTask stops the chain at the first failure
 
     // firestore batches hold at most 500 writes so big lists get split up
-    fun deleteDocs(refs: List<DocumentReference>): Task<Void> =
-        Tasks.whenAll(refs.chunked(500).map { chunk ->
+    // each write is added to whichever batch it lands in, so writes in different batches arent atomic together
+    fun commitWrites(writes: List<(WriteBatch) -> Unit>): Task<Void> =
+        Tasks.whenAll(writes.chunked(500).map { chunk ->
             val batch = db.batch()
-            chunk.forEach { batch.delete(it) }
+            chunk.forEach { write -> write(batch) }
             batch.commit()
         })
+
+    fun deleteDocs(refs: List<DocumentReference>): Task<Void> =
+        commitWrites(refs.map { ref -> { batch: WriteBatch -> batch.delete(ref) } })
 
     // deletes every document a query finds
     fun deleteQuery(query: Query): Task<Void> =
@@ -2913,19 +3153,30 @@ open class Model: ModelUpdater<View>{
         }
         addOnFailureListener { onResult(false) }
     }
+    // the functions with "delete" below were all modified [5.h], then further modified in [6.h]
+    // the helpers below default to the current user, deleteProfile passes an id so an admin can delete anyone
 
-    fun deleteMyNotifications(): Task<Void> =
-        deleteQuery(notificationRef.whereEqualTo("entrantId", currentDeviceId))
+    fun deleteMyNotifications(deviceId: String = currentDeviceId): Task<Void> =
+        deleteQuery(notificationRef.whereEqualTo("entrantId", deviceId))
+
+    // notifications the user sent as an owner belong to the people who got them so they stay,
+    // the sender is blanked so a new account on this device doesnt see them in Sent Notifications
+    fun clearSentNotifications(deviceId: String = currentDeviceId): Task<Void> =
+        notificationRef.whereEqualTo("ownerId", deviceId).get().onSuccessTask { snapshot ->
+            commitWrites(snapshot.documents.map { doc ->
+                { batch: WriteBatch -> batch.update(doc.reference, "ownerId", "") }
+            })
+        }
 
     // takes the user off every waitlist they are on, whatever their entry status
-    fun deleteMyWaitlistEntries(): Task<Void> =
-        lotteryRef.whereArrayContains("entrantIds", currentDeviceId).get().onSuccessTask { snapshot ->
-            Tasks.whenAll(snapshot.documents.map { removeFromWaitlist(it.id) })
+    fun deleteMyWaitlistEntries(deviceId: String = currentDeviceId): Task<Void> =
+        lotteryRef.whereArrayContains("entrantIds", deviceId).get().onSuccessTask { snapshot ->
+            Tasks.whenAll(snapshot.documents.map { removeFromWaitlist(it.id, deviceId) })
         }
 
     // deleting a reservation also frees its dates since getBookedDates only looks at reservations
-    fun deleteMyReservations(): Task<Void> =
-        deleteQuery(reservationRef.whereEqualTo("entrantId", currentDeviceId))
+    fun deleteMyReservations(deviceId: String = currentDeviceId): Task<Void> =
+        deleteQuery(reservationRef.whereEqualTo("entrantId", deviceId))
 
     /**
      * removes the current user from every waitlist they are on, even lotteries they already lost
@@ -2947,33 +3198,61 @@ open class Model: ModelUpdater<View>{
 
     // lotteries the user runs, their waitlists are inside them so they go too
     // a lottery with other owners is theirs too, so it stays and only loses this user and their campsites
-    fun leaveOrDeleteOwnedLotteries(): Task<Void> {
-        val myCampsites = campsiteRef.whereEqualTo("ownerId", currentDeviceId).get()
-        val myLotteries = lotteryRef.whereArrayContains("ownerId", currentDeviceId).get()
+    // people still waiting or picked in a deleted lottery are told it's gone. people who already reserved
+    // are told by deleteOwnedCampsites when their reservation is rejected, so they arent told twice
+    fun leaveOrDeleteOwnedLotteries(deviceId: String = currentDeviceId): Task<Void> {
+        val myCampsites = campsiteRef.whereEqualTo("ownerId", deviceId).get()
+        val myLotteries = lotteryRef.whereArrayContains("ownerId", deviceId).get()
         return Tasks.whenAllSuccess<QuerySnapshot>(myCampsites, myLotteries).onSuccessTask { snapshots ->
             val myCampsiteIds = snapshots[0].documents.map { it.id }
-            val batch = db.batch()
+            val writes = mutableListOf<(WriteBatch) -> Unit>()
+            val deleted = mutableListOf<DocumentSnapshot>()
             snapshots[1].documents.forEach { lotteryDoc ->
                 @Suppress("UNCHECKED_CAST")
                 val owners = lotteryDoc.get("ownerId") as? List<String> ?: emptyList()
-                if (owners.any { it != currentDeviceId }) {
-                    batch.update(lotteryDoc.reference, "ownerId", FieldValue.arrayRemove(currentDeviceId))
+                if (owners.any { it != deviceId }) {
+                    writes += { it.update(lotteryDoc.reference, "ownerId", FieldValue.arrayRemove(deviceId)) }
                     if (myCampsiteIds.isNotEmpty()) {
-                        batch.update(lotteryDoc.reference, "campsiteIds", FieldValue.arrayRemove(*myCampsiteIds.toTypedArray()))
+                        writes += {
+                            it.update(lotteryDoc.reference, "campsiteIds", FieldValue.arrayRemove(*myCampsiteIds.toTypedArray()))
+                        }
                     }
                 } else {
-                    batch.delete(lotteryDoc.reference)
+                    writes += { it.delete(lotteryDoc.reference) }
+                    deleted += lotteryDoc
                 }
             }
-            batch.commit()
+            commitWrites(writes).addOnSuccessListener { deleted.forEach { tellWaitlistLotteryIsGone(it) } }
         }
     }
 
+    // a lottery whose waitlist cant be read still gets deleted, its entrants just arent told
+    private fun tellWaitlistLotteryIsGone(lotteryDoc: DocumentSnapshot) {
+        val lottery = runCatching { lotteryDoc.toObject(Lottery::class.java) }.getOrNull() ?: return
+        val name = lottery.name.ifBlank { "a lottery you joined" }
+        lottery.waitlist
+            .filter { it.status == EntryStatus.WAITING || it.status == EntryStatus.SELECTED }
+            .map { it.deviceId }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .forEach {
+                notifyUser(
+                    "$name was removed because its owner deleted their profile",
+                    it,
+                    // no sender, the owner is being deleted (see deleteOwnedCampsites)
+                    ownerId = "",
+                    type = NotificationType.CANCELLATION,
+                )
+            }
+    }
+
     // campsites the user owns
-    fun deleteOwnedCampsites(): Task<Void> =
-        campsiteRef.whereEqualTo("ownerId", currentDeviceId).get().onSuccessTask { snapshot ->
+    // the cancellations are sent with no sender since the owner is being deleted, notifyUser saves them
+    // in the background so they could land after clearSentNotifications and would keep the old id
+    fun deleteOwnedCampsites(deviceId: String = currentDeviceId): Task<Void> =
+        campsiteRef.whereEqualTo("ownerId", deviceId).get().onSuccessTask { snapshot ->
             val campsites = snapshot.documents
-            Tasks.whenAll(campsites.map { rejectActiveReservationsAt(it.id, it.getString("name") ?: "") })
+            Tasks.whenAll(campsites.map { rejectActiveReservationsAt(it.id, it.getString("name") ?: "", ownerId = "") })
                 .onSuccessTask { Tasks.whenAll(campsites.map { deleteQuery(availabilityRef(it.id)) }) }
                 .onSuccessTask { Tasks.whenAll(campsites.map { deleteQuery(ratingsRef(it.id)) }) }
                 .onSuccessTask {
@@ -2986,39 +3265,78 @@ open class Model: ModelUpdater<View>{
 
     // ratings the user left on other peoples campsites, each one is saved under its campsite with the users id
     // getAllRatings reads every ratings collection the same way, filtering here avoids needing a firestore index
-    fun deleteMyRatings(): Task<Void> =
+    fun deleteMyRatings(deviceId: String = currentDeviceId): Task<Void> =
         db.collectionGroup("ratings").get().onSuccessTask { snapshot ->
-            deleteDocs(snapshot.documents.filter { it.getString("userId") == currentDeviceId }.map { it.reference })
+            deleteDocs(snapshot.documents.filter { it.getString("userId") == deviceId }.map { it.reference })
         }
 
-    // messages the user sent or got, the reservations they were about are deleted too
-    fun deleteMyMessages(): Task<Void> =
+    // messages the user sent or got, so the other person loses that conversation too
+    // and admin Message Logs no longer show them. the reservations they were about are left alone
+    fun deleteMyMessages(deviceId: String = currentDeviceId): Task<Void> =
         Tasks.whenAll(
-            deleteQuery(messageRef.whereEqualTo("senderId", currentDeviceId)),
-            deleteQuery(messageRef.whereEqualTo("recipientId", currentDeviceId)),
+            deleteQuery(messageRef.whereEqualTo("senderId", deviceId)),
+            deleteQuery(messageRef.whereEqualTo("recipientId", deviceId)),
         )
 
     // other people booked these stays so reject them and tell them instead of just deleting
-    fun rejectActiveReservationsAt(campsiteId: String, campsiteName: String = ""): Task<Void> =
+    // ownerId is who the notice comes from, blank when there is no sender to show
+    fun rejectActiveReservationsAt(
+        campsiteId: String,
+        campsiteName: String = "",
+        ownerId: String = currentDeviceId,
+    ): Task<Void> =
         reservationRef.whereEqualTo("campsiteId", campsiteId)
             .whereEqualTo("status", ReservationStatus.ACTIVE.name).get()
             .onSuccessTask { snapshot ->
-                val batch = db.batch()
-                snapshot.documents.forEach {
-                    batch.update(it.reference, "status", ReservationStatus.REJECTED.name)
-                }
+                val rejected = commitWrites(snapshot.documents.map { doc ->
+                    { batch: WriteBatch -> batch.update(doc.reference, "status", ReservationStatus.REJECTED.name) }
+                })
                 snapshot.documents.mapNotNull { it.getString("entrantId") }.distinct().forEach {
                     notifyUser(
                         "Your reservation was cancelled because the owner removed their campsite",
                         it,
-                        currentDeviceId,
+                        ownerId,
                         type = NotificationType.CANCELLATION,
                         campsiteName = campsiteName,
                     )
                 }
-                batch.commit()
+                rejected
             }
 
+    // senderId is who the cancellation notices come from, an admin passes "" so they dont look like they came from the admin
+    fun deleteCampsiteData(campsiteId: String, senderId: String = currentDeviceId): Task<Void> =
+        campsiteRef.document(campsiteId).get().onSuccessTask { doc ->
+            val name = doc.getString("name") ?: ""
+            val url = doc.getString("imageUrl")
+            rejectActiveReservationsAt(campsiteId, name, senderId)                    // tell people with bookings
+                .onSuccessTask { detachFromLotteries(campsiteId) }                    // lotteries and their waitlists
+                .onSuccessTask { deleteQuery(availabilityRef(campsiteId)) }           // campsites/{id}/availability
+                .onSuccessTask { deleteQuery(ratingsRef(campsiteId)) }                // campsites/{id}/ratings
+                .onSuccessTask { if (url.isNullOrBlank()) Tasks.forResult<Void>(null) else deleteCampsiteImageFile(url) }
+                .onSuccessTask { campsiteRef.document(campsiteId).delete() }
+        }
+
+    fun detachFromLotteries(campsiteId: String): Task<Void> =
+        lotteryRef.whereArrayContains("campsiteIds", campsiteId).get().onSuccessTask { snapshot ->
+            val batch = db.batch()
+            val toTell = mutableSetOf<String>()
+            snapshot.documents.forEach { doc ->
+                val ids = (doc.get("campsiteIds") as? List<*>)?.filterIsInstance<String>() ?: emptyList()
+                if (ids.all { it == campsiteId }) {
+                    val lottery = runCatching { doc.toObject(Lottery::class.java) }.getOrNull()
+                    lottery?.waitlist?.filter { it.status == EntryStatus.WAITING || it.status == EntryStatus.SELECTED }?.forEach { toTell.add(it.deviceId) }
+                    batch.delete(doc.reference)
+                } else {
+                    batch.update(doc.reference, "campsiteIds", FieldValue.arrayRemove(campsiteId))
+                }
+            }
+            // only tell people once the change is saved
+            batch.commit().addOnSuccessListener {
+                toTell.forEach {
+                    notifyUser("A lottery you joined was cancelled because the campsite was removed", it)
+                }
+            }
+        }
 
     //endregion
 
@@ -3185,6 +3503,36 @@ open class Model: ModelUpdater<View>{
         }
     }
 
-    //endRegion
+    //endregion
 
+    //region admin
+
+    private fun asAdmin(onResult: (Boolean, String?) -> Unit, action: () -> Unit) {
+        getUserObj { user ->
+            if (user?.hasRole(Role.ADMIN) != true) {
+                onResult(false, "Only admins can do that")
+            } else {
+                action()
+            }
+        }
+    }
+
+    fun adminDeleteCampsite(campId: String, onResult: (Boolean, String?) -> Unit) {
+        if (campId.isBlank()) {
+            onResult(false, "Invalid campsite ID.")
+            return
+        }
+        asAdmin(onResult) {
+            deleteCampsiteData(campId, senderId = "")
+                .addOnSuccessListener {
+                    notifyViews()
+                    onResult(true, null)
+                }
+                .addOnFailureListener { exception ->
+                    onResult(false, exception.message?: "Failed to remove the campsite.")
+                }
+        }
+    }
+
+    //endregion
 }

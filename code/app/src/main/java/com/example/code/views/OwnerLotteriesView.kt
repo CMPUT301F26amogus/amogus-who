@@ -5,7 +5,6 @@ import androidx.navigation.compose.rememberNavController
 import Model
 import View
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -71,31 +70,6 @@ class OwnerLotteriesView(model : Model) : View() {
         this.lotteries = lotteries
     }
 
-    @Composable
-    private fun SiteInfoBox(info: String, data: String) {
-        Box(
-            modifier = Modifier
-                .clip(shape = RoundedCornerShape(8.dp))
-                .background(color = cardAccent),
-        ) {
-            Row(
-                modifier = Modifier
-                    .padding(5.dp),
-            ) {
-                Text(
-                    text = "$info: ",
-                    fontSize = 12.sp,
-                    color = primaryGreenTextColor,
-                )
-                Text(
-                    text = data,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = primaryTextColor,
-                )
-            }
-        }
-    }
 
     @Composable
     private fun LotteryCard(
@@ -167,8 +141,8 @@ class OwnerLotteriesView(model : Model) : View() {
                         .fillMaxWidth()
                         .padding(top = 5.dp)
                 ) {
-                    SiteInfoBox(
-                        info = "Entrants",
+                    InfoBox(
+                        type = "Entrants",
                         data = lottery.waitlist.size.toString(),
                     )
 
@@ -176,8 +150,8 @@ class OwnerLotteriesView(model : Model) : View() {
                         modifier = Modifier.width(8.dp)
                     )
 
-                    SiteInfoBox(
-                        info = "Winners",
+                    InfoBox(
+                        type = "Winners",
                         // winners are SELECTED once the lottery is drawn automatically (US 02.05.01)
                         data = lottery.waitlist.count { it.status == EntryStatus.SELECTED }.toString(),
                     )
@@ -186,8 +160,8 @@ class OwnerLotteriesView(model : Model) : View() {
                         modifier = Modifier.width(8.dp)
                     )
 
-                    SiteInfoBox(
-                        info = "Draw",
+                    InfoBox(
+                        type = "Draw",
                         data = lottery.registrationEnd,
                     )
                 }

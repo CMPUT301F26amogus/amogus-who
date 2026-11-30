@@ -20,11 +20,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.Create
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.twotone.Star
@@ -32,6 +34,7 @@ import androidx.compose.material3.Divider
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -41,18 +44,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.code.controllers.RatingController
+import com.example.code.controllers.ReviewsController
 import com.example.code.model.Campsite
 import com.example.code.model.Rating
 import com.example.code.ui.theme.CodeTheme
 import com.google.apps.card.v1.Columns
 
 open class ReviewsView (model: Model) : View(){
+
+    val controller = RatingController(model)
+
     var headerBackgroundColor = entrantHeaderBackgroundColor
     var headerTextColor = entrantHeaderTextColor
     var bodyBackgroundColor = secondaryGreenColor
@@ -66,13 +75,17 @@ open class ReviewsView (model: Model) : View(){
     var aveRating = "X.x"
     var reviewList : List<Rating> = emptyList()
     var myCampsite : Campsite? = null
+    var myCampsiteId : String = ""
+    var myUserId = ""
 
     override fun update(model: Model) {
+        model.getUserObj { myUserId = it?.deviceId?: "" }
         myCampsite = model.gettTempCampsite()
         if (myCampsite != null){
             reviewList = myCampsite!!.ratings
             aveRating = myCampsite!!.ratingText
             campName = myCampsite!!.name
+            myCampsiteId = myCampsite!!.id
             location = myCampsite!!.location
         }
         else {
@@ -85,19 +98,20 @@ open class ReviewsView (model: Model) : View(){
     fun ShowScreen(navController: NavController){
         var showReviews by remember { mutableStateOf(true) }
         var reviewRating by remember { mutableIntStateOf(0) }
+        var resultMessage by remember { mutableStateOf("") }
         Column() {
             Row() {
                 Header(
                     headerText = "Search Results",
-                    backgroundColor = entrantHeaderBackgroundColor,
-                    textColor = entrantHeaderTextColor,
+                    backgroundColor = headerBackgroundColor,
+                    textColor = headerTextColor,
                 )
             }
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .background(
-                        color = secondaryGreenColor
+                        color = bodyBackgroundColor
                     )
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -117,8 +131,29 @@ open class ReviewsView (model: Model) : View(){
                         rating = reviewRating,
                         onRatingChanged = { new ->
                             reviewRating = new
-                        })
+                        },
+                        onCancel = {showReviews = !showReviews},
+                        onCreate = { title, text ->
+                            controller.submit(
+                                campId = myCampsiteId,
+                                score = reviewRating,
+                                title = title,
+                                review = text,
+                                onResult = { pass, result ->
+                                    resultMessage = result
+                                    if (pass){ showReviews = !showReviews }
+                                }
+                            )
+                            showReviews = !showReviews
+                        }
+                    )
                 }
+                Text (
+                    text = resultMessage,
+                    fontSize = 13.sp,
+                    color = textColor,
+                    modifier = Modifier.testTag("reviewMessage"),
+                )
             }
             Row() {
                 Footer(
@@ -309,7 +344,9 @@ open class ReviewsView (model: Model) : View(){
     }
 
     @Composable
-    fun CreateBody(rating: Int, onRatingChanged: (Int) -> Unit) {
+    fun CreateBody(rating: Int, onRatingChanged: (Int) -> Unit, onCancel: () -> Unit, onCreate: (String, String) -> Unit) {
+        var title by remember { mutableStateOf("") }
+        var text by remember { mutableStateOf("") }
         Column(
             verticalArrangement = Arrangement.spacedBy(space = 15.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -351,6 +388,95 @@ open class ReviewsView (model: Model) : View(){
                         }
                     }
                 }
+
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        color = cardAccent,
+                        shape = RoundedCornerShape(8.dp)
+                    ),
+                horizontalArrangement = Arrangement.Start
+            ){
+                Column(
+                    modifier = Modifier
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Leave a Review",
+                        fontSize = 32.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = primaryGreenTextColor
+                    )
+                    Text(
+                        text = "(optional)",
+                        fontSize = 18.sp,
+                        color = textColor
+                    )
+                    Column (
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        TextField(
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                            value = title,
+                            onValueChange = {
+                                title = it
+                            },
+                            label = {Text("Title")},
+                        )
+                        TextField(
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                            value = text,
+                            onValueChange = {
+                                text = it
+                            },
+                            label = {Text("Review")},
+                        )
+                    }
+
+                }
+            }
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = 20.dp)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ){
+                IconButton(
+                    onPress = onCancel,
+                    fillColour = cardAccent,
+                    textColor = secondaryPurple,
+                    label = "Cancel",
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Clear,
+                            contentDescription = "close",
+                            tint = secondaryPurple
+                        )
+                    },
+                    tag = "CancelButton"
+                ).Draw()
+                IconButton(
+                    onPress = {onCreate(title, text)},
+                    fillColour = cardAccent,
+                    textColor = secondaryPurple,
+                    label = "Write Review",
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Create,
+                            contentDescription = "Edit",
+                            tint = secondaryPurple
+                        )
+                    },
+                    tag = "CreateReviewButton"
+                ).Draw()
             }
         }
     }

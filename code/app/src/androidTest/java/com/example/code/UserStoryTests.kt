@@ -23,6 +23,8 @@ import com.example.code.controllers.ReserveCampsiteController
 import com.example.code.model.Campsite
 import com.example.code.model.EntrantReservation
 import com.example.code.model.Lottery
+import com.example.code.model.MessageLog
+import com.example.code.model.Message
 import com.example.code.model.LotteryStatus
 import com.example.code.model.Notification
 import com.example.code.model.NotificationLog
@@ -35,6 +37,7 @@ import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.CollectionReference
+import com.google.firebase.firestore.FieldValue  // nat[17]
 import com.google.firebase.firestore.firestore
 import org.junit.Rule
 import org.junit.Test
@@ -1239,9 +1242,9 @@ class UserStoryTests {
             waitlistCapacity = 8,
             status = original.status,
         )
-        var result: Result<Unit>? = null
+        var result: Result<Lottery>? = null  // nat[17]
         val completed = CountDownLatch(1)
-        Model().updateLottery( // This function was altered by AI following a definition change [3]
+        Model().apply { setDeviceInformation(deviceId) }.updateLottery(  // nat[17]
             lotteryId = updated.id,
             campsiteIds = updated.campsiteIds,
             registrationStart = updatedDates[0],
@@ -1258,6 +1261,7 @@ class UserStoryTests {
 
         assertTrue("lottery update never answered", completed.await(10, TimeUnit.SECONDS))
         assertTrue("lottery update failed: ${result?.exceptionOrNull()?.message}", result!!.isSuccess)
+        assertEquals(updated.campsiteIds, result!!.getOrThrow().campsiteIds)  // nat[17]
         val saved = await(lotteryRef.document(original.id).get())
         assertEquals(updatedDates[0], saved.getString("registrationStart"))
         assertEquals(updatedDates[1], saved.getString("registrationEnd"))
@@ -1769,117 +1773,157 @@ class UserStoryTests {
 
     /* The following functions are from Anthropic, Claude Opus 5.5, "go ahead ona new branch off dev" (notification types for lottery invites), 2026-11-28
     */
-    // another owner's lottery that this device gets invited to, its id ends in the device id so tests dont share it
-    private fun invitingOwnerId() = "us-02-04-08-inviter-$deviceId"
-    private fun inviteLotteryId() = "us-02-04-08-lottery-$deviceId"
+    // another owner's lottery that this device gets invited to, its id ends in the device id so tests dont share it                                   // nat[17]
+    private var createdInviteLotteryId = ""                                                                                                            // nat[17]
+    private fun invitingOwnerId() = "us-02-04-08-inviter-$deviceId"                                                                                    // nat[17]
+    private fun inviteLotteryId() = createdInviteLotteryId                                                                                             // nat[17]
+    private fun inviteDocumentId(campsiteId: String = firstLotteryCampsite.id) = "invite_${inviteLotteryId()}_$campsiteId"                             // nat[17]
+    private fun invitingOwnerCampsite() = Campsite(                                                                                                    // nat[17]
+        id = "us-02-04-08-owner-site-$deviceId",                                                                                                       // nat[17]
+        ownerId = invitingOwnerId(),                                                                                                                   // nat[17]
+        name = "US 02.04.08 Inviter Campsite",                                                                                                         // nat[17]
+        location = "Test Park",                                                                                                                        // nat[17]
+    )                                                                                                                                                  // nat[17]
 
-    // makes another owner's lottery and has them invite this device's campsite, like adams screen will
-    private fun sendInviteToMe(): Notification {
-        val lottery = Lottery(
-            name = "US 02.04.08 Invite Lottery",
-            id = inviteLotteryId(),
-            ownerId = listOf(invitingOwnerId()),
-        )
-        await(lotteryRef.document(lottery.id).set(lottery))
-        val sent = CountDownLatch(1)
-        Model().apply { setDeviceInformation(invitingOwnerId()) }
-            .inviteOwnerToLottery(lottery.id, deviceId, firstLotteryCampsite.id) { sent.countDown() }
-        assertTrue("invite never answered", sent.await(10, TimeUnit.SECONDS))
+    // creates a lottery with this device's campsite pending through the same save path as the editor                                                  // nat[17]
+    private fun sendInviteToMe(                                                                                                                        // nat[17]
+        pendingCampsiteIds: List<String> = listOf(firstLotteryCampsite.id),                                                                            // nat[17]
+    ): List<Notification> {                                                                                                                            // nat[17]
+        val campsite = invitingOwnerCampsite()                                                                                                         // nat[17]
+        val dates = lotteryDates()                                                                                                                     // nat[17]
+        await(campsiteRef.document(campsite.id).set(campsite))                                                                                         // nat[17]
+        val completed = CountDownLatch(1)                                                                                                              // nat[17]
+        var result: Result<Lottery>? = null                                                                                                            // nat[17]
+        Model().apply { setDeviceInformation(invitingOwnerId()) }.createLottery(                                                                       // nat[17]
+            campsiteIds = listOf(campsite.id),                                                                                                         // nat[17]
+            pendingCampsiteIds = pendingCampsiteIds,                                                                                                   // nat[17]
+            registrationStart = dates[0],                                                                                                              // nat[17]
+            registrationEnd = dates[1],                                                                                                                // nat[17]
+            bookingStart = dates[2],                                                                                                                   // nat[17]
+            bookingEnd = dates[3],                                                                                                                     // nat[17]
+            numWinners = 1,                                                                                                                            // nat[17]
+            name = "US 02.04.08 Invite Lottery",                                                                                                       // nat[17]
+        ) { saved ->                                                                                                                                   // nat[17]
+            result = saved                                                                                                                             // nat[17]
+            completed.countDown()                                                                                                                      // nat[17]
+        }                                                                                                                                              // nat[17]
+        assertTrue("lottery save never answered", completed.await(10, TimeUnit.SECONDS))                                                               // nat[17]
+        createdInviteLotteryId = result!!.getOrThrow().id                                                                                              // nat[17]
+        return pendingCampsiteIds.map { campsiteId ->                                                                                                  // nat[17]
+            await(notificationRef.document(inviteDocumentId(campsiteId)).get()).toObject(Notification::class.java)!!                                   // nat[17]
+        }                                                                                                                                              // nat[17]
+    }                                                                                                                                                  // nat[17]
 
-        // the notification is saved before onResult runs but keep checking in case it lags
-        val giveUpAt = System.currentTimeMillis() + 10_000
-        while (true) {
-            await(notificationRef.whereEqualTo("entrantId", deviceId).get()).documents
-                .mapNotNull { it.toObject(Notification::class.java) }
-                .firstOrNull { it.type == NotificationType.LOTTERY_INVITE && it.lotteryId == lottery.id }
-                ?.let { return it }
-            check(System.currentTimeMillis() < giveUpAt) { "No invite notification showed up" }
-            Thread.sleep(250)
-        }
-    }
+    // removes the test invite, lottery, campsite locks, and notification pointer                                                                      // nat[17]
+    private fun deleteInviteLottery() {                                                                                                                // nat[17]
+        if (createdInviteLotteryId.isNotBlank()) {                                                                                                     // nat[17]
+            listOf(firstLotteryCampsite.id, secondLotteryCampsite.id).forEach { campsiteId ->                                                          // nat[17]
+                val inviteId = inviteDocumentId(campsiteId)                                                                                            // nat[17]
+                await(notificationRef.document(inviteId).delete())                                                                                     // nat[17]
+                await(userDoc.update("notifications", FieldValue.arrayRemove(inviteId)))                                                               // nat[17]
+            }                                                                                                                                          // nat[17]
+            await(lotteryRef.document(inviteLotteryId()).delete())                                                                                     // nat[17]
+        }                                                                                                                                              // nat[17]
+        await(campsiteRef.document(firstLotteryCampsite.id).update(mapOf("lotteryId" to "", "pendingLotteryId" to "")))                                // nat[17]
+        await(campsiteRef.document(secondLotteryCampsite.id).update(mapOf("lotteryId" to "", "pendingLotteryId" to "")))                               // nat[17]
+        await(campsiteRef.document(invitingOwnerCampsite().id).update("lotteryId", ""))                                                                // nat[17]
+        createdInviteLotteryId = ""                                                                                                                    // nat[17]
+    }                                                                                                                                                  // nat[17]
 
-    // the invite and lottery arent covered by the seed rule so tests clean them up
-    // the invite is a notification with a fixed id, it is already gone if the test answered it
-    private fun deleteInviteLottery() {
-        await(notificationRef.document("invite_${inviteLotteryId()}_$deviceId").delete())
-        await(lotteryRef.document(inviteLotteryId()).delete())
-    }
+    // goes from the owner home to notifications and waits for the campsite-specific invite                                                            // nat[17]
+    private fun openInviteInNotifications() {                                                                                                          // nat[17]
+        composeTestRule.waitUntil(10_000) {                                                                                                            // nat[17]
+            composeTestRule.onAllNodesWithTag("Reservations").fetchSemanticsNodes().isNotEmpty()                                                       // nat[17]
+        }                                                                                                                                              // nat[17]
+        composeTestRule.onNodeWithContentDescription("Notifications").performClick()                                                                   // nat[17]
+        waitForText(firstLotteryCampsite.name)                                                                                                         // nat[17]
+    }                                                                                                                                                  // nat[17]
 
-    // goes from the owner home to the notifications screen and waits for the invite
-    private fun openInviteInNotifications() {
-        composeTestRule.waitUntil(10_000) {
-            composeTestRule.onAllNodesWithTag("Reservations").fetchSemanticsNodes().isNotEmpty()
-        }
-        composeTestRule
-            .onNodeWithContentDescription("Notifications")
-            .performClick()
-        waitForText("invited to add your campsite")
-    }
+    // waits until the answered invite is gone from firestore                                                                                          // nat[17]
+    private fun waitForNotificationDeleted(id: String) {                                                                                               // nat[17]
+        val giveUpAt = System.currentTimeMillis() + 10_000                                                                                             // nat[17]
+        while (await(notificationRef.document(id).get()).exists()) {                                                                                   // nat[17]
+            check(System.currentTimeMillis() < giveUpAt) { "Invite notification $id was never deleted" }                                               // nat[17]
+            Thread.sleep(250)                                                                                                                          // nat[17]
+        }                                                                                                                                              // nat[17]
+    }                                                                                                                                                  // nat[17]
 
-    // waits until the answered invite is gone from firestore
-    private fun waitForNotificationDeleted(id: String) {
-        val giveUpAt = System.currentTimeMillis() + 10_000
-        while (await(notificationRef.document(id).get()).exists()) {
-            check(System.currentTimeMillis() < giveUpAt) { "Invite notification $id was never deleted" }
-            Thread.sleep(250)
-        }
-    }
+    // the save keeps a foreign campsite pending and out of the official campsite ids until accepted                                                   // nat[17]
+    @Test                                                                                                                                              // nat[17]
+    fun us_02_04_08_owner_saves_foreign_campsite_as_pending() {                                                                                        // nat[17]
+        try {                                                                                                                                          // nat[17]
+            val invite = sendInviteToMe().single()                                                                                                     // nat[17]
+            val lottery = await(lotteryRef.document(inviteLotteryId()).get()).toObject(Lottery::class.java)!!                                          // nat[17]
+            assertEquals(inviteDocumentId(firstLotteryCampsite.id), invite.id)                                                                         // nat[17]
+            assertEquals(listOf(invitingOwnerCampsite().id), lottery.campsiteIds)                                                                      // nat[17]
+            assertEquals(listOf(firstLotteryCampsite.id), lottery.pendingCampsiteIds)                                                                  // nat[17]
+            assertEquals(listOf(invitingOwnerId()), lottery.ownerId)                                                                                   // nat[17]
+            val campsite = await(campsiteRef.document(firstLotteryCampsite.id).get())                                                                  // nat[17]
+            assertEquals("", campsite.getString("lotteryId"))                                                                                          // nat[17]
+            assertEquals(inviteLotteryId(), campsite.getString("pendingLotteryId"))                                                                    // nat[17]
+        } finally {                                                                                                                                    // nat[17]
+            deleteInviteLottery()                                                                                                                      // nat[17]
+        }                                                                                                                                              // nat[17]
+    }                                                                                                                                                  // nat[17]
 
-    // a lottery invite shows up as its own type with accept, which adds the campsite to the lottery
-    @Test
-    fun us_02_04_08_owner_accepts_lottery_invite_from_notification() {
-        try {
-            val invite = sendInviteToMe()
-            assertEquals(firstLotteryCampsite.id, invite.campsiteId)
-            openInviteInNotifications()
+    // a separate invitation is sent for each selected campsite, even when they share an owner                                                         // nat[17]
+    @Test                                                                                                                                              // nat[17]
+    fun us_02_04_08_owner_sends_one_invite_per_campsite() {                                                                                            // nat[17]
+        try {                                                                                                                                          // nat[17]
+            val invites = sendInviteToMe(listOf(firstLotteryCampsite.id, secondLotteryCampsite.id))                                                    // nat[17]
+            assertEquals(2, invites.size)                                                                                                              // nat[17]
+            assertEquals(setOf(firstLotteryCampsite.id, secondLotteryCampsite.id), invites.map { it.campsiteId }.toSet())                              // nat[17]
+            assertEquals(setOf(inviteDocumentId(firstLotteryCampsite.id), inviteDocumentId(secondLotteryCampsite.id)), invites.map { it.id }.toSet())  // nat[17]
+            val lottery = await(lotteryRef.document(inviteLotteryId()).get()).toObject(Lottery::class.java)!!                                          // nat[17]
+            assertEquals(setOf(firstLotteryCampsite.id, secondLotteryCampsite.id), lottery.pendingCampsiteIds.toSet())                                 // nat[17]
+            assertTrue(lottery.campsiteIds.none { it in lottery.pendingCampsiteIds })                                                                  // nat[17]
+        } finally {                                                                                                                                    // nat[17]
+            deleteInviteLottery()                                                                                                                      // nat[17]
+        }                                                                                                                                              // nat[17]
+    }                                                                                                                                                  // nat[17]
 
-            composeTestRule
-                .onNodeWithTag("acceptInvite-${invite.id}")
-                .performClick()
-            waitForNotificationDeleted(invite.id)
+    // accepting promotes the campsite into the official list and adds its owner to the lottery                                                        // nat[17]
+    @Test                                                                                                                                              // nat[17]
+    fun us_02_04_08_owner_accepts_lottery_invite_from_notification() {                                                                                 // nat[17]
+        try {                                                                                                                                          // nat[17]
+            val invite = sendInviteToMe().single()                                                                                                     // nat[17]
+            openInviteInNotifications()                                                                                                                // nat[17]
+            composeTestRule.onNodeWithTag("acceptInvite-${invite.id}").performClick()                                                                  // nat[17]
+            waitForNotificationDeleted(invite.id)                                                                                                      // nat[17]
+            val lottery = await(lotteryRef.document(inviteLotteryId()).get()).toObject(Lottery::class.java)!!                                          // nat[17]
+            assertEquals(setOf(invitingOwnerId(), deviceId), lottery.ownerId.toSet())                                                                  // nat[17]
+            assertEquals(setOf(invitingOwnerCampsite().id, firstLotteryCampsite.id), lottery.campsiteIds.toSet())                                      // nat[17]
+            assertTrue(lottery.pendingCampsiteIds.isEmpty())                                                                                           // nat[17]
+            val campsite = await(campsiteRef.document(firstLotteryCampsite.id).get())                                                                  // nat[17]
+            assertEquals(inviteLotteryId(), campsite.getString("lotteryId"))                                                                           // nat[17]
+            assertEquals("", campsite.getString("pendingLotteryId"))                                                                                   // nat[17]
+            composeTestRule.waitUntil(10_000) {                                                                                                        // nat[17]
+                composeTestRule.onAllNodesWithTag("acceptInvite-${invite.id}").fetchSemanticsNodes().isEmpty()                                         // nat[17]
+            }                                                                                                                                          // nat[17]
+        } finally {                                                                                                                                    // nat[17]
+            deleteInviteLottery()                                                                                                                      // nat[17]
+        }                                                                                                                                              // nat[17]
+    }                                                                                                                                                  // nat[17]
 
-            val lottery = await(lotteryRef.document(inviteLotteryId()).get()).toObject(Lottery::class.java)!!
-            assertTrue(deviceId in lottery.ownerId)
-            assertTrue(firstLotteryCampsite.id in lottery.campsiteIds)
-            // the campsite points back at the lottery it joined
-            assertEquals(
-                inviteLotteryId(),
-                await(campsiteRef.document(firstLotteryCampsite.id).get()).getString("lotteryId"),
-            )
-            // answered invites go away so the buttons cant be pressed twice
-            composeTestRule.waitUntil(10_000) {
-                composeTestRule.onAllNodesWithText("invited to add your campsite", substring = true)
-                    .fetchSemanticsNodes().isEmpty()
-            }
-        } finally {
-            deleteInviteLottery()
-        }
-    }
-
-    // deny leaves the lottery alone and deletes the invite
-    @Test
-    fun us_02_04_08_owner_declines_lottery_invite_from_notification() {
-        try {
-            val invite = sendInviteToMe()
-            openInviteInNotifications()
-
-            composeTestRule
-                .onNodeWithTag("declineInvite-${invite.id}")
-                .performClick()
-            waitForNotificationDeleted(invite.id)
-
-            val lottery = await(lotteryRef.document(inviteLotteryId()).get()).toObject(Lottery::class.java)!!
-            assertFalse(deviceId in lottery.ownerId)
-            assertFalse(firstLotteryCampsite.id in lottery.campsiteIds)
-            // the campsite stays out of every lottery
-            assertEquals(
-                "",
-                await(campsiteRef.document(firstLotteryCampsite.id).get()).getString("lotteryId"),
-            )
-        } finally {
-            deleteInviteLottery()
-        }
-    }
+    // declining removes the pending campsite and releases it for another lottery                                                                      // nat[17]
+    @Test                                                                                                                                              // nat[17]
+    fun us_02_04_08_owner_declines_lottery_invite_from_notification() {                                                                                // nat[17]
+        try {                                                                                                                                          // nat[17]
+            val invite = sendInviteToMe().single()                                                                                                     // nat[17]
+            openInviteInNotifications()                                                                                                                // nat[17]
+            composeTestRule.onNodeWithTag("declineInvite-${invite.id}").performClick()                                                                 // nat[17]
+            waitForNotificationDeleted(invite.id)                                                                                                      // nat[17]
+            val lottery = await(lotteryRef.document(inviteLotteryId()).get()).toObject(Lottery::class.java)!!                                          // nat[17]
+            assertEquals(listOf(invitingOwnerId()), lottery.ownerId)                                                                                   // nat[17]
+            assertEquals(listOf(invitingOwnerCampsite().id), lottery.campsiteIds)                                                                      // nat[17]
+            assertTrue(lottery.pendingCampsiteIds.isEmpty())                                                                                           // nat[17]
+            val campsite = await(campsiteRef.document(firstLotteryCampsite.id).get())                                                                  // nat[17]
+            assertEquals("", campsite.getString("lotteryId"))                                                                                          // nat[17]
+            assertEquals("", campsite.getString("pendingLotteryId"))                                                                                   // nat[17]
+        } finally {                                                                                                                                    // nat[17]
+            deleteInviteLottery()                                                                                                                      // nat[17]
+        }                                                                                                                                              // nat[17]
+    }                                                                                                                                                  // nat[17]
 
     /* The following functions are from Anthropic, Claude Opus 5.5, "nathaniel gave me the go to finish up #29, #35, #38 lets sdo that" (automatic lottery draw), 2026-11-28
     */
@@ -2141,6 +2185,91 @@ class UserStoryTests {
         assertTrue("profile was deleted", after.exists())
         assertEquals("US Test ENTRANT", after.getString("name"))
         assertEquals(null, after.getString("profileImageUrl"))
+    }
+
+    /* The following functions are from Anthropic, Claude Opus 5.5, "in the mean time lets get started on #2" (US 03.12.01), 2026-11-29
+    */
+    private val messageLogRef by lazy { Firebase.firestore.collection("messages") }
+
+    // a message on the seeded active reservation, this device owns its campsite
+    private fun seedMessage(key: String, fromOwner: Boolean, contents: String, reservationId: String = activeReservation.id): Message {
+        val message = Message(
+            id = "us-03-12-01-$key-$deviceId",
+            senderId = if (fromOwner) deviceId else testEntrant.deviceId,
+            recipientId = if (fromOwner) testEntrant.deviceId else deviceId,
+            reservationId = reservationId,
+            contents = contents,
+            timestamp = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
+        )
+        await(messageLogRef.document(message.id).set(message))
+        return message
+    }
+
+    private fun deleteSeededMessages(vararg messages: Message) {
+        messages.forEach { await(messageLogRef.document(it.id).delete()) }
+    }
+
+    // US 03.12.01
+    // as an admin i want to review logs of all messages from campsite owners to entrants who reserved their campsite
+    @Test
+    fun us_03_12_01_admin_reviews_message_logs() {
+        val tag = "msglog$deviceId".take(20)
+        val fromOwner = seedMessage("owner", fromOwner = true, contents = "$tag check in is from noon")
+        val reply = seedMessage("reply", fromOwner = false, contents = "$tag thanks see you then")
+        try {
+            composeTestRule.waitUntil(10_000) {
+                composeTestRule.onAllNodesWithTag("Message Logs").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeTestRule
+                .onNodeWithTag("Message Logs")
+                .performClick()
+            composeTestRule
+                .onNodeWithTag("Header: Message Logs")
+                .assertExists()
+            composeTestRule
+                .onNodeWithTag("messageLogSearch")
+                .performTextInput(tag)
+            composeTestRule.waitUntil(10_000) {
+                composeTestRule.onAllNodesWithTag("messageLogRow-${fromOwner.id}").fetchSemanticsNodes().isNotEmpty()
+            }
+
+            // the owners message shows who sent it to who and which campsite
+            composeTestRule.onNodeWithText(fromOwner.contents).assertIsDisplayed()
+            composeTestRule.onNodeWithText("To: ${testEntrant.name} (camper)").assertIsDisplayed()
+            composeTestRule.onNodeWithText("Campsite: ${testCampsite.name}").assertIsDisplayed()
+            // the entrants reply isnt from an owner so its not in this log
+            composeTestRule.onNodeWithTag("messageLogRow-${reply.id}").assertDoesNotExist()
+        } finally {
+            deleteSeededMessages(fromOwner, reply)
+        }
+    }
+
+    // US 03.12.01
+    // only owner to entrant messages are logged, with everyones names filled in
+    @Test
+    fun us_03_12_01_message_log_only_has_owner_messages() {
+        val fromOwner = seedMessage("owner2", fromOwner = true, contents = "US 03.12.01 owner message")
+        val reply = seedMessage("reply2", fromOwner = false, contents = "US 03.12.01 entrant reply")
+        // its reservation is gone so theres no owner to check
+        val orphan = seedMessage("orphan", fromOwner = true, contents = "US 03.12.01 orphan", reservationId = "us-03-12-01-gone-$deviceId")
+        try {
+            var logs: List<MessageLog> = emptyList()
+            val done = CountDownLatch(1)
+            Model().apply { setDeviceInformation(deviceId) }.getMessageLogs {
+                logs = it
+                done.countDown()
+            }
+            assertTrue("message logs never loaded", done.await(20, TimeUnit.SECONDS))
+
+            val mine = logs.filter { it.message.id.startsWith("us-03-12-01-") && it.message.id.endsWith(deviceId) }
+            assertEquals(listOf(fromOwner.id), mine.map { it.message.id })
+            val row = mine.single()
+            assertEquals("US Test ADMIN", row.ownerName)
+            assertEquals(testEntrant.name, row.entrantName)
+            assertEquals(testCampsite.name, row.campsiteName)
+        } finally {
+            deleteSeededMessages(fromOwner, reply, orphan)
+        }
     }
 }
 

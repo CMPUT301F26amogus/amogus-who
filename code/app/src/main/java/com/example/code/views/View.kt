@@ -3,7 +3,6 @@ import com.example.code.Routes
 import com.example.code.goHome
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -200,6 +199,43 @@ abstract class View: ViewObserver<Model>{
     }
 
     /**
+     * Component to display concise information in a clean box, used in tandem with DuotoneCard
+     *
+     * @param type the type of information
+     * @param data the information itself
+     *
+     */
+    @Composable
+    protected fun InfoBox(
+        type: String,
+        data: String,
+        tag: String = "",
+    ) {
+        Box(
+            modifier = Modifier
+                .clip(shape = RoundedCornerShape(8.dp))
+                .background(color = cardAccent),
+        ) {
+            Row(
+                modifier = Modifier
+                    .padding(5.dp),
+            ) {
+                Text(
+                    text = "$type: ",
+                    fontSize = 12.sp,
+                    color = primaryGreenTextColor,
+                )
+                Text(
+                    text = data,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = primaryTextColor,
+                )
+            }
+        }
+    }
+
+    /**
      * Component to display information and actions about a certain object
      * Super useful for lists of things, such as reservations and lotteries
      *
@@ -220,14 +256,12 @@ abstract class View: ViewObserver<Model>{
             modifier = Modifier
                 .clip(shape = RoundedCornerShape(12.dp))
                 .background(color = primaryColor)
-                .fillMaxWidth()
-                .heightIn(min = 150.dp),
+                .fillMaxWidth(),
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(10.dp)
-                    .weight(1f),
+                    .heightIn(min = 100.dp, max = 150.dp)
+                    .padding(10.dp),
             ) {
                 primaryContent()
             }
