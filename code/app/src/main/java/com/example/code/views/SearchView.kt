@@ -54,6 +54,7 @@ class SearchView(M: Model): View() {
                 guests = guests,
                 arrival = arrival,
                 departure = departure,
+                tags = tags, // [11.h]
             ) { errorMessage = it }
         }
         Column() {

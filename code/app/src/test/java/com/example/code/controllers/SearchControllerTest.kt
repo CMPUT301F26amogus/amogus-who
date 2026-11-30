@@ -126,4 +126,38 @@ class SearchControllerTest {
         val today = LocalDate.of(2027, 6, 4)
         assertFalse(controller.isOpenFor(june, LocalDate.of(2027, 6, 2), LocalDate.of(2027, 6, 5), emptyList(), today))
     }
+
+    // searching by tags, the campsite needs every tag typed [11.h]
+    private val tagged = Campsite(name = "Tagged", tags = listOf("Lake", "pets", "fire pit"))
+
+    @Test
+    fun blankTagsMatchEverything() {
+        assertTrue(controller.matchesTags(tagged, ""))
+        assertTrue(controller.matchesTags(tagged, " , ,"))
+        assertTrue(controller.matchesTags(noDates, ""))
+    }
+
+    @Test
+    fun oneTagMatches() {
+        assertTrue(controller.matchesTags(tagged, "lake"))
+        assertFalse(controller.matchesTags(tagged, "beach"))
+    }
+
+    @Test
+    fun campsiteNeedsEveryTag() {
+        assertTrue(controller.matchesTags(tagged, "lake, pets"))
+        assertTrue(controller.matchesTags(tagged, "lake,pets,fire pit"))
+        assertFalse(controller.matchesTags(tagged, "lake, beach"))
+    }
+
+    @Test
+    fun tagsIgnoreCapsAndSpaces() {
+        assertTrue(controller.matchesTags(tagged, "  LAKE ,Pets  "))
+        assertTrue(controller.matchesTags(tagged, "Fire Pit"))
+    }
+
+    @Test
+    fun campsiteWithoutTagsDoesntMatchATag() {
+        assertFalse(controller.matchesTags(noDates, "lake"))
+    }
 }

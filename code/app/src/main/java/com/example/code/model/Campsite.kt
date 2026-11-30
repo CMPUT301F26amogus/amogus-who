@@ -169,25 +169,26 @@ class Campsite(
 
     override fun toString(): String = "Campsite(id=$id, name=$name)"
 
-    private companion object {
-        fun validName(name: String): String {
+    companion object {
+        private fun validName(name: String): String {
             require(name.isNotBlank()) { "Name must not be blank" }
             return name.trim()
         }
 
-        fun validOccupancy(maxOccupancy: Int): Int {
+        private fun validOccupancy(maxOccupancy: Int): Int {
             require(maxOccupancy > 0) { "Max occupancy must be more than 0, was $maxOccupancy" }
             return maxOccupancy
         }
 
-        fun validPrice(price: Double): Double {
+        private fun validPrice(price: Double): Double {
             require(price.isFinite() && price >= 0) { "Price must be 0 or more, was $price" }
             return price
         }
 
-        fun cleanAmenities(amenities: List<String>): List<String> =
+        private fun cleanAmenities(amenities: List<String>): List<String> =
             amenities.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
 
+        // made public for searching by tags [11.h]
         fun cleanTags(tags: List<String>): List<String> =
             tags.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct()
     }

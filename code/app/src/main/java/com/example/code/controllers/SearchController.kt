@@ -23,15 +23,17 @@ class SearchController(
      * @param guests how many people are staying
      * @param arrival first night, typed as mm/dd/yyyy
      * @param departure the day they leave, typed as mm/dd/yyyy
+     * @param tags tags typed with commas between them, eg "lake, pets", the campsite needs all of them
      * @param onError called with a message to show if a filter isn't valid
      */
-    public fun search(
+    public fun search( // tags filter added [11.h]
         name: String,
         navController: NavController,
         location: String = "",
         guests: String = "",
         arrival: String = "",
         departure: String = "",
+        tags: String = "",
         onError: (String) -> Unit = {},
     ){
         // blank means any number of guests, and every campsite fits at least 1
@@ -61,7 +63,7 @@ class SearchController(
         // filterCampsite is async so the results are only here inside the callback,
         // save them and navigate in there or the results screen opens with an old list
         model.filterCampsite(filter) { filtered ->
-            val named = filtered.filter { matchesName(it, name) }
+            val named = filtered.filter { matchesName(it, name) && matchesTags(it, tags) }
             val showResults = { results: List<Campsite> ->
                 model.settCampsiteList(ArrayList(results))
                 navController.navigate(Routes.SEARCH_RESULTS)
@@ -88,6 +90,19 @@ class SearchController(
         return campsite.name.contains(query, ignoreCase = true) ||
                 campsite.location.contains(query, ignoreCase = true) ||
                 campsite.description.contains(query, ignoreCase = true)
+    }
+
+    /**
+     * true if the campsite has every tag typed, blank matches everything
+     *
+     * tags are split on commas and cleaned the same way campsites save them,
+     * so "Lake, PETS" finds a campsite tagged "lake" and "pets"
+     *
+     * @param tags tags typed with commas between them
+     */
+    fun matchesTags(campsite: Campsite, tags: String): Boolean { // [11.h]
+        val wanted = Campsite.cleanTags(tags.split(","))
+        return campsite.tags.containsAll(wanted)
     }
 
     // see [27.a] in Citation.md
