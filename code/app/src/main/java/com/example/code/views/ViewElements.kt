@@ -584,7 +584,7 @@ open class ActionButton(
     @Composable
     override fun Draw() {
         Row(
-            modifier = Modifier.padding(vertical = 16.dp, horizontal = 10.dp)
+            modifier = Modifier.padding(8.dp)
         ) {
             ExtendedFloatingActionButton(
                 modifier = Modifier
