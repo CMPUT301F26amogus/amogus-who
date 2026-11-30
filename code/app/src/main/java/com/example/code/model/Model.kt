@@ -1663,6 +1663,31 @@ open class Model: ModelUpdater<View>{
      * @param ownerId device id of the owner, the current user by default
      * @param onResult gets the lotteries or an empty list if it failed
      */
+    /**
+     * gets every lottery a campsite is in, a lottery lists its campsites in campsiteIds
+     *
+     * @param campsiteId id of the campsite
+     * @param onResult gets the lotteries or an empty list if it failed, unreadable ones are skipped
+     */
+    fun getLotteriesForCampsite(campsiteId: String, onResult: (List<Lottery>) -> Unit) {
+        if (campsiteId.isBlank()) {
+            onResult(emptyList())
+            return
+        }
+        lotteryRef.whereArrayContains("campsiteIds", campsiteId).get()
+            .addOnSuccessListener { documents ->
+                onResult(documents.documents.mapNotNull { d ->
+                    try {
+                        d.toObject(Lottery::class.java)
+                    } catch (e: RuntimeException) {
+                        Log.e("Model", "Skipping unreadable lottery ${d.id}", e)
+                        null
+                    }
+                })
+            }
+            .addOnFailureListener { onResult(emptyList()) }
+    }
+
     fun getLotteriesByOwner(ownerId: String = currentDeviceId, onResult: (List<Lottery>) -> Unit) {
         if (ownerId.isBlank()) {
             onResult(emptyList())

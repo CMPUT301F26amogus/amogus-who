@@ -29,6 +29,7 @@ import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,50 +52,53 @@ import com.example.code.model.Campsite
 import com.example.code.model.Lottery
 
 class CampsiteDetailsView(M:Model): View() {
-    var campsiteToView: Campsite? = null
-    // the campsite only stores its lotteryId, so the lottery is loaded in update()
-    // state so the screen redraws when it loads
-    var lottery by mutableStateOf<Lottery?>(null)
-    var lotteryList : List<Lottery> = emptyList<Lottery>()
+    // everything the screen shows is state so it redraws when update or a load changes it
+    var campsiteToView by mutableStateOf<Campsite?>(null)
+    // the campsite's lotteries that can be joined, plus any the user is waiting in (see lotteriesToShow)
+    var lotteryList by mutableStateOf<List<Lottery>>(emptyList())
     val controller = CampsiteDetailsController(M)
-    var ownerName = "Owner Name"
-    var myDeviceId = ""
-    var lotteryImIn = ""
+    var ownerName by mutableStateOf(DEFAULT_OWNER_NAME)
+    var myDeviceId by mutableStateOf("")
+    var lotteryImIn by mutableStateOf("")
 
     /** update
-     * gets the campsite to show and its lottery (UML: views only call model get-functions here)
+     * gets the campsite to show, its owner's name and its lotteries (UML: views only call model get-functions here)
+     *
+     * the owner and lotteries load in the background, so everything that needs them happens in their callbacks
      *
      * @param model the model, passed in when it notifies its views
      */
-    override fun update(model: Model) {
-        model.getUserObj { myDeviceId = it?.deviceId ?: ""}
-        campsiteToView = model.tempCampsite
-        val campsite = campsiteToView
-        if (campsiteToView != null) {
-            model.getUserObj(
-                deviceId = campsiteToView!!.ownerId
-            ) { result ->
-                ownerName =
-                    result?.name ?: "Owner Name"
-            }
+    override fun update(model: Model) { // modified by [8.h]
+        // the model already knows who is signed in, no need to load the profile for it
+        myDeviceId = model.currentDeviceId
+        val campsite = model.tempCampsite
 
-            // TODO: Retrieve list of lotteries from campsite, on success update lotteryList
-        }
-        if (campsite == null || campsite.lotteryId.isBlank()) {  // TODO: temporary
-            lottery = null
+        // a different campsite, so the last one's owner and lotteries shouldnt show while the new ones load
+        if (campsite?.id != campsiteToView?.id) {
+            ownerName = DEFAULT_OWNER_NAME
             lotteryList = emptyList()
-        } else {
-            model.getLotteryById(campsite.lotteryId) { lottery = it }
-            if (lottery != null) { lotteryList = List (1, { lottery as Lottery }) }
+            lotteryImIn = ""
+        }
+        campsiteToView = campsite
+        if (campsite == null) return
+
+        // a load that answers after the user moved to another campsite is thrown away
+        fun stillShowing() = model.tempCampsite?.id == campsite.id
+
+        model.getUserObj(deviceId = campsite.ownerId) { owner ->
+            if (stillShowing()) ownerName = owner?.name?.ifBlank { null } ?: DEFAULT_OWNER_NAME
         }
 
-        lotteryImIn = lotteryList.find { lot ->
-            lot.waitlist.find{ wait ->
-                wait.deviceId == myDeviceId
-            } != null
-        }?.id ?: ""
+        model.getLotteriesForCampsite(campsite.id) { lotteries ->
+            if (!stillShowing()) return@getLotteriesForCampsite
+            val shown = controller.lotteriesToShow(lotteries, myDeviceId)
+            lotteryList = shown
+            lotteryImIn = controller.lotteryImIn(shown, myDeviceId)
+        }
+    }
 
-        // TODO: filter lotteryList at this step to remove lotteries whose registration dates are out of bounds
+    companion object {
+        const val DEFAULT_OWNER_NAME = "Owner Name"
     }
 
     @Composable
@@ -105,14 +109,43 @@ class CampsiteDetailsView(M:Model): View() {
         val footerTextColor = entrantFooterTextColor
         val footerbgColor = entrantFooterBackgroundColor
         val footerButtonColor = entrantFooterButtonColor
-        var inLottery by remember { mutableStateOf(false) }
-        var selectedLottery by remember { mutableStateOf(lotteryImIn) }
-        var lotteryMessage by remember { mutableStateOf<String?>(null) }
+        // nothing picked, eg the campsite was deleted, so say so instead of crashing
+        val campsite = campsiteToView
+        if (campsite == null) {
+            Column {
+                Header(
+                    headerText = "Campsite not found",
+                    backgroundColor = headerbgColor,
+                    textColor = headerTextColor,
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .background(bgColor)
+                )
+                Footer(
+                    navController = navController,
+                    textColor = footerTextColor,
+                    backgroundColor = footerbgColor,
+                    buttonColor = footerButtonColor,
+                )
+            }
+            return
+        }
+
+        // start a new campsite with nothing picked and no old message
+        var selectedLottery by remember(campsite.id) { mutableStateOf(lotteryImIn) }
+        var lotteryMessage by remember(campsite.id) { mutableStateOf<String?>(null) }
+        // once the lotteries load, or after joining, pick the one the user is on
+        LaunchedEffect(campsite.id, lotteryImIn) {
+            if (lotteryImIn.isNotBlank()) selectedLottery = lotteryImIn
+        }
         Column() {
             Row() {
                 Header(
-                    headerText = campsiteToView!!.name,
-                    subheaderText = campsiteToView!!.location,
+                    headerText = campsite.name,
+                    subheaderText = campsite.location,
                     backgroundColor = headerbgColor,
                     textColor = headerTextColor,
                 )
@@ -181,9 +214,7 @@ class CampsiteDetailsView(M:Model): View() {
                                         onPress = { controller.onReviews(campID = (campsiteToView?.name ?: "0"), navController)},
                                         fillColour = primaryPurple,
                                         textColor = secondaryPurple,
-                                        label = if (campsiteToView != null && campsiteToView!!.averageRating != null)
-                                        {campsiteToView!!.ratingText}
-                                        else {"0.0"},
+                                        label = if (campsite.averageRating != null) campsite.ratingText else "0.0",
                                         icon = {
                                             Icon(
                                                 imageVector = Icons.Filled.Star,
@@ -199,13 +230,13 @@ class CampsiteDetailsView(M:Model): View() {
                                 .fillMaxWidth()
                                 .height(50.dp)
                                 .background(light)) {
-                                Text(text = "Max Occupancy: ${campsiteToView!!.maxOccupancy}", fontSize = 15.sp, color = textColor)
+                                Text(text = "Max Occupancy: ${campsite.maxOccupancy}", fontSize = 15.sp, color = textColor)
                             }
                             Row(modifier = Modifier
                                 .fillMaxWidth()
                                 .height(50.dp)
                                 .background(light)) {
-                                Text(text = "Address: ${campsiteToView!!.location}", fontSize = 15.sp, color = textColor)
+                                Text(text = "Address: ${campsite.location}", fontSize = 15.sp, color = textColor)
                             }
                         }
                         Column(Modifier
@@ -265,7 +296,7 @@ class CampsiteDetailsView(M:Model): View() {
                                     .height(65.dp)
                                     .background(light)
                             ) {
-                                Text(text = "TOS: ${campsiteToView!!.rulesAndPolicy}", fontSize = 15.sp, color = textColor)
+                                Text(text = "TOS: ${campsite.rulesAndPolicy}", fontSize = 15.sp, color = textColor)
                             }
                         }
                     }
@@ -280,7 +311,7 @@ class CampsiteDetailsView(M:Model): View() {
                                     .height(65.dp)
                                     .background(light)
                             ) {
-                                Text(text = "Details: ${campsiteToView!!.description}", fontSize = 15.sp, color = textColor)
+                                Text(text = "Details: ${campsite.description}", fontSize = 15.sp, color = textColor)
                             }
                         }
 
@@ -290,7 +321,14 @@ class CampsiteDetailsView(M:Model): View() {
                             .fillMaxWidth()
                             .background(bgColor)
                     ) {
-                        if (lotteryList.isNotEmpty()){
+                        if (lotteryList.isEmpty()) {
+                            Text(
+                                text = "No lotteries are open for this campsite right now",
+                                fontSize = 13.sp,
+                                color = textColor,
+                                modifier = Modifier.testTag("noLotteries"),
+                            )
+                        } else {
 
                             LotterySelect(
                                 allLotteries = lotteryList,
@@ -300,17 +338,17 @@ class CampsiteDetailsView(M:Model): View() {
                                 }
                             )
 
+                            // the picked lottery, null if nothing is picked or it isnt listed anymore
                             val lotteryToJoin = lotteryList.find { it.id == selectedLottery }
 
-                            inLottery = lotteryToJoin?.waitlist?.find { it.deviceId == myDeviceId } != null
+                            // worked out from the loaded waitlist, joining or leaving reloads it through update
+                            val inLottery = lotteryToJoin?.entryFor(myDeviceId) != null
 
-                            if (!inLottery && selectedLottery != ""){
+                            if (lotteryToJoin != null && !inLottery){
                                 // joining the lottery puts the entrant on its waitlist (US 01.02.01)
                                 ElevatedButton(
-                                    // no lottery loaded = empty Lottery(), the controller says "no lottery yet"
                                     onClick = {
-                                        controller.joinLottery(lottery ?: Lottery()) { lotteryMessage = it }
-                                        inLottery = !inLottery
+                                        controller.joinLottery(lotteryToJoin) { lotteryMessage = it }
                                     },
                                     colors = ButtonDefaults.buttonColors(containerColor = light),
                                     modifier = Modifier
@@ -319,12 +357,11 @@ class CampsiteDetailsView(M:Model): View() {
                                 ) {
                                     Text(text = "Join Lottery", color = Color(0xff40139a))
                                 }
-                            } else if (inLottery && selectedLottery != ""){
+                            } else if (lotteryToJoin != null){
                                 // leaving takes the entrant off the waitlist (US 01.02.02)
                                 ElevatedButton(
                                     onClick = {
-                                        controller.leaveLottery(lottery ?: Lottery()) { lotteryMessage = it }
-                                        inLottery = !inLottery
+                                        controller.leaveLottery(lotteryToJoin) { lotteryMessage = it }
                                     },
                                     colors = ButtonDefaults.buttonColors(containerColor = light),
                                     modifier = Modifier
