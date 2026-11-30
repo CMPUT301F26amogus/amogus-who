@@ -140,3 +140,9 @@
    > then come up with a plan. I'll let you know once I approve of you to implement.
 
    2026-11-29
+
+18. Claude Sonnet 5.5, QR Code feature implementation
+    Prompt: in this code show me how to implement the QRCode generation and scanning
+    Response: Both features follow your existing pattern: the QR code holds only the campsite's id, and scanning loads the campsite and opens the same details         screen that Search uses.
+
+    I couldn't compile these against Android here, because the Android, ZXing and ML Kit libraries aren't available. They passed a syntax check with no parse          errors, so build them in Android Studio and send me any red errors.
