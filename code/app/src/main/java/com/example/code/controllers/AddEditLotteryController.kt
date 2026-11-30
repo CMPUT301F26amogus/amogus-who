@@ -4,6 +4,7 @@ import Model
 import androidx.navigation.NavController
 import com.example.code.Routes // nat[14]
 import com.example.code.model.Lottery
+import com.example.code.model.Notification
 import com.example.code.model.User
 
 // The following controller updates are from Google, Gemini, "Fix AddEditLotteryController for multi-campsite and multi-owner lotteries", 2026-11-27
@@ -14,7 +15,10 @@ class AddEditLotteryController(
 
     /**
      * A campsite owner presses the save button and creates/updates a lottery
-     * 
+     *
+     * the model saves to firestore asynchronously, so the outcome (including any error message)
+     * only arrives through [onResult], never as a return value
+     *
      * @param navController to switch out of this page once saved
      * @param campsites a list of campsite IDs
      * @param numWinners the number of the winner cap
@@ -24,7 +28,7 @@ class AddEditLotteryController(
      * @param bookingStart the start date of the booking period
      * @param bookingEnd the end date of the booking period
      * @param name optional name of the lottery
-     * @param onResult optional callback with the created lottery or failure
+     * @param onResult callback with the created/updated lottery or the failure
      */
     fun onSave(
         navController: NavController? = null, // [4]
@@ -37,58 +41,67 @@ class AddEditLotteryController(
         bookingEnd: String,
         name: String = "Unnamed Lottery",
         onResult: (Result<Lottery>) -> Unit = {},
-    ) : String {
+    ) {
+        // blank or non-numeric input becomes 0, which the model rejects with a message
+        val winners = numWinners.trim().toIntOrNull() ?: 0
+        // a blank waitlist cap means no limit (0), anything else has to be a number
+        val capacity = if (waitlistCapacity.isBlank()) 0 else waitlistCapacity.trim().toIntOrNull() ?: -1
 
-        var errorMessage = ""
-
-        if (model.gettTheLottery() == null) {
+        val existing = model.gettTheLottery()
+        if (existing == null) {
             model.createLottery(
                 campsiteIds = campsites,
                 registrationStart = registrationStart,
                 registrationEnd = registrationEnd,
                 bookingStart = bookingStart,
                 bookingEnd = bookingEnd,
-                numWinners = numWinners.toIntOrNull() ?: 0,
-                waitlistCapacity = waitlistCapacity.toIntOrNull() ?: 0,
+                numWinners = winners,
+                waitlistCapacity = capacity,
                 name = name
-            ) {
-                result ->
+            ) { result ->
                 result.onSuccess {
-                    print("success")
                     // if registration already ended it gets drawn when saved (US 02.05.01) // nat[7]
                     model.drawEndedLotteries() // nat[7]
                     navController?.popBackStack() // nat[4]
                 }
-                result.onFailure { e ->
-                    print(e.message) // The exception is caught in the model, this is error message if the exception is thrown.
-                    errorMessage = e.message!!
-                }
                 onResult(result)
             }
         } else { // the following else block is AI-generated nat[3]
-            val lottery = model.gettTheLottery()!!
             model.updateLottery(
-                lotteryId = lottery.id,
+                lotteryId = existing.id,
                 campsiteIds = campsites,
                 registrationStart = registrationStart,
                 registrationEnd = registrationEnd,
                 bookingStart = bookingStart,
                 bookingEnd = bookingEnd,
-                numWinners = numWinners.toIntOrNull() ?: 0,
-                waitlistCapacity = waitlistCapacity.toIntOrNull() ?: 0,
+                numWinners = winners,
+                waitlistCapacity = capacity,
                 name = name,
             ) { result -> // START citation nat[4]
                 result.onSuccess {
+                    val updated = Lottery(
+                        name = name,
+                        id = existing.id,
+                        ownerId = existing.ownerId,
+                        campsiteIds = campsites.filter { it.isNotBlank() }.distinct(),
+                        registrationStart = registrationStart,
+                        registrationEnd = registrationEnd,
+                        bookingStart = bookingStart,
+                        bookingEnd = bookingEnd,
+                        numWinners = winners,
+                        waitlistCapacity = capacity,
+                        status = existing.status,
+                        waitlist = existing.waitlist,
+                    )
+                    model.theLottery = updated
                     // moving registration into the past draws it when saved (US 02.05.01) // nat[7]
                     model.drawEndedLotteries() // nat[7]
                     navController?.popBackStack()
+                    onResult(Result.success(updated))
                 }
-                result.onFailure { exception ->
-                    print(exception.message)
-                } // END citation nat[4]
+                result.onFailure { onResult(Result.failure(it)) } // END citation nat[4]
             }
         }
-        return errorMessage
     }
 
     fun onAddCollaborators(navController: NavController) {                            // nat[14]
@@ -109,12 +122,13 @@ class AddEditLotteryController(
 
     /**
      * Invites another campsite owner to add their campsite to the lottery.
+     * They get a LOTTERY_INVITE notification with the campsite on it.
      */
     fun onInviteOwner(
         lotteryId: String,
         invitedOwnerId: String,
         campsiteId: String,
-        onResult: (Result<Unit>) -> Unit = {},
+        onResult: (Result<Notification>) -> Unit = {},
     ) {
         model.inviteOwnerToLottery(
             lotteryId = lotteryId,
@@ -124,20 +138,30 @@ class AddEditLotteryController(
         )
     }
 
-
     /**
      * Accepts a lottery invite for the current owner and attaches their campsite.
+     *
+     * @param lotteryId the invite notification's lotteryId
+     * @param campsiteId the invite notification's campsiteId
      */
     fun onAcceptInvite(
         lotteryId: String,
         campsiteId: String,
         onResult: (Result<Unit>) -> Unit = {},
     ) {
-        model.acceptLotteryInvite(
-            lotteryId = lotteryId,
-            campsiteId = campsiteId,
-            onResult = onResult,
-        )
+        model.acceptLotteryInvite(lotteryId = lotteryId, campsiteId = campsiteId, onResult = onResult)
+    }
+
+    /**
+     * Rejects a lottery invite for the current owner.
+     *
+     * @param lotteryId the invite notification's lotteryId
+     */
+    fun onRejectInvite(
+        lotteryId: String,
+        onResult: (Result<Unit>) -> Unit = {},
+    ) {
+        model.rejectLotteryInvite(lotteryId = lotteryId, onResult = onResult)
     }
 
     /**
