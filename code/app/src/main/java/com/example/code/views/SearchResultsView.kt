@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -31,88 +30,60 @@ import com.example.code.model.Campsite
 import com.example.code.model.Rating
 import com.example.code.ui.theme.CodeTheme
 
-/**
- * @property headerBackgroundColour
- * @property headerTextColour       Colour of Text within the header ()
- * @property bodyBackgroundColour   Colour of background of the body of the screen (between header and footer)
- * @property footerTextColour       Colour of footer text (button text)
- * @property footerBackgroundColor  Colour of footer Background
- * @property footerButtonColor      Colour of footer buttons
- * @property headerText             Text written in the header
- *
- * @property CampsiteList           List of campsites to display
- * */
-open class SearchResultsView(M:Model): View() {
-    var headerBackgroundColour = entrantHeaderBackgroundColor
-    var headerTextColour = entrantHeaderTextColor
-    var bodyBackgroundColour = secondaryGreenColor
-    var footerTextColour = entrantFooterTextColor
-    var footerBackgroundColor = entrantFooterBackgroundColor
-    var footerButtonColor = entrantFooterButtonColor
-    open var headerText = "Search Results"
-    var CampsiteList = mutableStateListOf<Campsite>()
-
-    /**update
-     *
-     * Grabs list of campsites to display on call
-     * */
+class SearchResultsView(M:Model): View() {
+    var CampsiteList: List<Campsite> = emptyList()
     override fun update(model: Model) {
-        CampsiteList.addAll(model.campsiteList)
-        val l = mutableStateListOf<Campsite>()
+        CampsiteList = model.campsiteList
     }
-    open val controller = SearchResultsController(M)
+    val controller = SearchResultsController(M)
     @Composable
-    fun ShowScreen(navController: NavController) {
+    public fun ShowScreen(navController: NavController) {
         Column() {
-            Row() {  // Header section
+            Row() {
                 Header(
-                    headerText = headerText,
-                    backgroundColor = headerBackgroundColour,
-                    textColor = headerTextColour,
+                    headerText = "Search Results",
+                    backgroundColor = entrantHeaderBackgroundColor,
+                    textColor = entrantHeaderTextColor,
                 )
             }
-            Row(  //  body section
+            Row(
                 modifier = Modifier
-                    .weight(1f)  //  in this case fills remaining space in the column without pushing other elements out
-                    .background(color = bodyBackgroundColour),
+                    .weight(1f)
+                    .background(color = secondaryGreenColor),
             ){
-                Contents(navController)
+                LazyColumn(
+                    modifier = Modifier
+                        .padding(vertical = 20.dp)
+                        .fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(25.dp)
+                ) {
+                    itemsIndexed(CampsiteList) { index, campsite ->
+                        EntrantCampsiteCard(
+                            campsite.name,
+                            campsite.location,
+                            campsite.maxOccupancy.toString(),
+                            campsite.location,
+                            if (campsite.averageRating != null)
+                                {campsite.ratingText}
+                            else
+                                {"0.0"},
+                            {controller.viewCampsite(campsite.id, navController)},
+                            primaryGreenTextColor,
+                            light,
+                            light,
+                            secondaryPurple,
+                            tag = campsite.name + "Card"
+                        ).Draw()
+                    }
+                }
             }
             Row() {
-                Footer(  //  footer section
+                Footer(
                     navController = navController,
-                    textColor = footerTextColour,
-                    backgroundColor = footerBackgroundColor,
-                    buttonColor = footerButtonColor,
+                    textColor = entrantFooterTextColor,
+                    backgroundColor = entrantFooterBackgroundColor,
+                    buttonColor = entrantFooterButtonColor,
                 )
-            }
-        }
-    }
-
-    @Composable
-    open fun Contents(navController: NavController) {
-        LazyColumn(
-            modifier = Modifier
-                .padding(vertical = 20.dp)
-                .fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(25.dp)
-        ) {
-            itemsIndexed(CampsiteList) { index, campsite ->
-                EntrantCampsiteCard(
-                    campsite.name,
-                    campsite.location,
-                    campsite.maxOccupancy.toString(),
-                    if (campsite.averageRating != null)
-                            {campsite.ratingText}
-                        else
-                            {"0.00"},
-                    {controller.viewCampsite(campsite.id, navController)},
-                    primaryGreenTextColor,
-                    light,
-                    light,
-                    secondaryPurple,
-                    tag = campsite.name + "Card",
-                ).Draw()
             }
         }
     }
@@ -171,12 +142,10 @@ fun exampleCampsite(i : Int) : Campsite {
 @Composable
 fun searchResultsViewPreview() {
     val mp = SearchResultsView(Model())
-    for (i in 1..3) {
-        mp.CampsiteList.add(
-            Campsite(
-                name = "Site - $i really really really long name",
-                location = "Banff $i"
-            )
+    mp.CampsiteList = List(2) {
+        Campsite(
+            name = "moderately long Site - $it",
+            location = "Banff $it",
         )
     }
     CodeTheme {
