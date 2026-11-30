@@ -18,11 +18,14 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Checkbox                      // nat[14]
+import androidx.compose.material3.CheckboxDefaults              // nat[14]
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect                  // nat[11]
+import androidx.compose.runtime.mutableStateListOf              // nat[14]
 import androidx.compose.runtime.mutableStateOf                  // nat[11]
 import androidx.compose.runtime.remember                        // nat[11]
 import androidx.compose.ui.Alignment                            // nat[12]
@@ -48,6 +51,29 @@ class SearchResultsView(model:Model): View() {
     @Composable
     fun ShowScreen(navController: NavController) {
         val previousPage = navController.previousBackStackEntry?.destination?.route ?: ""
+        val currentEntry = navController.currentBackStackEntry                                          // nat[15]
+        val pendingSelection = currentEntry?.savedStateHandle                                           // nat[15]
+            ?.get<ArrayList<String>>(SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY)            // nat[15]
+            ?: navController.previousBackStackEntry?.savedStateHandle                                   // nat[15]
+                ?.get<ArrayList<String>>(SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY)        // nat[15]
+        val selectedCampsiteIds = remember(currentEntry) {                                              // nat[15]
+            mutableStateListOf<String>().apply {                                                        // nat[15]
+                addAll(pendingSelection.orEmpty())                                                      // nat[15]
+            }                                                                                           // nat[15]
+        }                                                                                               // nat[15]
+        LaunchedEffect(currentEntry) {                                                                  // nat[15]
+            val entry = currentEntry ?: return@LaunchedEffect                                           // nat[15]
+            if (entry.savedStateHandle.get<ArrayList<String>>(                                          // nat[15]
+                    SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY                              // nat[15]
+                ) == null && pendingSelection != null                                                   // nat[15]
+            ) {                                                                                         // nat[15]
+                entry.savedStateHandle[SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY] =        // nat[15]
+                    ArrayList(pendingSelection)                                                         // nat[15]
+            }                                                                                           // nat[15]
+            navController.previousBackStackEntry?.savedStateHandle?.remove<ArrayList<String>>(          // nat[15]
+                SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY                                  // nat[15]
+            )                                                                                           // nat[15]
+        }                                                                                               // nat[15]
 
         val headerText = if (previousPage == Routes.ADD_EDIT_LOTTERY) { "Campsites" } else { "Search Results" }
         val backgroundColor = if (previousPage == Routes.ADD_EDIT_LOTTERY) { primaryGreenColor } else { secondaryGreenColor }
@@ -96,7 +122,31 @@ class SearchResultsView(model:Model): View() {
                             light,
                             light,
                             secondaryPurple,
-                            tag = campsite.name + "Card"
+                            tag = campsite.name + "Card",                                               // nat[14]
+                            extraCompose = {                                                            // nat[14]
+                                if (previousPage == Routes.ADD_EDIT_LOTTERY) {                          // nat[14]
+                                    Checkbox(                                                           // nat[14]
+                                        checked = campsite.id in selectedCampsiteIds,                   // nat[14]
+                                        onCheckedChange = { isChecked ->                                // nat[14]
+                                            if (isChecked) {                                            // nat[14]
+                                                selectedCampsiteIds.add(campsite.id)                    // nat[14]
+                                            } else {                                                    // nat[14]
+                                                selectedCampsiteIds.remove(element = campsite.id)       // nat[14]
+                                            }                                                           // nat[14]
+                                            currentEntry?.savedStateHandle?.set(                        // nat[15]
+                                                SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY, // nat[15]
+                                                ArrayList(selectedCampsiteIds)                          // nat[15]
+                                            )                                                           // nat[15]
+                                        },                                                              // nat[14]
+                                        colors = CheckboxDefaults.colors(                               // nat[14]
+                                            checkedColor = primaryTextColor,                            // nat[14]
+                                            uncheckedColor = secondaryPurple,                           // nat[14]
+                                            checkmarkColor = light,                                     // nat[14]
+                                        ),                                                              // nat[14]
+                                        modifier = Modifier.testTag("selectCampsite-${campsite.id}")    // nat[14]
+                                    )                                                                   // nat[14]
+                                }                                                                       // nat[14]
+                            }                                                                           // nat[14]
                         ).Draw()
                     }
                     item { /* can be left empty */ }
@@ -108,7 +158,7 @@ class SearchResultsView(model:Model): View() {
                         contentColor = secondaryPurple,                              // nat[12]
                         shape = CircleShape,                                         // nat[12]
                         onClick = {                                                  // nat[12]
-                            // TODO: save lottery selection // nat[12]
+                            controller.onAddToSelection(navController, selectedCampsiteIds)             // nat[14]
                         },                                                           // nat[12]
                         icon = {                                                     // nat[12]
                             Icon(                                                    // nat[12]

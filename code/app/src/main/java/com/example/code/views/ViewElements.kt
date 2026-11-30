@@ -1,28 +1,21 @@
 package com.example.code.views
 
-import android.R
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -30,13 +23,11 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import com.example.code.ui.theme.Purple80
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,7 +53,7 @@ interface Element {
 /**ViewCards
  *
  * ViewCards are the template on which Campsite and Lottery cards can be built.
- * Utilising template design principles to give room to make concrete subclasses
+ * Utilizing template design principles to give room to make concrete subclasses
  *
  * Each card consists of a top section in a primary colour for details
  * and a bottom section in a secondary colour for action buttons.
@@ -71,9 +62,6 @@ interface Element {
  * */
 abstract class ViewCard(
     val title: String,
-//    val subtitle: String? = null,
-//    val quickDetails: List<QuickDetail>? = null,
-//    val actionButtons: List<ActionButton>? = null,
     val colourPrimary: Color = PurpleGrey40,
     val colourSecondary: Color = Purple80,
     val tag: String
@@ -217,12 +205,13 @@ open class EntrantCampsiteCard(
     colourSecondary: Color,
     colourTitleText: Color,
     colourActionText: Color,
-    tag: String
+    tag: String,
+    private val extraCompose: @Composable () -> Unit = {}                                               // nat[14]
 ) : CampsiteCard(
     title = title,
     subtitle = subtitle,
     rating = rating,
-    quickDetails = List<QuickDetail>(
+    quickDetails = List(
         size = 2,
         init = {
             if (it == 0){
@@ -240,7 +229,7 @@ open class EntrantCampsiteCard(
             }
         }
     ),
-    actionButtons = List<ActionButton>(
+    actionButtons = List(
         size = 1, init = {
             ActionButton(
                 onPress = onDetail,
@@ -255,7 +244,24 @@ open class EntrantCampsiteCard(
     colourTitleText = colourTitleText,
     colourActionText = colourActionText,
     tag = tag
-)  //  end of entrant campsite card
+) {                                                                                                     // nat[14]
+    @Composable                                                                                         // nat[14]
+    override fun DrawActionButtons() {                                                                  // nat[14]
+        Row(                                                                                            // nat[14]
+            modifier = Modifier                                                                         // nat[14]
+                .fillMaxWidth()                                                                         // nat[14]
+                .padding(horizontal = 12.dp),                                                           // nat[14]
+            verticalAlignment = Alignment.CenterVertically,                                             // nat[14]
+            horizontalArrangement = Arrangement.SpaceBetween,                                           // nat[14]
+        ) {                                                                                             // nat[14]
+            for (button in actionButtons) {                                                             // nat[14]
+                button.textColor = colourActionText                                                     // nat[14]
+                button.Draw()                                                                           // nat[14]
+            }                                                                                           // nat[14]
+            extraCompose()                                                                              // nat[14]
+        }                                                                                               // nat[14]
+    }                                                                                                   // nat[14]
+}  //  end of entrant campsite card
 
 /**OwnerCampsiteCard
  *
@@ -286,7 +292,7 @@ open class OwnerCampsiteCard(
     subtitle = subtitle,
     rating = rating,
     quickDetails = emptyList(),
-    actionButtons = List<ActionButton>(
+    actionButtons = List(
         size = 2, init = {
             if (it == 0) {
                 ActionButton(
@@ -348,8 +354,7 @@ open class CampsiteCard(
 ) {
     @Composable
     override fun DrawTitle() {
-        Column(
-        ) {
+        Column {
             Text(
                 text = title,
                 fontSize = 20.sp,
@@ -419,25 +424,6 @@ open class CampsiteCard(
     }
 
 }
-//
-//class OwnerCampsiteCard(
-//    title: String,
-//    val subtitle: String? = null,
-////    val quickDetails: List<QuickDetail>? = null,
-//    val onEdit : () -> Unit,
-//    val onDetails : () -> Unit,
-//    colourPrimary: Color = PurpleGrey40,
-//    colourSecondary: Color = Purple80,
-//    tag: String
-//): ViewCard(
-//    title = title,
-//    colourPrimary = colourPrimary,
-//    colourSecondary = colourSecondary,
-//    tag = tag
-//) {
-//
-//}
-
 
 
 /**ActionButton
@@ -447,7 +433,7 @@ open class CampsiteCard(
  * allowing a variety of buttons to be used simply.
  *
  * @param onPress       the action performed when the button is pressed
- * @param fillColour    liken to the 'Fill' field in figma, it is the colour of the button's background
+ * @param fillColour    liken to the 'Fill' field in Figma, it is the colour of the button's background
  * @param textColor     the color of the button's text, the default value is the default text value
  * @param label         the text displayed in the button
  * @param tag           the testTag of the button*/
@@ -461,8 +447,7 @@ open class ActionButton(
 
     @Composable
     override fun Draw() {
-        Row(
-        ) {
+        Row {
             Button(
                 onClick = onPress,
                 shape = CircleShape,
@@ -481,7 +466,7 @@ open class ActionButton(
 
     @Composable
     open fun Content() {
-        Row() {
+        Row {
             Text(
                 text =label,
                 color = textColor
@@ -529,8 +514,8 @@ class IconButton(
 /**DeleteButton
  *
  * Subclass of ActionButton,
- * DeleteButton is a redish button which upon pressing hides the original delete button
- * and draws two new ones, which promts the user to confirm their action.
+ * DeleteButton is a reddish button which upon pressing hides the original delete button
+ * and draws two new ones, which prompts the user to confirm their action.
  * These buttons are: `x DELETE subject`, `Are You Sure?`, and `No`
  * Their tags are `tag`, `tag confirmation`, and `tag cancellation` respectively
  *

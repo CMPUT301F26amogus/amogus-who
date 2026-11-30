@@ -33,6 +33,7 @@ class AddEditLotteryController(
     fun onSave(
         navController: NavController? = null, // [4]
         campsites: List<String>,
+        pendingCampsites: List<String> = emptyList(),  // nat[17]
         numWinners: String,
         waitlistCapacity: String,
         registrationStart: String,
@@ -51,6 +52,7 @@ class AddEditLotteryController(
         if (existing == null) {
             model.createLottery(
                 campsiteIds = campsites,
+                pendingCampsiteIds = pendingCampsites,  // nat[17]
                 registrationStart = registrationStart,
                 registrationEnd = registrationEnd,
                 bookingStart = bookingStart,
@@ -70,6 +72,7 @@ class AddEditLotteryController(
             model.updateLottery(
                 lotteryId = existing.id,
                 campsiteIds = campsites,
+                pendingCampsiteIds = pendingCampsites,  // nat[17]
                 registrationStart = registrationStart,
                 registrationEnd = registrationEnd,
                 bookingStart = bookingStart,
@@ -78,21 +81,7 @@ class AddEditLotteryController(
                 waitlistCapacity = capacity,
                 name = name,
             ) { result -> // START citation nat[4]
-                result.onSuccess {
-                    val updated = Lottery(
-                        name = name,
-                        id = existing.id,
-                        ownerId = existing.ownerId,
-                        campsiteIds = campsites.filter { it.isNotBlank() }.distinct(),
-                        registrationStart = registrationStart,
-                        registrationEnd = registrationEnd,
-                        bookingStart = bookingStart,
-                        bookingEnd = bookingEnd,
-                        numWinners = winners,
-                        waitlistCapacity = capacity,
-                        status = existing.status,
-                        waitlist = existing.waitlist,
-                    )
+                result.onSuccess { updated ->  // nat[17]
                     model.theLottery = updated
                     // moving registration into the past draws it when saved (US 02.05.01) // nat[7]
                     model.drawEndedLotteries() // nat[7]
@@ -107,7 +96,12 @@ class AddEditLotteryController(
     fun onAddCollaborators(navController: NavController) {                            // nat[14]
         model.getAllCampsites { campsites ->                                         // nat[14]
             val ownerId = model.currentDeviceId                                      // nat[14]
-            val collaborators = campsites.filterNot { it.ownerId == ownerId }       // nat[14]
+            val currentLotteryId = model.gettTheLottery()?.id.orEmpty()                                     // nat[17]
+            val collaborators = campsites.filter { campsite ->                                              // nat[17]
+                campsite.ownerId != ownerId &&                                                              // nat[17]
+                    (campsite.lotteryId.isBlank() || campsite.lotteryId == currentLotteryId) &&             // nat[17]
+                    (campsite.pendingLotteryId.isBlank() || campsite.pendingLotteryId == currentLotteryId)  // nat[17]
+            }                                                                                               // nat[17]
             model.settCampsiteList(ArrayList(collaborators))                        // nat[14]
             navController.navigate(Routes.SEARCH_RESULTS)                           // nat[14]
         }                                                                            // nat[14]
@@ -159,9 +153,10 @@ class AddEditLotteryController(
      */
     fun onRejectInvite(
         lotteryId: String,
+        campsiteId: String,  // nat[17]
         onResult: (Result<Unit>) -> Unit = {},
     ) {
-        model.rejectLotteryInvite(lotteryId = lotteryId, onResult = onResult)
+        model.rejectLotteryInvite(lotteryId = lotteryId, campsiteId = campsiteId, onResult = onResult)  // nat[17]
     }
 
     /**
