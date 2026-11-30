@@ -242,7 +242,7 @@ class ReservationsView(model: Model): View() {
 
     // one reservation drawn like the mockup, name and park with the rating pill, then the dates and guests
     // the bottom bar has cancel only for current stays, csv for both (US 01.05.02) and details
-    // see [26] in Citation.md
+    // see [16] in Citation.md
     @Composable
     private fun ReservationCard(
         reservation: EntrantReservation,

@@ -48,7 +48,7 @@ class OwnerEditCampsiteController (
 
     private val dateInput = DateInput()
 
-    // see [39] in Citation.md
+    // see [28] in Citation.md
     /**
      * checks the bookings open and end boxes before saving
      *

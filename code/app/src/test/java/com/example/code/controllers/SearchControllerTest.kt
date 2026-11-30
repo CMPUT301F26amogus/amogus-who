@@ -99,7 +99,7 @@ class SearchControllerTest {
         assertEquals("", dates.toSaved(""))
     }
 
-    // see [38] in Citation.md
+    // see [27] in Citation.md
     // reservations live in their own collection so search gets them passed in
     private val beforeJune = LocalDate.of(2027, 5, 1)
 

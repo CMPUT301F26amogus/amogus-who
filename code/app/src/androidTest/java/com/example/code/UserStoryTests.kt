@@ -257,13 +257,13 @@ class UserStoryTests {
         maxOccupancy = 4,
     ).also { entrantCampsites.add(it) }
 
-    // see [32] in Citation.md
+    // see [22] in Citation.md
     // someone the admin log tests sent notifications to, seeded like the other entrants so their notifications get cleaned up
     private val logEntrant = User(deviceId = "us-03-08-entrant-$deviceId", name = "US 03.08.01 Camper")
         .also { seededEntrants.add(it) }
     private val logCampsite = "US 03.08.01 Log Site"
 
-    // see [36] in Citation.md
+    // see [26] in Citation.md
     // someone with a profile picture who also owns the campsite with a photo, for the admin images tests
     // the links go nowhere so the tiles stay grey, removing one skips storage since nothing is stored there
     private val imageUploader = User(
@@ -282,7 +282,7 @@ class UserStoryTests {
                 // and need the admin home so everything else is an owner
                 val role = when {
                     description.methodName.startsWith("us_01") -> Role.ENTRANT
-                    description.methodName.startsWith("us_03") -> Role.ADMIN // see [32] in Citation.md
+                    description.methodName.startsWith("us_03") -> Role.ADMIN // see [22] in Citation.md
                     else -> Role.OWNER
                 }
                 // opted out tests check the csv still works when notifications are off (US 01.10.01)
@@ -353,7 +353,7 @@ class UserStoryTests {
     }
 
     // what every notification sent to this device says or to a seeded entrant when given their id
-    // ones held back because notifications were off are only in the admin log so they dont count (see [32] in Citation.md)
+    // ones held back because notifications were off are only in the admin log so they dont count (see [22] in Citation.md)
     private fun myNotifications(entrantId: String = deviceId): List<String> =
         await(notificationRef.whereEqualTo("entrantId", entrantId).get()).documents
             .filter { it.getBoolean("delivered") != false }
@@ -695,7 +695,7 @@ class UserStoryTests {
     }
 
     /* The following function is from Anthropic, Claude Opus 5.5, "lets start with writing the user story tests for these" (US 02.08.01), 2026-11-26
-    see [12] in Citation.md
+    see [10] in Citation.md
     */
     // US 02.08.01
     // as a campsite owner i want to reject a reservation
@@ -754,7 +754,7 @@ class UserStoryTests {
     }
 
     /* The following function is from Anthropic, Claude Opus 5.5, "lets start with writing the user story tests for these" (US 02.08.01), 2026-11-26
-    see [12] in Citation.md
+    see [10] in Citation.md
     */
     // US 02.08.01
     // the entrant gets told when the owner rejects their reservation
@@ -782,7 +782,7 @@ class UserStoryTests {
     }
 
     /* The following function is from Anthropic, Claude Opus 5.5, "lets start with writing the user story tests for these" (US 02.08.01), 2026-11-26
-    see [12] in Citation.md
+    see [10] in Citation.md
     */
     // US 02.08.01
     // a stay thats already over cant be rejected even though its still saved as active
@@ -1394,7 +1394,7 @@ class UserStoryTests {
         assertFalse(sent.any { "is confirmed" in it.content })
     }
 
-    // see [32] in Citation.md
+    // see [22] in Citation.md
     // saves a notification to the log entrant straight into firestore like the app would have sent it
     private fun seedLog(key: String, type: NotificationType, sentAt: LocalDateTime, delivered: Boolean): Notification {
         val notification = Notification(
@@ -1600,7 +1600,7 @@ class UserStoryTests {
         assertEquals(logCampsite, row.about)
     }
 
-    // see [36] in Citation.md
+    // see [26] in Citation.md
     // a campsite with a photo, only made by the image tests so it doesnt show up in anyone elses
     private fun seedImageCampsite(): Campsite {
         val campsite = Campsite(
@@ -2144,7 +2144,7 @@ class UserStoryTests {
     }
 }
 
-// see [19] in Citation.md
+// see [14] in Citation.md
 /**
  * user story tests for a lottery winner reserving or declining (US 01.04.01 01.04.02 01.04.03)
  *
@@ -2319,7 +2319,7 @@ class LotteryWinUserStoryTests {
 
     // a day on the availability calendar
     // material3 puts the date in the days text in newer versions and its content description in older ones
-    // checking the text as well as the content description is from [23] in Citation.md
+    // see [15] in Citation.md
     private fun day(date: LocalDate): SemanticsMatcher {
         val label = date.format(dayLabel)
         return (hasText(label, substring = true) or hasContentDescription(label, substring = true)) and
@@ -2327,7 +2327,7 @@ class LotteryWinUserStoryTests {
     }
 
     // scrolls the calendar to a days month so it can be checked or tapped
-    // see [21] in Citation.md
+    // see [15] in Citation.md
     private fun showDay(date: LocalDate) = composeTestRule.run {
         onNodeWithTag("availabilityCalendar").performScrollTo()
         onNode(hasScrollAction() and hasAnyAncestor(hasTestTag("availabilityCalendar")))
@@ -2347,7 +2347,7 @@ class LotteryWinUserStoryTests {
     private fun shown(date: LocalDate): String = date.format(DateTimeFormatter.ofPattern("MM/dd/yy"))
 
     /* The following function is from Anthropic, Claude Opus 5.5, "i am trying to implement user stories 01.04.03, 01.04.01, 01.04.02" (US 01.04.01), 2026-11-27
-    see [19] in Citation.md
+    see [14] in Citation.md
     */
     // US 01.04.01
     // as an entrant if i win i want to see the available dates i can reserve the campsite for
@@ -2377,7 +2377,7 @@ class LotteryWinUserStoryTests {
     }
 
     /* The following function is from Anthropic, Claude Opus 5.5, "i thought we were supposed to do something with the calender for this" (US 01.04.01), 2026-11-27
-    see [21] in Citation.md
+    see [15] in Citation.md
     */
     // US 01.04.01
     // the winner has to pick both days on the calendar before reserving
@@ -2397,7 +2397,7 @@ class LotteryWinUserStoryTests {
     }
 
     /* The following function is from Anthropic, Claude Opus 5.5, "i am trying to implement user stories 01.04.03, 01.04.01, 01.04.02" (US 01.04.01), 2026-11-27
-    see [19] in Citation.md
+    see [14] in Citation.md
     */
     // US 01.04.01
     // dates that arent available cant be reserved and the win isnt used up
@@ -2416,7 +2416,7 @@ class LotteryWinUserStoryTests {
     }
 
     /* The following function is from Anthropic, Claude Opus 5.5, "i am trying to implement user stories 01.04.03, 01.04.01, 01.04.02" (US 01.04.02), 2026-11-27
-    see [19] in Citation.md
+    see [14] in Citation.md
     */
     // US 01.04.02
     // as an entrant if i win a multiple campsite lottery i want to choose which campsite and which dates to reserve
@@ -2450,7 +2450,7 @@ class LotteryWinUserStoryTests {
     }
 
     /* The following function is from Anthropic, Claude Opus 5.5, "i am trying to implement user stories 01.04.03, 01.04.01, 01.04.02" (US 01.04.02), 2026-11-27
-    see [19] in Citation.md
+    see [14] in Citation.md
     */
     // US 01.04.02
     // a winner can only reserve one stay from a lottery
@@ -2477,7 +2477,7 @@ class LotteryWinUserStoryTests {
     }
 
     /* The following function is from Anthropic, Claude Opus 5.5, "i am trying to implement user stories 01.04.03, 01.04.01, 01.04.02" (US 01.04.03), 2026-11-27
-    see [19] in Citation.md
+    see [14] in Citation.md
     */
     // US 01.04.03
     // as an entrant if i win i want to decline if i changed my mind
@@ -2506,7 +2506,7 @@ class LotteryWinUserStoryTests {
     }
 
     /* The following function is from Anthropic, Claude Opus 5.5, "i am trying to implement user stories 01.04.03, 01.04.01, 01.04.02" (US 01.04.03), 2026-11-27
-    see [19] in Citation.md
+    see [14] in Citation.md
     */
     // US 01.04.03
     // as an entrant if i win i want to decline when none of the remaining dates work

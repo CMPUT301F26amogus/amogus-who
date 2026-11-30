@@ -25,7 +25,7 @@ data class Notification(
     var timestamp: String = "",
     var lotteryId: String = "",
     // old notifications in firestore dont have these so they load as plain INFO ones
-    var type: NotificationType = NotificationType.INFO, // see [32] in Citation.md
+    var type: NotificationType = NotificationType.INFO, // see [22] in Citation.md
     var delivered: Boolean = true,
     var campsiteName: String = "",
     var campsiteId: String = "",

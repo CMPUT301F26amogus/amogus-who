@@ -119,7 +119,7 @@ open class User(
         _roles.remove(role)
     }
 
-    // see [35] in Citation.md
+    // see [25] in Citation.md
     /**
      * lets an admin also be a campsite owner or entrant on their admin profile (US 03.11.01)
      *

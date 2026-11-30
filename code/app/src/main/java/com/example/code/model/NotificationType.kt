@@ -1,6 +1,6 @@
 package com.example.code.model
 
-// see [32] in Citation.md
+// see [22] in Citation.md
 /**
  * what a notification is about, admins filter the log by it (US 03.08.01)
  * and the notifications screen uses it to know which ones need buttons

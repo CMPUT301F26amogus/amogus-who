@@ -59,7 +59,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
-// see [32] in Citation.md
+// see [22] in Citation.md
 /**
  * the admins log of every notification the app sent (US 03.08.01)
  *

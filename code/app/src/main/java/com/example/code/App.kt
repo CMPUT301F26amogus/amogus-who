@@ -98,7 +98,7 @@ object Routes {
 
     // admin screens
     const val NOTIFICATION_LOGS = "notification_logs"
-    const val IMAGES = "images" // see [36] in Citation.md
+    const val IMAGES = "images" // see [26] in Citation.md
     const val ADMIN_RATINGS = "admin_ratings"
 
 }

@@ -40,7 +40,7 @@ import java.util.concurrent.TimeUnit
  * user story tests for the owner side of US 02.11.01 and the booking period (US 02.04.04)
  *
  * the owner writes the rules entrants have to agree to on the add and edit campsite screen
- * and sets when the campsite can be booked, see [39] in Citation.md
+ * and sets when the campsite can be booked, see [28] in Citation.md
  * the entrant side where they tick the box is in ReserveCampsiteUserStoryTests
  * shows the screen on its own like ReserveCampsiteUserStoryTests and deletes what the test made when its done
  */
@@ -69,7 +69,7 @@ class CampsiteRulesUserStoryTests {
         availability = AvailabilitySchedule(listOf("2027-05-01", "2027-05-31")),
     )
 
-    // see [39] in Citation.md
+    // see [28] in Citation.md
     // an older campsite saved before the booking period was required, like most of the real ones
     private val noPeriodCampsite = Campsite(
         id = "us-02-04-04-no-period-$deviceId",
@@ -127,7 +127,7 @@ class CampsiteRulesUserStoryTests {
         await(campsiteRef.document(noPeriodCampsite.id).delete())
     }
 
-    // see [39] in Citation.md
+    // see [28] in Citation.md
     // fills in the required boxes on the add screen, the booking period is typed as digits like the date boxes take
     private fun fillNewCampsite(bookingOpen: String = "06012027", bookingEnd: String = "06302027") {
         composeTestRule.onNodeWithText("Campsite Name").performScrollTo().performTextInput(newCampsiteName)
@@ -139,7 +139,7 @@ class CampsiteRulesUserStoryTests {
     }
 
     /* The following function is from Anthropic, Claude Opus 5.5, "lets start with writing the user story tests for these" (US 02.11.01), 2026-11-26
-    see [12] in Citation.md
+    see [10] in Citation.md
     */
     // US 02.11.01
     // the owner writes rules when listing a new campsite and they get saved with it
@@ -157,7 +157,7 @@ class CampsiteRulesUserStoryTests {
     }
 
     /* The following function is from Anthropic, Claude Opus 5.5, "lets start with writing the user story tests for these" (US 02.11.01), 2026-11-26
-    see [12] in Citation.md
+    see [10] in Citation.md
     */
     // US 02.11.01
     // editing a campsite shows the rules it has now and saves the new ones
@@ -182,7 +182,7 @@ class CampsiteRulesUserStoryTests {
         assertEquals(existingCampsite.availability.openNights, saved.availability.openNights)
     }
 
-    // see [39] in Citation.md
+    // see [28] in Citation.md
     // US 02.04.04
     // as a campsite owner i want to set a booking period, its saved when the campsite is added
     @Test

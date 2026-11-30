@@ -144,7 +144,7 @@ open class Model: ModelUpdater<View>{
         notifyViews()
     }
 
-    // see [19] in Citation.md
+    // see [14] in Citation.md
     /**
      * the lottery the reserve screen is booking a win from (US 01.04.01)
      *
@@ -153,7 +153,7 @@ open class Model: ModelUpdater<View>{
     var lotteryToReserve: Lottery? = null
         private set
 
-    // see [19] in Citation.md
+    // see [14] in Citation.md
     /**
      * picks a campsite from a lottery the user won for the reserve screen (US 01.04.02)
      *
@@ -294,7 +294,7 @@ open class Model: ModelUpdater<View>{
     }
 
 
-    // see [35] in Citation.md
+    // see [25] in Citation.md
     /**
      * lets the current admin also be a campsite owner or entrant on their admin profile (US 03.11.01)
      *
@@ -389,7 +389,7 @@ open class Model: ModelUpdater<View>{
      */
     fun removeProfileImage(onResult: (Boolean) -> Unit = {}) {
         deleteStoredProfileImage()
-            // only clear the link, deleting the document would delete their whole profile (see [34] in Citation.md)
+            // only clear the link, deleting the document would delete their whole profile (see [24] in Citation.md)
             .onSuccessTask { usersRef.document(currentDeviceId).update("profileImageUrl", null) }
             .addOnSuccessListener {
                 onResult(true)
@@ -403,7 +403,7 @@ open class Model: ModelUpdater<View>{
     private fun deleteStoredProfileImage(deviceId: String = currentDeviceId): Task<Void> =
         deleteStoredFile(profileImageFile(deviceId))
 
-    // deletes a file in storage, no file there counts as success (see [33] in Citation.md)
+    // deletes a file in storage, no file there counts as success (see [23] in Citation.md)
     private fun deleteStoredFile(file: StorageReference): Task<Void> =
         file.delete().continueWithTask { task ->
             val error = task.exception
@@ -442,7 +442,7 @@ open class Model: ModelUpdater<View>{
     }
 
     //region Admin images
-    // see [33] in Citation.md
+    // see [23] in Citation.md
 
     /**
      * gets every picture in the app so an admin can browse them (US 03.06.01)
@@ -463,7 +463,7 @@ open class Model: ModelUpdater<View>{
                         ?.apply { if (deviceId.isBlank()) deviceId = doc.id }
                 }
                 val images = UploadedImage.from(userList, campsites.result.toCampsites())
-                // see [36] in Citation.md
+                // see [26] in Citation.md
                 // a picture whose time cant be read still shows, just without a date
                 val times = images.map { image ->
                     storedFileAt(image.url)?.metadata ?: Tasks.forResult<StorageMetadata?>(null)
@@ -632,7 +632,7 @@ open class Model: ModelUpdater<View>{
         val allowedValues = setOf(
             "name", "location", "description", "rulesAndPolicy",
             "maxOccupancy", "pricePerNight", "imageUrl", "amenities", "tags",
-            "availability.openNights", // see [39] in Citation.md
+            "availability.openNights", // see [28] in Citation.md
         )
 
         for (value in updates.keys) {
@@ -710,7 +710,7 @@ open class Model: ModelUpdater<View>{
             }
         }
 
-        // see [39] in Citation.md
+        // see [28] in Citation.md
         // the booking period has to be two real dates with the last check out day after the first night
         if (updates.containsKey("availability.openNights")) {
             val period = (updates["availability.openNights"] as? List<*>)?.map { it as? String }
@@ -1138,7 +1138,7 @@ open class Model: ModelUpdater<View>{
         includeSelf: Boolean = false,
         onResult: (List<User>) -> Unit
     ) {
-        // users save their roles as a list called roles so look inside it (see [35] in Citation.md)
+        // users save their roles as a list called roles so look inside it (see [25] in Citation.md)
         usersRef.whereArrayContains("roles", Role.OWNER.name).get()
             .addOnSuccessListener { documents ->
                 val owners = documents.toObjects(User::class.java)
@@ -1578,7 +1578,7 @@ open class Model: ModelUpdater<View>{
         lotteryStatusListener = null                                                    // nat[9]
     }                                                                                   // nat[9]
 
-    // rewritten in [19] in Citation.md
+    // rewritten in [14] in Citation.md
     /**
      * Gets a list of lotteries that the user is in
      *
@@ -1844,7 +1844,7 @@ open class Model: ModelUpdater<View>{
         }
     }
 
-    // see [19] in Citation.md
+    // see [14] in Citation.md
     /**
      * lets a lottery winner say no to their win (US 01.04.03)
      *
@@ -1881,7 +1881,7 @@ open class Model: ModelUpdater<View>{
     }
 
     // the lotterys waitlist with the current users entry set to a new status
-    // see [19] in Citation.md
+    // see [14] in Citation.md
     private fun withMyStatus(lottery: Lottery, status: EntryStatus): List<WaitlistEntry> =
         lottery.waitlist.map {
             if (it.deviceId == currentDeviceId) WaitlistEntry(deviceId = it.deviceId, lotteryId = it.lotteryId, status = status) else it
@@ -1958,7 +1958,7 @@ open class Model: ModelUpdater<View>{
                 .addOnFailureListener { exception -> onResult(Result.failure(exception)) }
         }
 
-        // see [19] in Citation.md
+        // see [14] in Citation.md
         /**
          * books a stay at one of the campsites of a lottery the current user won (US 01.04.01 01.04.02)
          *
@@ -2389,7 +2389,7 @@ open class Model: ModelUpdater<View>{
             }
     }
 
-    // see [38] in Citation.md
+    // see [27] in Citation.md
     /**
      * gets every campsites booked stays in one go so search can check them all (US 01.01.02)
      *
@@ -2417,7 +2417,7 @@ open class Model: ModelUpdater<View>{
             .map { DateRange(it.checkIn, it.checkOut) }
             .sortedBy { it.start }
 
-    // see [19] in Citation.md
+    // see [14] in Citation.md
     /**
      * gets the stays a lottery winner can still book at a campsite (US 01.04.01)
      *
@@ -2453,7 +2453,7 @@ open class Model: ModelUpdater<View>{
      * @param campsiteName the campsite its about, or blank if not about one
      * @param campsiteId the campsite a lottery invite is for, blank otherwise
      */
-    // see [32] in Citation.md
+    // see [22] in Citation.md
     fun notifyUser( // [2.h]
         content: String,
         userId: String,
@@ -2569,7 +2569,7 @@ open class Model: ModelUpdater<View>{
             }
     }
 
-    // see [32] in Citation.md
+    // see [22] in Citation.md
     /**
      * gets every notification the app has sent for the admin log (US 03.08.01)
      *
