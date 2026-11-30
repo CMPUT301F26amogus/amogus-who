@@ -4,6 +4,8 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import View
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -91,7 +93,9 @@ class ProfileSettingsView(M: Model): View() {
                     textColor = entrantHeaderTextColor,
                 )
             }
-            Column(modifier = Modifier.fillMaxWidth().weight(1f).background(secondaryGreenColor),
+            // scrolls so Delete Profile stays reachable on short screens, the picture buttons and message take room
+            Column(modifier = Modifier.fillMaxWidth().weight(1f).background(secondaryGreenColor)
+                .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally){
                 Spacer(modifier = Modifier.height(10.dp))
                 val picture = pictureUrl
