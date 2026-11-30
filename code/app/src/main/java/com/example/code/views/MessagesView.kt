@@ -40,10 +40,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.code.Routes                                                                                // nat[18]
+import com.example.code.Routes                                                                                // [18.n]
 import com.example.code.controllers.MessagesController
 import com.example.code.model.Message
-import com.example.code.model.Role                                                                            // nat[18]
+import com.example.code.model.Role                                                                            // [18.n]
 import com.example.code.ui.theme.CodeTheme
 
 /**
@@ -116,20 +116,20 @@ class MessagesView(M: Model) : View() {
 
     @Composable
     fun ShowScreen(navController: NavController) {
-        val previousPage = navController.previousBackStackEntry?.destination?.route                           // nat[18]
-        val screenRole = when (previousPage) {                                                                // nat[18]
-            Routes.OWNER_HOME,                                                                                // nat[18]
-            Routes.OWNER_CAMPSITES,                                                                           // nat[18]
-            Routes.OWNER_RESERVATIONS,                                                                        // nat[18]
-            Routes.OWNER_LOTTERIES,                                                                           // nat[18]
-            Routes.LOTTERY_WAITLIST,                                                                          // nat[18]
-            Routes.OWNER_SENT_NOTIFICATIONS,                                                                  // nat[18]
-            Routes.ADD_EDIT_CAMPSITE,                                                                         // nat[18]
-            Routes.ADD_EDIT_LOTTERY,                                                                          // nat[18]
-            Routes.OWNER_QR -> Role.OWNER                                                                     // nat[18]
-            else -> Role.ENTRANT                                                                              // nat[18]
-        }                                                                                                     // nat[18]
-        val screenColors = roleColorsFor(null, screenRole)                                                    // nat[18]
+        val previousPage = navController.previousBackStackEntry?.destination?.route                           // [18.n]
+        val screenRole = when (previousPage) {                                                                // [18.n]
+            Routes.OWNER_HOME,                                                                                // [18.n]
+            Routes.OWNER_CAMPSITES,                                                                           // [18.n]
+            Routes.OWNER_RESERVATIONS,                                                                        // [18.n]
+            Routes.OWNER_LOTTERIES,                                                                           // [18.n]
+            Routes.LOTTERY_WAITLIST,                                                                          // [18.n]
+            Routes.OWNER_SENT_NOTIFICATIONS,                                                                  // [18.n]
+            Routes.ADD_EDIT_CAMPSITE,                                                                         // [18.n]
+            Routes.ADD_EDIT_LOTTERY,                                                                          // [18.n]
+            Routes.OWNER_QR -> Role.OWNER                                                                     // [18.n]
+            else -> Role.ENTRANT                                                                              // [18.n]
+        }                                                                                                     // [18.n]
+        val screenColors = roleColorsFor(null, screenRole)                                                    // [18.n]
         var draft by remember { mutableStateOf("") }
         var errorMessage by remember { mutableStateOf<String?>(null) }
         // leaving the screen goes back to the list, so the next visit doesn't open an old chat
@@ -141,15 +141,15 @@ class MessagesView(M: Model) : View() {
             Row {
                 Header(
                     headerText = if (openReservationId.isBlank()) "Messages" else openTitle,
-                    backgroundColor = screenColors.headerBackground,                                          // nat[18]
-                    textColor = screenColors.headerText,                                                      // nat[18]
+                    backgroundColor = screenColors.headerBackground,                                          // [18.n]
+                    textColor = screenColors.headerText,                                                      // [18.n]
                 )
             }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .background(screenColors.bodyBackground)                                                  // nat[18]
+                    .background(screenColors.bodyBackground)                                                  // [18.n]
             ) {
                 if (openReservationId.isBlank()) {
                     ConversationList()
@@ -222,9 +222,9 @@ class MessagesView(M: Model) : View() {
             Row {
                 Footer(
                     navController = navController,
-                    textColor = screenColors.footerText,                                                      // nat[18]
-                    backgroundColor = screenColors.footerBackground,                                          // nat[18]
-                    buttonColor = screenColors.footerButton,                                                  // nat[18]
+                    textColor = screenColors.footerText,                                                      // [18.n]
+                    backgroundColor = screenColors.footerBackground,                                          // [18.n]
+                    buttonColor = screenColors.footerButton,                                                  // [18.n]
                 )
             }
         }

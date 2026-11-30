@@ -6,11 +6,11 @@ import androidx.navigation.compose.rememberNavController
 import View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box                    // nat[12]
+import androidx.compose.foundation.layout.Box                    // [12.n]
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues          // nat[12]
+import androidx.compose.foundation.layout.PaddingValues          // [12.n]
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize            // nat[12]
+import androidx.compose.foundation.layout.fillMaxSize            // [12.n]
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -18,17 +18,17 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Checkbox                      // nat[14]
-import androidx.compose.material3.CheckboxDefaults              // nat[14]
+import androidx.compose.material3.Checkbox                      // [14.n]
+import androidx.compose.material3.CheckboxDefaults              // [14.n]
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect                  // nat[11]
-import androidx.compose.runtime.mutableStateListOf              // nat[14]
-import androidx.compose.runtime.mutableStateOf                  // nat[11]
-import androidx.compose.runtime.remember                        // nat[11]
-import androidx.compose.ui.Alignment                            // nat[12]
+import androidx.compose.runtime.LaunchedEffect                  // [11.n]
+import androidx.compose.runtime.mutableStateListOf              // [14.n]
+import androidx.compose.runtime.mutableStateOf                  // [11.n]
+import androidx.compose.runtime.remember                        // [11.n]
+import androidx.compose.ui.Alignment                            // [12.n]
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -38,8 +38,8 @@ import com.example.code.Routes
 import com.example.code.controllers.SearchResultsController
 import com.example.code.model.Campsite
 import com.example.code.ui.theme.CodeTheme
-import androidx.navigation.compose.NavHost                      // nat[11]
-import androidx.navigation.compose.composable                   // nat[11]
+import androidx.navigation.compose.NavHost                      // [11.n]
+import androidx.navigation.compose.composable                   // [11.n]
 
 class SearchResultsView(model:Model): View() {
     var campsiteList: List<Campsite> = emptyList()
@@ -51,29 +51,29 @@ class SearchResultsView(model:Model): View() {
     @Composable
     fun ShowScreen(navController: NavController) {
         val previousPage = navController.previousBackStackEntry?.destination?.route ?: ""
-        val currentEntry = navController.currentBackStackEntry                                          // nat[15]
-        val pendingSelection = currentEntry?.savedStateHandle                                           // nat[15]
-            ?.get<ArrayList<String>>(SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY)            // nat[15]
-            ?: navController.previousBackStackEntry?.savedStateHandle                                   // nat[15]
-                ?.get<ArrayList<String>>(SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY)        // nat[15]
-        val selectedCampsiteIds = remember(currentEntry) {                                              // nat[15]
-            mutableStateListOf<String>().apply {                                                        // nat[15]
-                addAll(pendingSelection.orEmpty())                                                      // nat[15]
-            }                                                                                           // nat[15]
-        }                                                                                               // nat[15]
-        LaunchedEffect(currentEntry) {                                                                  // nat[15]
-            val entry = currentEntry ?: return@LaunchedEffect                                           // nat[15]
-            if (entry.savedStateHandle.get<ArrayList<String>>(                                          // nat[15]
-                    SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY                              // nat[15]
-                ) == null && pendingSelection != null                                                   // nat[15]
-            ) {                                                                                         // nat[15]
-                entry.savedStateHandle[SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY] =        // nat[15]
-                    ArrayList(pendingSelection)                                                         // nat[15]
-            }                                                                                           // nat[15]
-            navController.previousBackStackEntry?.savedStateHandle?.remove<ArrayList<String>>(          // nat[15]
-                SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY                                  // nat[15]
-            )                                                                                           // nat[15]
-        }                                                                                               // nat[15]
+        val currentEntry = navController.currentBackStackEntry                                          // [15.n]
+        val pendingSelection = currentEntry?.savedStateHandle                                           // [15.n]
+            ?.get<ArrayList<String>>(SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY)            // [15.n]
+            ?: navController.previousBackStackEntry?.savedStateHandle                                   // [15.n]
+                ?.get<ArrayList<String>>(SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY)        // [15.n]
+        val selectedCampsiteIds = remember(currentEntry) {                                              // [15.n]
+            mutableStateListOf<String>().apply {                                                        // [15.n]
+                addAll(pendingSelection.orEmpty())                                                      // [15.n]
+            }                                                                                           // [15.n]
+        }                                                                                               // [15.n]
+        LaunchedEffect(currentEntry) {                                                                  // [15.n]
+            val entry = currentEntry ?: return@LaunchedEffect                                           // [15.n]
+            if (entry.savedStateHandle.get<ArrayList<String>>(                                          // [15.n]
+                    SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY                              // [15.n]
+                ) == null && pendingSelection != null                                                   // [15.n]
+            ) {                                                                                         // [15.n]
+                entry.savedStateHandle[SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY] =        // [15.n]
+                    ArrayList(pendingSelection)                                                         // [15.n]
+            }                                                                                           // [15.n]
+            navController.previousBackStackEntry?.savedStateHandle?.remove<ArrayList<String>>(          // [15.n]
+                SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY                                  // [15.n]
+            )                                                                                           // [15.n]
+        }                                                                                               // [15.n]
 
         val headerText = if (previousPage == Routes.ADD_EDIT_LOTTERY) { "Campsites" } else { "Search Results" }
         val backgroundColor = if (previousPage == Routes.ADD_EDIT_LOTTERY) { primaryGreenColor } else { secondaryGreenColor }
@@ -91,19 +91,19 @@ class SearchResultsView(model:Model): View() {
                     textColor = headerTextColor,
                 )
             }
-            Box(                                                                      // nat[12]
-                modifier = Modifier                                                   // nat[12]
+            Box(                                                                      // [12.n]
+                modifier = Modifier                                                   // [12.n]
                     .weight(1f)
-                    .fillMaxWidth()                                                   // nat[12]
+                    .fillMaxWidth()                                                   // [12.n]
                     .background(color = backgroundColor),
-            ){                                                                        // nat[12]
+            ){                                                                        // [12.n]
                 LazyColumn(
                     modifier = Modifier
-                        .fillMaxSize(),                                               // nat[12]
-                    contentPadding = PaddingValues(                                   // nat[12]
+                        .fillMaxSize(),                                               // [12.n]
+                    contentPadding = PaddingValues(                                   // [12.n]
                         bottom = if (previousPage == Routes.ADD_EDIT_LOTTERY) 96.dp
-                        else 0.dp                                                     // nat[12]
-                    ),                                                                // nat[12]
+                        else 0.dp                                                     // [12.n]
+                    ),                                                                // [12.n]
                     verticalArrangement = Arrangement.spacedBy(25.dp)
                 ) {
                     item { /* can be left empty */ }
@@ -122,62 +122,62 @@ class SearchResultsView(model:Model): View() {
                             light,
                             light,
                             secondaryPurple,
-                            tag = campsite.name + "Card",                                               // nat[14]
+                            tag = campsite.name + "Card",                                               // [14.n]
                             imageUrl = campsite.imageUrl, // see [32.a] in Citation.md
-                            extraCompose = {                                                            // nat[14]
-                                if (previousPage == Routes.ADD_EDIT_LOTTERY) {                          // nat[14]
-                                    Checkbox(                                                           // nat[14]
-                                        checked = campsite.id in selectedCampsiteIds,                   // nat[14]
-                                        onCheckedChange = { isChecked ->                                // nat[14]
-                                            if (isChecked) {                                            // nat[14]
-                                                selectedCampsiteIds.add(campsite.id)                    // nat[14]
-                                            } else {                                                    // nat[14]
-                                                selectedCampsiteIds.remove(element = campsite.id)       // nat[14]
-                                            }                                                           // nat[14]
-                                            currentEntry?.savedStateHandle?.set(                        // nat[15]
-                                                SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY, // nat[15]
-                                                ArrayList(selectedCampsiteIds)                          // nat[15]
-                                            )                                                           // nat[15]
-                                        },                                                              // nat[14]
-                                        colors = CheckboxDefaults.colors(                               // nat[14]
-                                            checkedColor = primaryTextColor,                            // nat[14]
-                                            uncheckedColor = secondaryPurple,                           // nat[14]
-                                            checkmarkColor = light,                                     // nat[14]
-                                        ),                                                              // nat[14]
-                                        modifier = Modifier.testTag("selectCampsite-${campsite.id}")    // nat[14]
-                                    )                                                                   // nat[14]
-                                }                                                                       // nat[14]
-                            }                                                                           // nat[14]
+                            extraCompose = {                                                            // [14.n]
+                                if (previousPage == Routes.ADD_EDIT_LOTTERY) {                          // [14.n]
+                                    Checkbox(                                                           // [14.n]
+                                        checked = campsite.id in selectedCampsiteIds,                   // [14.n]
+                                        onCheckedChange = { isChecked ->                                // [14.n]
+                                            if (isChecked) {                                            // [14.n]
+                                                selectedCampsiteIds.add(campsite.id)                    // [14.n]
+                                            } else {                                                    // [14.n]
+                                                selectedCampsiteIds.remove(element = campsite.id)       // [14.n]
+                                            }                                                           // [14.n]
+                                            currentEntry?.savedStateHandle?.set(                        // [15.n]
+                                                SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY, // [15.n]
+                                                ArrayList(selectedCampsiteIds)                          // [15.n]
+                                            )                                                           // [15.n]
+                                        },                                                              // [14.n]
+                                        colors = CheckboxDefaults.colors(                               // [14.n]
+                                            checkedColor = primaryTextColor,                            // [14.n]
+                                            uncheckedColor = secondaryPurple,                           // [14.n]
+                                            checkmarkColor = light,                                     // [14.n]
+                                        ),                                                              // [14.n]
+                                        modifier = Modifier.testTag("selectCampsite-${campsite.id}")    // [14.n]
+                                    )                                                                   // [14.n]
+                                }                                                                       // [14.n]
+                            }                                                                           // [14.n]
                         ).Draw()
                     }
                     item { /* can be left empty */ }
                 }
 
                 if (previousPage == Routes.ADD_EDIT_LOTTERY) {
-                    ExtendedFloatingActionButton(                                    // nat[12]
-                        containerColor = primaryPurple,                              // nat[12]
-                        contentColor = secondaryPurple,                              // nat[12]
-                        shape = CircleShape,                                         // nat[12]
-                        onClick = {                                                  // nat[12]
-                            controller.onAddToSelection(navController, selectedCampsiteIds)             // nat[14]
-                        },                                                           // nat[12]
-                        icon = {                                                     // nat[12]
-                            Icon(                                                    // nat[12]
-                                imageVector = Icons.Filled.Add,                      // nat[12]
-                                contentDescription = "Add selection",                // nat[12]
-                            )                                                        // nat[12]
-                        },                                                           // nat[12]
-                        text = {                                                     // nat[12]
-                            Text(                                                    // nat[12]
-                                text = "Add lotteries",                              // nat[12]
-                                fontWeight = FontWeight.Bold                         // nat[12]
-                            )                                                        // nat[12]
-                        },                                                           // nat[12]
-                        modifier = Modifier                                          // nat[12]
-                            .align(Alignment.BottomEnd)                              // nat[12]
-                            .padding(20.dp)                                     // nat[12]
-                            .testTag("onAdd")                                        // nat[12]
-                    )                                                                // nat[12]
+                    ExtendedFloatingActionButton(                                    // [12.n]
+                        containerColor = primaryPurple,                              // [12.n]
+                        contentColor = secondaryPurple,                              // [12.n]
+                        shape = CircleShape,                                         // [12.n]
+                        onClick = {                                                  // [12.n]
+                            controller.onAddToSelection(navController, selectedCampsiteIds)             // [14.n]
+                        },                                                           // [12.n]
+                        icon = {                                                     // [12.n]
+                            Icon(                                                    // [12.n]
+                                imageVector = Icons.Filled.Add,                      // [12.n]
+                                contentDescription = "Add selection",                // [12.n]
+                            )                                                        // [12.n]
+                        },                                                           // [12.n]
+                        text = {                                                     // [12.n]
+                            Text(                                                    // [12.n]
+                                text = "Add lotteries",                              // [12.n]
+                                fontWeight = FontWeight.Bold                         // [12.n]
+                            )                                                        // [12.n]
+                        },                                                           // [12.n]
+                        modifier = Modifier                                          // [12.n]
+                            .align(Alignment.BottomEnd)                              // [12.n]
+                            .padding(20.dp)                                     // [12.n]
+                            .testTag("onAdd")                                        // [12.n]
+                    )                                                                // [12.n]
                 }
             }
             Row {
@@ -212,32 +212,32 @@ fun SearchResultsViewPreview() {
 @Preview(showBackground = true)
 @Composable
 fun CampsitesViewPreview() {
-    val model = remember { Model() }                                            // nat[11]
-    val mp = remember { SearchResultsView(model) }                              // nat[11]
+    val model = remember { Model() }                                            // [11.n]
+    val mp = remember { SearchResultsView(model) }                              // [11.n]
     mp.campsiteList = List(2) {
         Campsite(
             name = "moderately long Site - $it",
             location = "Banff $it",
         )
     }
-    val navController = rememberNavController()                                 // nat[11]
-    val hasNavigated = remember { mutableStateOf(value = false) }               // nat[11]
+    val navController = rememberNavController()                                 // [11.n]
+    val hasNavigated = remember { mutableStateOf(value = false) }               // [11.n]
     CodeTheme {
-        NavHost(                                                                // nat[11]
-            navController = navController,                                      // nat[11]
-            startDestination = Routes.ADD_EDIT_LOTTERY,                         // nat[11]
-        ) {                                                                     // nat[11]
-            composable(Routes.ADD_EDIT_LOTTERY) {                               // nat[11]
-                LaunchedEffect(key1 = Unit) {                                   // nat[11]
-                    if (!hasNavigated.value) {                                  // nat[11]
-                        hasNavigated.value = true                               // nat[11]
-                        navController.navigate(Routes.SEARCH_RESULTS)           // nat[11]
-                    }                                                           // nat[11]
-                }                                                               // nat[11]
-            }                                                                   // nat[11]
-            composable(Routes.SEARCH_RESULTS) {                                 // nat[11]
-                mp.ShowScreen(navController)                                    // nat[11]
-            }                                                                   // nat[11]
-        }                                                                       // nat[11]
+        NavHost(                                                                // [11.n]
+            navController = navController,                                      // [11.n]
+            startDestination = Routes.ADD_EDIT_LOTTERY,                         // [11.n]
+        ) {                                                                     // [11.n]
+            composable(Routes.ADD_EDIT_LOTTERY) {                               // [11.n]
+                LaunchedEffect(key1 = Unit) {                                   // [11.n]
+                    if (!hasNavigated.value) {                                  // [11.n]
+                        hasNavigated.value = true                               // [11.n]
+                        navController.navigate(Routes.SEARCH_RESULTS)           // [11.n]
+                    }                                                           // [11.n]
+                }                                                               // [11.n]
+            }                                                                   // [11.n]
+            composable(Routes.SEARCH_RESULTS) {                                 // [11.n]
+                mp.ShowScreen(navController)                                    // [11.n]
+            }                                                                   // [11.n]
+        }                                                                       // [11.n]
     }
 }
