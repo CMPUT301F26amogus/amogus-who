@@ -65,23 +65,35 @@ class OwnerCampsiteListView(private val model: Model) : View() {
         expandedAvailabilityCampsiteId = campsite.id                                                                    // [20.n]
         availabilityDates.clear()                                                                                       // [20.n]
         hasBookingPeriod = false                                                                                        // [20.n]
-        availabilityLoading = campsite.lotteryId.isNotBlank()                                                           // [20.n]
-        if (campsite.lotteryId.isBlank()) return                                                                        // [20.n]
+        availabilityLoading = true
 
-        model.getLotteryById(campsite.lotteryId) { lottery ->                                                           // [20.n]
-            if (requestId != availabilityRequestId) return@getLotteryById                                               // [20.n]
-            if (lottery?.bookingPeriod() == null) {                                                                     // [20.n]
-                availabilityLoading = false                                                                             // [20.n]
-                return@getLotteryById                                                                                   // [20.n]
-            }                                                                                                           // [20.n]
-            hasBookingPeriod = true                                                                                     // [20.n]
-            model.getAvailableDates(campsite, lottery) { dates ->                                                       // [20.n]
-                if (requestId != availabilityRequestId) return@getAvailableDates                                        // [20.n]
-                availabilityDates.clear()                                                                               // [20.n]
-                availabilityDates.addAll(dates)                                                                         // [20.n]
-                availabilityLoading = false                                                                             // [20.n]
-            }                                                                                                           // [20.n]
-        }                                                                                                               // [20.n]
+        // see [40.a] in Citation.md
+        // a campsite can be in more than one lottery and lotteries list their campsites in campsiteIds,
+        // the old lotteryId on the campsite is often blank, so look it up the same way search does
+        model.getLotteriesForCampsite(campsite.id) { lotteries ->
+            if (requestId != availabilityRequestId) return@getLotteriesForCampsite
+            val withPeriods = lotteries.filter { it.bookingPeriod() != null }
+            if (withPeriods.isEmpty()) {
+                availabilityLoading = false
+                return@getLotteriesForCampsite
+            }
+            hasBookingPeriod = true
+            // the free stretches from every lottery the campsite is in, put together in date order
+            val found = mutableListOf<DateRange>()
+            var waiting = withPeriods.size
+            withPeriods.forEach { lottery ->
+                model.getAvailableDates(campsite, lottery) { dates ->
+                    if (requestId != availabilityRequestId) return@getAvailableDates
+                    found.addAll(dates)
+                    waiting--
+                    if (waiting == 0) {
+                        availabilityDates.clear()
+                        availabilityDates.addAll(found.distinct().sortedBy { it.start })
+                        availabilityLoading = false
+                    }
+                }
+            }
+        }
     }                                                                                                                   // [20.n]
 
     override fun update(model: Model) {
