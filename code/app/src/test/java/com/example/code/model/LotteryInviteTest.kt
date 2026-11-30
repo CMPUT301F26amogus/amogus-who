@@ -56,6 +56,28 @@ class LotteryInviteTest {
         assertEquals("Lottery ID is required", result!!.exceptionOrNull()?.message)
     }
 
+    @Test                                                                                                    // nat[17]
+    fun rejectingNeedsACampsiteId() {                                                                        // nat[17]
+        var result: Result<Unit>? = null                                                                     // nat[17]
+        model.rejectLotteryInvite(lotteryId = "lottery-1") { result = it }                                   // nat[17]
+        assertEquals("Campsite ID is required", result!!.exceptionOrNull()?.message)                         // nat[17]
+    }                                                                                                        // nat[17]
+
+    @Test                                                                                                    // nat[17]
+    fun creatingRequiresAnOfficialCampsite() {                                                               // nat[17]
+        var result: Result<Lottery>? = null                                                                  // nat[17]
+        model.createLottery(                                                                                 // nat[17]
+            campsiteIds = emptyList(),                                                                       // nat[17]
+            pendingCampsiteIds = listOf("camp-1"),                                                           // nat[17]
+            registrationStart = "2027-01-01",                                                                // nat[17]
+            registrationEnd = "2027-01-02",                                                                  // nat[17]
+            bookingStart = "2027-01-03",                                                                     // nat[17]
+            bookingEnd = "2027-01-04",                                                                       // nat[17]
+            numWinners = 1,                                                                                  // nat[17]
+        ) { result = it }                                                                                    // nat[17]
+        assertEquals("A lottery needs at least one official campsite", result!!.exceptionOrNull()?.message)  // nat[17]
+    }                                                                                                        // nat[17]
+
     @Test
     fun rejectingNeedsADeviceId() {
         var result: Result<Unit>? = null
