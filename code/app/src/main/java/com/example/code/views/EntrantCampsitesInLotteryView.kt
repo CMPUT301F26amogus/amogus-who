@@ -27,7 +27,7 @@ class EntrantCampsitesInLotteryView (M: Model) : SearchResultsView(M) {
     override val controller = EntrantCampsitesInLotteryController(M)
     var showReservationButton: Boolean = true
     var myLottery: Lottery? = null
-d
+
     override var headerText = "Campsites"
 
 
