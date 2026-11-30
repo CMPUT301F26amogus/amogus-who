@@ -416,6 +416,31 @@ open class Model: ModelUpdater<View>{
             }
         }
 
+    /**
+     * gets every profile in the app so an admin can scroll through them
+     *
+     * a user with more than one role, eg an owner who is also an entrant, shows up once
+     * a profile that cant be read is skipped so one broken document doesnt hide everyone else
+     *
+     * @param role only return users with this role, eg Role.OWNER for campsite owners, or null for everyone
+     * @param onResult gets the users sorted by name, or an empty list if it failed
+     */
+    fun getAllUsers(role: Role? = null, onResult: (List<User>) -> Unit) {
+        usersRef.get()
+            .addOnSuccessListener { snapshot ->
+                val users = snapshot.documents.mapNotNull { doc ->
+                    runCatching { doc.toObject(User::class.java) }.getOrNull()
+                        // older profiles may not have saved their id, the document id is the same thing
+                        ?.apply { if (deviceId.isBlank()) deviceId = doc.id }
+                }
+                onResult(
+                    users.filter { role == null || it.hasRole(role) }
+                        .sortedBy { it.name.lowercase() }
+                )
+            }
+            .addOnFailureListener { onResult(emptyList()) }
+    }
+
     //region Admin images
     // see [33] in Citation.md
 
@@ -520,12 +545,12 @@ open class Model: ModelUpdater<View>{
      *
      * @param onResult true if everything was deleted, false if a step failed
      */
-    fun deleteProfile(onResult: (Boolean) -> Unit = {}) { // [4.h]
-        if (currentDeviceId.isBlank()) {
+    fun deleteProfile(deviceId : String = currentDeviceId,onResult: (Boolean) -> Unit = {}) { // [4.h]
+        if (deviceId.isBlank()) {
             onResult(false)
             return
         }
-        val userDoc = usersRef.document(currentDeviceId)
+        val userDoc = usersRef.document(deviceId)
 
         // lotteries go before campsites so shared lotteries still know which campsites to drop
         leaveOrDeleteOwnedLotteries()
@@ -535,7 +560,7 @@ open class Model: ModelUpdater<View>{
             .onSuccessTask { deleteMyRatings() }
             .onSuccessTask { deleteMyMessages() }
             .onSuccessTask { deleteMyNotifications() }
-            .onSuccessTask { deleteStoredProfileImage(currentDeviceId) }
+            .onSuccessTask { deleteStoredProfileImage(deviceId) }
             .onSuccessTask { userDoc.delete() }
             .addOnSuccessListener {
                 // nothing belongs to this device anymore so forget what the screens were showing
@@ -548,7 +573,7 @@ open class Model: ModelUpdater<View>{
                 notifyViews()
             }
             .addOnFailureListener { error ->
-                Log.e("Model", "Deleting profile $currentDeviceId failed, it can be run again", error)
+                Log.e("Model", "Deleting profile $deviceId failed, it can be run again", error)
                 onResult(false)
             }
     }
