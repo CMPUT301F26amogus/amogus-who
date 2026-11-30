@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.DateRange // [20.n]
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -446,6 +447,8 @@ open class OwnerCampsiteCard(
     rating: String,
     val onDetail: () -> Unit,
     val onEdit: () -> Unit,
+    val onCalendar: () -> Unit, // [20.n]
+    val calendarTag: String, // [20.n]
     colourPrimary: Color,
     colourSecondary: Color,
     colourTitleText: Color,
@@ -458,7 +461,7 @@ open class OwnerCampsiteCard(
     rating = rating,
     quickDetails = emptyList(),
     actionButtons = List(
-        size = 2, init = {
+        size = 3, init = { // [20.n]
             if (it == 0) {
                 ActionButton(
                     onPress = onEdit,
@@ -466,15 +469,28 @@ open class OwnerCampsiteCard(
                     label = "/ Edit",
                     tag = "EditButton"
                 )
-            }
-            else {
+            } else if (it == 1) { // [20.n]
                 ActionButton(
                     onPress = onDetail,
                     fillColour = colourSecondary,
                     label = "> Details",
                     tag = "DetailButton"
                 )
-            }
+            } else { // [20.n]
+                IconButton( // [20.n]
+                    onPress = onCalendar, // [20.n]
+                    fillColour = colourSecondary, // [20.n]
+                    label = "", // [20.n]
+                    icon = { // [20.n]
+                        Icon( // [20.n]
+                            imageVector = Icons.Outlined.DateRange, // [20.n]
+                            contentDescription = "View availability", // [20.n]
+                            tint = colourActionText, // [20.n]
+                        ) // [20.n]
+                    }, // [20.n]
+                    tag = calendarTag, // [20.n]
+                ) // [20.n]
+            } // [20.n]
         }
     ),
     colourPrimary = colourPrimary,

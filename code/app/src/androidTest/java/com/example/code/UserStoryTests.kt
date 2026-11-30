@@ -2472,6 +2472,35 @@ class UserStoryTests {
         waitForText(profileOwnerCampsite.name)
     }
 
+    @Test // [20.n]
+    fun us_02_01_05_owner_views_campsite_availability_calendar() { // [20.n]
+        waitForTag("My Campsites") // [20.n]
+        composeTestRule.onNodeWithTag("My Campsites").performClick() // [20.n]
+        val calendarButton = "availabilityCalendarButton-${testCampsite.id}" // [20.n]
+        composeTestRule.waitUntil(10_000) { // [20.n]
+            runCatching { // [20.n]
+                composeTestRule.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasTestTag(calendarButton)) // [20.n]
+            }.isSuccess // [20.n]
+        } // [20.n]
+        composeTestRule.onNodeWithTag(calendarButton).performClick() // [20.n]
+        val panel = "ownerAvailabilityPanel-${testCampsite.id}" // [20.n]
+        composeTestRule.waitUntil(10_000) { // [20.n]
+            composeTestRule.onAllNodesWithTag(panel).fetchSemanticsNodes().isNotEmpty() // [20.n]
+        } // [20.n]
+        composeTestRule.waitUntil(10_000) { // [20.n]
+            runCatching { // [20.n]
+                composeTestRule.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasTestTag("noOwnerBookingPeriod")) // [20.n]
+            }.isSuccess // [20.n]
+        } // [20.n]
+        composeTestRule.onNodeWithTag("noOwnerBookingPeriod").assertIsDisplayed() // [20.n]
+        composeTestRule.waitUntil(10_000) { // [20.n]
+            runCatching { // [20.n]
+                composeTestRule.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasTestTag("ownerAvailabilityCalendar-${testCampsite.id}")) // [20.n]
+            }.isSuccess // [20.n]
+        } // [20.n]
+        composeTestRule.onNodeWithTag("ownerAvailabilityCalendar-${testCampsite.id}").assertIsDisplayed() // [20.n]
+    } // [20.n]
+
     // see [32.a] in Citation.md
     // US 02.01.02 02.01.04
     // the owner sees their campsites photo on its card in My Campsites and at the top of its details
