@@ -42,8 +42,8 @@ class Lottery(
     var numWinners: Int = 0,
     var waitlistCapacity: Int = 0,
     var status: LotteryStatus = LotteryStatus.OPEN,
-    val waitlist: List<WaitlistEntry> = emptyList(),     // nat[17]
-    var pendingCampsiteIds: List<String> = emptyList(),  // nat[17]
+    val waitlist: List<WaitlistEntry> = emptyList(),     // [17.n]
+    var pendingCampsiteIds: List<String> = emptyList(),  // [17.n]
 ) {
     // [10.h]
 
@@ -146,13 +146,13 @@ class Lottery(
     fun registrationOpenOn(date: LocalDate = LocalDate.now()): Boolean =
         isWithin(registrationStart, registrationEnd, date)
 
-    // START nat[7]
+    // START [7.n]
     /** the registration status before the lottery is drawn; inactive before start, open on/after start */
     fun registrationStatusOn(date: LocalDate = LocalDate.now()): LotteryStatus {
         val start = dateOrNull(registrationStart)
             ?: throw IllegalStateException("Registration start is required")
         return if (date.isBefore(start)) LotteryStatus.INACTIVE else LotteryStatus.OPEN
-    } // END nat[7]
+    } // END [7.n]
 
     /**
      * checks if registration is over so the draw can happen

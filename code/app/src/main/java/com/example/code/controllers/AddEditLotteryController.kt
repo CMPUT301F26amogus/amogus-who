@@ -2,7 +2,7 @@ package com.example.code.controllers
 
 import Model
 import androidx.navigation.NavController
-import com.example.code.Routes // nat[14]
+import com.example.code.Routes // [14.n]
 import com.example.code.model.Lottery
 import com.example.code.model.Notification
 import com.example.code.model.User
@@ -31,9 +31,9 @@ class AddEditLotteryController(
      * @param onResult callback with the created/updated lottery or the failure
      */
     fun onSave(
-        navController: NavController? = null, // nat[4]
+        navController: NavController? = null, // [4.n]
         campsites: List<String>,
-        pendingCampsites: List<String> = emptyList(),  // nat[17]
+        pendingCampsites: List<String> = emptyList(),  // [17.n]
         numWinners: String,
         waitlistCapacity: String,
         registrationStart: String,
@@ -52,7 +52,7 @@ class AddEditLotteryController(
         if (existing == null) {
             model.createLottery(
                 campsiteIds = campsites,
-                pendingCampsiteIds = pendingCampsites,  // nat[17]
+                pendingCampsiteIds = pendingCampsites,  // [17.n]
                 registrationStart = registrationStart,
                 registrationEnd = registrationEnd,
                 bookingStart = bookingStart,
@@ -62,17 +62,17 @@ class AddEditLotteryController(
                 name = name
             ) { result ->
                 result.onSuccess {
-                    // if registration already ended it gets drawn when saved (US 02.05.01) // nat[7]
-                    model.drawEndedLotteries() // nat[7]
-                    navController?.popBackStack() // nat[4]
+                    // if registration already ended it gets drawn when saved (US 02.05.01) // [7.n]
+                    model.drawEndedLotteries() // [7.n]
+                    navController?.popBackStack() // [4.n]
                 }
                 onResult(result)
             }
-        } else { // the following else block is AI-generated nat[3]
+        } else { // the following else block is AI-generated [3.n]
             model.updateLottery(
                 lotteryId = existing.id,
                 campsiteIds = campsites,
-                pendingCampsiteIds = pendingCampsites,  // nat[17]
+                pendingCampsiteIds = pendingCampsites,  // [17.n]
                 registrationStart = registrationStart,
                 registrationEnd = registrationEnd,
                 bookingStart = bookingStart,
@@ -80,32 +80,32 @@ class AddEditLotteryController(
                 numWinners = winners,
                 waitlistCapacity = capacity,
                 name = name,
-            ) { result -> // START citation nat[4]
-                result.onSuccess { updated ->  // nat[17]
+            ) { result -> // START citation [4.n]
+                result.onSuccess { updated ->  // [17.n]
                     model.theLottery = updated
-                    // moving registration into the past draws it when saved (US 02.05.01) // nat[7]
-                    model.drawEndedLotteries() // nat[7]
+                    // moving registration into the past draws it when saved (US 02.05.01) // [7.n]
+                    model.drawEndedLotteries() // [7.n]
                     navController?.popBackStack()
                     onResult(Result.success(updated))
                 }
-                result.onFailure { onResult(Result.failure(it)) } // END citation nat[4]
+                result.onFailure { onResult(Result.failure(it)) } // END citation [4.n]
             }
         }
     }
 
-    fun onAddCollaborators(navController: NavController) {                            // nat[14]
-        model.getAllCampsites { campsites ->                                         // nat[14]
-            val ownerId = model.currentDeviceId                                      // nat[14]
-            val currentLotteryId = model.gettTheLottery()?.id.orEmpty()                                     // nat[17]
-            val collaborators = campsites.filter { campsite ->                                              // nat[17]
-                campsite.ownerId != ownerId &&                                                              // nat[17]
-                    (campsite.lotteryId.isBlank() || campsite.lotteryId == currentLotteryId) &&             // nat[17]
-                    (campsite.pendingLotteryId.isBlank() || campsite.pendingLotteryId == currentLotteryId)  // nat[17]
-            }                                                                                               // nat[17]
-            model.settCampsiteList(ArrayList(collaborators))                        // nat[14]
-            navController.navigate(Routes.SEARCH_RESULTS)                           // nat[14]
-        }                                                                            // nat[14]
-    }                                                                                // nat[14]
+    fun onAddCollaborators(navController: NavController) {                            // [14.n]
+        model.getAllCampsites { campsites ->                                         // [14.n]
+            val ownerId = model.currentDeviceId                                      // [14.n]
+            val currentLotteryId = model.gettTheLottery()?.id.orEmpty()                                     // [17.n]
+            val collaborators = campsites.filter { campsite ->                                              // [17.n]
+                campsite.ownerId != ownerId &&                                                              // [17.n]
+                    (campsite.lotteryId.isBlank() || campsite.lotteryId == currentLotteryId) &&             // [17.n]
+                    (campsite.pendingLotteryId.isBlank() || campsite.pendingLotteryId == currentLotteryId)  // [17.n]
+            }                                                                                               // [17.n]
+            model.settCampsiteList(ArrayList(collaborators))                        // [14.n]
+            navController.navigate(Routes.SEARCH_RESULTS)                           // [14.n]
+        }                                                                            // [14.n]
+    }                                                                                // [14.n]
 
     /**
      * Loads all other campsite owners so the current owner can invite them to add campsites.
@@ -153,10 +153,10 @@ class AddEditLotteryController(
      */
     fun onRejectInvite(
         lotteryId: String,
-        campsiteId: String,  // nat[17]
+        campsiteId: String,  // [17.n]
         onResult: (Result<Unit>) -> Unit = {},
     ) {
-        model.rejectLotteryInvite(lotteryId = lotteryId, campsiteId = campsiteId, onResult = onResult)  // nat[17]
+        model.rejectLotteryInvite(lotteryId = lotteryId, campsiteId = campsiteId, onResult = onResult)  // [17.n]
     }
 
     /**
@@ -172,7 +172,7 @@ class AddEditLotteryController(
      * @param lottery to be deleted
      * @param navController to switch out of this page once deleted
      */
-    fun onDelete(lottery: Lottery,navController: NavController) { // the following fn was modded nat[4]
+    fun onDelete(lottery: Lottery,navController: NavController) { // the following fn was modded [4.n]
         model.deleteLottery(lottery) { deleted ->
             if (deleted) navController.popBackStack()
         }
