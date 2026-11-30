@@ -246,7 +246,7 @@ class OwnerReservationsView(model : Model) : View() {
                     .padding(horizontal = 4.dp),
             ) {
                 // theres no accept since reservations are already booked when theyre made
-                // see [16] in Citation.md
+                // see [16.a] in Citation.md
                 if (onReject != null) {
                     CardAction("Reject", Icons.Outlined.Clear, tag = rejectTag, onClick = onReject)
                 }
@@ -336,7 +336,7 @@ class OwnerReservationsView(model : Model) : View() {
         val pastColor = if (state == "Past") primaryGreenColor else secondaryGreenColor
         val cancelledColor = if (state == "Cancelled") primaryGreenColor else secondaryGreenColor
         // made on every redraw so the picked tab takes the list colour and the others go lighter
-        // see [18] in Citation.md
+        // see [18.a] in Citation.md
         val tabs = listOf(
             Tab(name = "Active", color = activeColor, option = {state = "Active"}),
             Tab(name = "Past", color = pastColor, option = {state = "Past"}),

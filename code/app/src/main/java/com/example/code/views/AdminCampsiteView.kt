@@ -20,19 +20,56 @@ import com.example.code.controllers.AdminCampsiteRow
 import com.example.code.controllers.AdminController
 import com.example.code.model.Campsite
 
+/**
+ * Displays the admin's campsite management screen.
+ *
+ * This view loads campsite information through [AdminController], displays
+ * campsite details, supports searching by campsite name, location, or owner
+ * name, and allows an administrator to open or delete a campsite.
+ *
+ * The view maintains observable state for the campsite rows, loading status,
+ * and the campsite currently awaiting deletion confirmation.
+ *
+ * @param model The model used by [AdminController] to retrieve and manage
+ * campsite data.
+ */
 class AdminCampsiteView(model: Model): AdminListView() {
     private val controller = AdminController(model)
     private val rows = mutableStateListOf<AdminCampsiteRow>()
     private var loading by mutableStateOf(true)
     private var pendingDelete by mutableStateOf<AdminCampsiteRow?>(null)
 
+    /**
+     * Composes and displays the administrator's campsite list.
+     *
+     * When the screen first enters composition, it loads all campsites through
+     * the controller and updates the observable list when the results arrive.
+     * While the data is being retrieved, the loading state remains true.
+     *
+     * If a campsite has been selected for deletion, a confirmation dialog is
+     * displayed. Confirming the deletion calls the controller. On success,
+     * the campsite is removed from the displayed list and a success message
+     * is shown. If deletion fails, an error message is displayed instead.
+     *
+     * The search field filters the campsite list by campsite name, location,
+     * or owner name, without regard to letter casing. The filtered results
+     * are passed to [AdminScreen], where each campsite is displayed with
+     * its name, location, owner, maximum occupancy, nightly price, and rating.
+     *
+     * Selecting a campsite opens its details screen. Selecting its delete
+     * action sets it as the pending campsite and displays the confirmation
+     * dialog.
+     *
+     * @param navController The navigation controller used to open the
+     * selected campsite's details screen.
+     */
     @Composable
     fun ShowScreen(navController: NavController) {
         val context = LocalContext.current
         val search = remember { TextFieldState() }
 
         LaunchedEffect(Unit) {
-            loading =true
+            loading = true
             controller.loadCampsites { list ->
                 rows.clear()
                 rows.addAll(list)
@@ -43,8 +80,8 @@ class AdminCampsiteView(model: Model): AdminListView() {
         pendingDelete?.let { row ->
             ConfirmDeleteDialog(
                 title = "Remove the Campsite?",
-                message = "${row.campsite.name} will be removed with its availability, ratings, images and lottery. "+
-                "Anyone with an active reservation there is told it was cancelled.",
+                message = "${row.campsite.name} will be removed with its availability, ratings, images and lottery. " +
+                        "Anyone with an active reservation there is told it was cancelled.",
                 onConfirm = {
                     pendingDelete = null
                     controller.deleteCampsite(row) { ok, error ->
@@ -92,5 +129,4 @@ class AdminCampsiteView(model: Model): AdminListView() {
             }
         }
     }
-
 }

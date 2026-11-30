@@ -36,7 +36,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 // small pieces the reservation cards and the reserve screen share so they all look the same
-// see [16] in Citation.md
+// see [16.a] in Citation.md
 
 private val pillBackground = Color(0xfff7f2fa)
 private val pillText = Color(0xFF6750A4)

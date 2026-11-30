@@ -6,7 +6,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// see [25] in Citation.md
+// see [25.a] in Citation.md
 /**
  * tests the rules for an admin also being a campsite owner or entrant (US 03.11.01)
  * saving the roles goes to firestore so thats tested in the app

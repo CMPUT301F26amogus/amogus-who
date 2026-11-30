@@ -18,7 +18,7 @@ class OwnerEditCampsiteController (
     /**
      * saves changes to a campsite
      *
-     * the photo is changed after the rest saves, see [32] in Citation.md
+     * the photo is changed after the rest saves, see [32.a] in Citation.md
      *
      * @param newPhoto a photo the owner picked to replace the current one, or null to leave it
      * @param removePhoto true if the owner took the photo off
@@ -59,7 +59,7 @@ class OwnerEditCampsiteController (
     fun onAddCampsite (navController: NavController,campName: String, location: String, desc: String, maxOcc: Int,
                        price: Double, availability: AvailabilitySchedule, rules: String = "", photo: Uri? = null,
                        onResult: (Boolean, String?) -> Unit) {
-        // the id is picked first so the photo can go with the campsite once its saved, see [32] in Citation.md
+        // the id is picked first so the photo can go with the campsite once its saved, see [32.a] in Citation.md
         val campsiteId = model.newCampsiteId()
         model.createCampsite(campName, location, desc, maxOcc, price, availability, rules, campsiteId) { success ->
             if (!success) {
@@ -73,7 +73,7 @@ class OwnerEditCampsiteController (
         }
     }
 
-    // see [32] in Citation.md
+    // see [32.a] in Citation.md
     // uploads or removes the photo if the owner changed it, then says what went wrong or null if it worked
     private fun savePhoto(campsiteId: String, newPhoto: Uri?, removePhoto: Boolean, onDone: (String?) -> Unit) {
         when {
@@ -87,7 +87,7 @@ class OwnerEditCampsiteController (
         }
     }
 
-    // see [32] in Citation.md
+    // see [32.a] in Citation.md
     /**
      * what photo the add or edit screen should show
      *
@@ -104,7 +104,7 @@ class OwnerEditCampsiteController (
 
     private val dateInput = DateInput()
 
-    // see [28] in Citation.md
+    // see [28.a] in Citation.md
     /**
      * checks the bookings open and end boxes before saving
      *

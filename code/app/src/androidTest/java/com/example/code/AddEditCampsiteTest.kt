@@ -48,7 +48,7 @@ class AddEditCampsiteTest {
         assertEquals("6", aView.maxGuests)
     }
 
-    // see [28] in Citation.md
+    // see [28.a] in Citation.md
     // editing puts the saved booking period back in the date boxes as digits like they take (US 02.04.04)
     @Test
     fun tempCampsite_loadsBookingPeriod() {

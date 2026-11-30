@@ -41,7 +41,7 @@ class OwnerCampsiteListView(private val model: Model) : View() {
    val controller = OwnerCampsiteListController(model)
     // modify to pull real list from model
 
-    // state so the list shows up when it finishes loading even if the screen is already open, see [32] in Citation.md
+    // state so the list shows up when it finishes loading even if the screen is already open, see [32.a] in Citation.md
     // campsites count as equal when their ids match so a reload with a new photo or name would look unchanged,
     // never equal makes every reload redraw
     var campsites : List<Campsite> by mutableStateOf(emptyList(), neverEqualPolicy())
@@ -60,7 +60,7 @@ class OwnerCampsiteListView(private val model: Model) : View() {
      */
     @Composable
     fun ShowScreen(navController: NavController) {
-        // loads again each time it opens so a campsite just added or given a photo shows, see [32] in Citation.md
+        // loads again each time it opens so a campsite just added or given a photo shows, see [32.a] in Citation.md
         LaunchedEffect(Unit) { update(model) }
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -104,7 +104,7 @@ class OwnerCampsiteListView(private val model: Model) : View() {
                             colourTitleText = primaryGreenTextColor,
                             colourActionText = secondaryPurple,
                             tag = "Card",
-                            imageUrl = c.imageUrl, // see [32] in Citation.md
+                            imageUrl = c.imageUrl, // see [32.a] in Citation.md
                         ).Draw()
                     }
                     item {

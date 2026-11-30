@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 
-// see [22] in Citation.md
+// see [22.a] in Citation.md
 /**
  * tests the searching filtering and grouping the notification logs screen uses (US 03.08.01)
  * loading the log goes to firestore so thats tested in the app

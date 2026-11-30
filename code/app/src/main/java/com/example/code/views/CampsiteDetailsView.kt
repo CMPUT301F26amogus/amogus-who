@@ -54,7 +54,7 @@ import com.example.code.model.Lottery
 
 class CampsiteDetailsView(M:Model): View() {
     // everything the screen shows is state so it redraws when update or a load changes it
-    // never equal so opening a campsite again after editing it shows the new photo and details, see [32] in Citation.md
+    // never equal so opening a campsite again after editing it shows the new photo and details, see [32.a] in Citation.md
     // campsites count as equal when their ids match so it wouldnt redraw otherwise
     var campsiteToView by mutableStateOf<Campsite?>(null, neverEqualPolicy())
     // the campsite's lotteries that can be joined, plus any the user is waiting in (see lotteriesToShow)
@@ -183,7 +183,7 @@ class CampsiteDetailsView(M:Model): View() {
                         .padding(vertical = 16.dp, horizontal = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    // see [32] in Citation.md
+                    // see [32.a] in Citation.md
                     // the campsites photo across the top when it has one (US 02.01.02)
                     campsite.imageUrl?.takeIf { it.isNotBlank() }?.let { url ->
                         CampsitePhoto(

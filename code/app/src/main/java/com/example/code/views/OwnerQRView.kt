@@ -32,11 +32,42 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.width
 
+/**
+ * Displays QR codes for campsites owned by the current user.
+ *
+ * This view allows a campsite owner to:
+ * - Load and view their registered campsites.
+ * - Select a campsite to display its QR code.
+ * - Share the generated QR code with others.
+ *
+ * The [QrController] handles campsite retrieval, QR code generation,
+ * and sharing functionality.
+ *
+ * @param model The application's [Model], used by the controller to
+ * retrieve the current user's campsites.
+ */
 class OwnerQRView(model: Model): View() {
     private val controller = QrController(model)
     private val campsites = mutableStateListOf<Campsite>()
     private var loading by mutableStateOf(true)
 
+    /**
+     * Displays the QR code screen for the current campsite owner.
+     *
+     * When the screen is first displayed, it loads the campsites
+     * belonging to the current user. The owner can select a campsite
+     * from the displayed list to generate and view its QR code.
+     *
+     * While campsites are being retrieved, a loading message is shown.
+     * If the owner has no registered campsites, an appropriate message
+     * is displayed instead.
+     *
+     * Once a campsite is selected, its QR code is generated and displayed.
+     * The owner can then use the Share button to share the QR code.
+     *
+     * @param navController The navigation controller used by the
+     * footer to navigate between application screens.
+     */
     @Composable
     fun ShowScreen(navController: NavController) {
         val context = LocalContext.current
@@ -44,7 +75,7 @@ class OwnerQRView(model: Model): View() {
 
         LaunchedEffect(Unit) {
             loading = true
-            controller.loadMyCampsite { list->
+            controller.loadMyCampsite { list ->
                 campsites.clear()
                 campsites.addAll(list)
                 loading = false

@@ -94,7 +94,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
             parkName = tempCampsite.location
             maxGuests = tempCampsite.maxOccupancy.toString()
             pricePerNight = tempCampsite.pricePerNight.toString()
-            // the saved booking period goes back in the boxes so editing shows it, see [28] in Citation.md
+            // the saved booking period goes back in the boxes so editing shows it, see [28.a] in Citation.md
             bookingPeriodStart = controller.toDateField(tempCampsite.availability.openNights.getOrNull(0))
             bookingPeriodEnd = controller.toDateField(tempCampsite.availability.openNights.getOrNull(1))
             headerName = "Edit Campsite"
@@ -130,7 +130,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
         val bookingPeriodStartState = rememberTextFieldState(bookingPeriodStart)
         val bookingPeriodEndState = rememberTextFieldState(bookingPeriodEnd)
 
-        // see [32] in Citation.md
+        // see [32.a] in Citation.md
         // a photo the owner picked that isnt saved yet, and whether they took the saved one off
         // both only change the campsite when they press Save Changes
         var pickedPhoto by remember { mutableStateOf<Uri?>(null) }
@@ -158,7 +158,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                 .weight(1f).background(secondaryGreenColor)
                     .verticalScroll(rememberScrollState())
             ) {
-                // see [32] in Citation.md
+                // see [32.a] in Citation.md
                 // the campsites photo, optional (US 02.01.02)
                 Row(
                     modifier = Modifier.fillMaxWidth()
@@ -347,7 +347,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                                 Toast.makeText(context, "Enter a valid price per night", Toast.LENGTH_SHORT).show()
                                 return@Button
                             }
-                            // see [28] in Citation.md
+                            // see [28.a] in Citation.md
                             // without a booking period lottery winners have no dates to pick
                             val bookingOpen = bookingPeriodStartState.text.toString()
                             val bookingEnd = bookingPeriodEndState.text.toString()
@@ -370,7 +370,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                                         "pricePerNight" to pricePerNight,
                                         "availability.openNights" to bookingPeriod,
                                     ),
-                                    newPhoto = pickedPhoto, // see [32] in Citation.md
+                                    newPhoto = pickedPhoto, // see [32.a] in Citation.md
                                     removePhoto = photoRemoved,
                                 ) { success, error ->
                                     if (success) {
@@ -385,7 +385,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                                     // the Bookings Open/End boxes saved as YYYY-MM-DD so search and lottery winners can use them
                                     AvailabilitySchedule(bookingPeriod, emptyList()),
                                     rulesAndPolicy,
-                                    photo = pickedPhoto, // see [32] in Citation.md
+                                    photo = pickedPhoto, // see [32.a] in Citation.md
                                 ) { success, photoError ->
                                     val message = when {
                                         !success -> "Could not register the campsite"

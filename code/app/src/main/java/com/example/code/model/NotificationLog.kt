@@ -2,7 +2,7 @@ package com.example.code.model
 
 import java.time.LocalDateTime
 
-// see [22] in Citation.md
+// see [22.a] in Citation.md
 /**
  * one row of the admins notification log (US 03.08.01)
  *

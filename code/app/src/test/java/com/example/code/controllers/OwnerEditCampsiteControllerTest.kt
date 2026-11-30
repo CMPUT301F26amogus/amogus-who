@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.LocalDate
 
-// see [28] in Citation.md
+// see [28.a] in Citation.md
 /**
  * tests checking and saving the booking period on the add and edit campsite screen (US 02.04.04)
  * saving goes to firestore so thats tested in the app
@@ -68,7 +68,7 @@ class OwnerEditCampsiteControllerTest {
         assertEquals("", controller.toDateField(null))
     }
 
-    // see [32] in Citation.md
+    // see [32.a] in Citation.md
     @Test
     fun pickedPhotoShowsOverTheSavedOne() {
         assertEquals("picked", controller.photoToShow("picked", removed = false, saved = "https://saved"))

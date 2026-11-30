@@ -66,7 +66,7 @@ class AdminBrowseProfilesView (private val model : Model) : View(){
     var entrantProfiles = mutableStateListOf<User>()
 
 
-    // see [29] in Citation.md
+    // see [29.a] in Citation.md
     // each list is cleared when its answer comes back so loading twice in a row cant show anyone twice
     override fun update(model: Model) {
         model.getAllUsers(Role.OWNER) {
@@ -81,7 +81,7 @@ class AdminBrowseProfilesView (private val model : Model) : View(){
 
     @Composable
     fun ShowScreen(navController: NavController) {
-        // see [29] in Citation.md
+        // see [29.a] in Citation.md
         // loads the profiles every time the screen opens so deleted ones are gone
         LaunchedEffect(Unit) { update(model) }
         var state by remember { mutableStateOf("Campers") }
@@ -92,9 +92,9 @@ class AdminBrowseProfilesView (private val model : Model) : View(){
         /**whether the list of profiles is shown or a single one*/
         var showList by remember {mutableStateOf(true)}
         /**that single profile to display, (with default profile)*/
-        // remembered so the picked profile survives the redraw that opens its details, see [29] in Citation.md
+        // remembered so the picked profile survives the redraw that opens its details, see [29.a] in Citation.md
         var profileToDisplay by remember { mutableStateOf(User()) }
-        // the picture on the details page, state so it goes away as soon as its removed, see [31] in Citation.md
+        // the picture on the details page, state so it goes away as soon as its removed, see [31.a] in Citation.md
         var detailsPicture by remember { mutableStateOf<String?>(null) }
         /**message feedback about button presses*/
         var message by remember {mutableStateOf("")}
@@ -130,7 +130,7 @@ class AdminBrowseProfilesView (private val model : Model) : View(){
                                 user = user,
                                 onResult = { result ->
                                     message = result
-                                    update(model) // see [29] in Citation.md
+                                    update(model) // see [29.a] in Citation.md
                                 }
                             )
                         }
@@ -146,7 +146,7 @@ class AdminBrowseProfilesView (private val model : Model) : View(){
                                 onResult = { result ->
                                     message = result
                                     showList = true
-                                    update(model) // see [29] in Citation.md
+                                    update(model) // see [29.a] in Citation.md
                                 }
                             )
                         },
@@ -155,7 +155,7 @@ class AdminBrowseProfilesView (private val model : Model) : View(){
                                 user = profileToDisplay,
                                 onResult = { result ->
                                     message = result
-                                    // the controller clears the link once its removed, see [31] in Citation.md
+                                    // the controller clears the link once its removed, see [31.a] in Citation.md
                                     detailsPicture = profileToDisplay.profileImageUrl
                                     update(model)
                                 }
@@ -173,7 +173,7 @@ class AdminBrowseProfilesView (private val model : Model) : View(){
                                 navController = navController
                             )
                         },
-                        isOwner = controller.isOwner(profileToDisplay), // see [29] in Citation.md
+                        isOwner = controller.isOwner(profileToDisplay), // see [29.a] in Citation.md
                         onBack = {showList = true}
                     )
                 }
@@ -222,7 +222,7 @@ class AdminBrowseProfilesView (private val model : Model) : View(){
                     modifier = Modifier
                         .padding(top = 20.dp)
                         .fillMaxWidth()
-                        .testTag("profileList"), // see [29] in Citation.md
+                        .testTag("profileList"), // see [29.a] in Citation.md
                     verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
                     items( if (state == "Campers") {entrantProfiles} else {ownerProfiles}) { profile ->
@@ -231,9 +231,9 @@ class AdminBrowseProfilesView (private val model : Model) : View(){
                             email = profile.email?:"",
                             phoneNumber = profile.phone?:"",
                             profilePic = {
-                                ProfilePicture(profile, 69) // see [31] in Citation.md
+                                ProfilePicture(profile, 69) // see [31.a] in Citation.md
                             },
-                            tag = "ProfileCard-${profile.deviceId}", // see [29] in Citation.md
+                            tag = "ProfileCard-${profile.deviceId}", // see [29.a] in Citation.md
                             onRemove = {onRemove(profile)},
                             onDetails = {onDetails(profile)},
                             showButtons = true
@@ -267,7 +267,7 @@ class AdminBrowseProfilesView (private val model : Model) : View(){
         onCampsiteDetail: (campsite: Campsite) -> Unit,
         onBack: () -> Unit
     ) {
-        // see [29] in Citation.md
+        // see [29.a] in Citation.md
         // the owners campsites load once per profile, a callback cant add items to the list while its being drawn
         var campsites by remember(user.deviceId) { mutableStateOf<List<Campsite>>(emptyList()) }
         LaunchedEffect(user.deviceId) {
@@ -290,7 +290,7 @@ class AdminBrowseProfilesView (private val model : Model) : View(){
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                ProfilePicture(user, 120, pictureUrl) // see [31] in Citation.md
+                ProfilePicture(user, 120, pictureUrl) // see [31.a] in Citation.md
                 /**User Name*/
                 Text(
                     text = user.name,
@@ -475,7 +475,7 @@ class AdminBrowseProfilesView (private val model : Model) : View(){
         }
     }
 
-    // see [31] in Citation.md
+    // see [31.a] in Citation.md
     /**
      * someones profile picture in a circle, or the first letter of their name if they dont have one
      *

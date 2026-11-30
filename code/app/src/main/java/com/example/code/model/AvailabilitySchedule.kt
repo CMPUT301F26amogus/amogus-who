@@ -19,7 +19,7 @@ class AvailabilitySchedule(
     val bookings: List<DateRange> = emptyList(),
 ) {
 
-    // see [14] in Citation.md
+    // see [14.a] in Citation.md
     /**
      * the stays that can still be booked (US 01.04.01)
      *
@@ -60,7 +60,7 @@ class AvailabilitySchedule(
         return free
     }
 
-    // see [27] in Citation.md
+    // see [27.a] in Citation.md
     /**
      * checks if the owner set an open period, older campsites and ones with the boxes left blank dont have one
      *
@@ -72,7 +72,7 @@ class AvailabilitySchedule(
             dateInput.toLocalDate(openNights.getOrNull(1) ?: "") != null
     }
 
-    // see [14] in Citation.md
+    // see [14.a] in Citation.md
     /**
      * checks if a whole stay fits inside one of the [freeStays]
      *

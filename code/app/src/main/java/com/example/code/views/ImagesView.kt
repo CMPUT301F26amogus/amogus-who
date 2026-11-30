@@ -59,7 +59,7 @@ import com.example.code.ui.theme.CodeTheme
 import java.time.LocalDate
 import java.time.ZoneId
 
-// see [26] in Citation.md
+// see [26.a] in Citation.md
 /**
  * the admins screen for browsing every uploaded picture (US 03.06.01) and removing them (US 03.03.01)
  *

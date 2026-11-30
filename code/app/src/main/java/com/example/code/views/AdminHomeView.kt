@@ -15,11 +15,11 @@ class AdminHomeView : HomeView() {
     override val footerTextColor = adminFooterTextColor
     override val footerButtonColor = adminFooterButtonColor
     override val options = mutableStateListOf(
-        Option("Browse Profiles", Routes.ADMIN_PROFILES), // see [29] in Citation.md
+        Option("Browse Profiles", Routes.BROWSE_PROFILES),
         Option("Browse Campsites", Routes.ADMIN_CAMPSITES),
-        Option("Browse Images", Routes.IMAGES), // see [26] in Citation.md
+        Option("Browse Images", Routes.IMAGES), // see [26.a] in Citation.md
         Option("Browse Ratings", Routes.ADMIN_RATINGS),
-        Option("Notification Logs", Routes.NOTIFICATION_LOGS), // see [22] in Citation.md
+        Option("Notification Logs", Routes.NOTIFICATION_LOGS), // see [22.a] in Citation.md
         Option("Message Logs", Routes.MESSAGE_LOGS), // US 03.12.01
         Option("View as Camper", Routes.ENTRANT_HOME),
         Option("View as Owner", Routes.OWNER_HOME),

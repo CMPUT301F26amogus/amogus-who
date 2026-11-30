@@ -368,7 +368,7 @@ open class EntrantCampsiteCard(
     colourTitleText: Color,
     colourActionText: Color,
     tag: String,
-    imageUrl: String? = null, // see [32] in Citation.md
+    imageUrl: String? = null, // see [32.a] in Citation.md
     private val extraCompose: @Composable () -> Unit = {}                                               // nat[14]
 ) : CampsiteCard(
     title = title,
@@ -407,7 +407,7 @@ open class EntrantCampsiteCard(
     colourTitleText = colourTitleText,
     colourActionText = colourActionText,
     tag = tag,
-    imageUrl = imageUrl, // see [32] in Citation.md
+    imageUrl = imageUrl, // see [32.a] in Citation.md
 ) {                                                                                                     // nat[14]
     @Composable                                                                                         // nat[14]
     override fun DrawActionButtons() {                                                                  // nat[14]
@@ -451,7 +451,7 @@ open class OwnerCampsiteCard(
     colourTitleText: Color,
     colourActionText: Color,
     tag: String,
-    imageUrl: String? = null, // see [32] in Citation.md
+    imageUrl: String? = null, // see [32.a] in Citation.md
 ) : CampsiteCard(
     title = title,
     subtitle = subtitle,
@@ -482,7 +482,7 @@ open class OwnerCampsiteCard(
     colourTitleText = colourTitleText,
     colourActionText = colourActionText,
     tag = tag,
-    imageUrl = imageUrl, // see [32] in Citation.md
+    imageUrl = imageUrl, // see [32.a] in Citation.md
 )  //  end of owner campsite card
 
 
@@ -513,14 +513,14 @@ open class CampsiteCard(
     val colourTitleText: Color,
     val colourActionText: Color,
     tag: String,
-    val imageUrl: String? = null, // see [32] in Citation.md
+    val imageUrl: String? = null, // see [32.a] in Citation.md
 ) : ViewCard(
     title = title,
     colourPrimary = colourPrimary,
     colourSecondary = colourSecondary,
     tag = tag
 ) {
-    // see [32] in Citation.md
+    // see [32.a] in Citation.md
     // the photo goes across the top of the card above the name when the campsite has one
     @Composable
     override fun HeaderRow() {
@@ -825,7 +825,7 @@ open class LongDetail (text: String, color: Color, tag: String): QuickDetail(tex
 }
 
 
-// see [32] in Citation.md
+// see [32.a] in Citation.md
 /**
  * a campsites photo cropped to fill the space its given
  *

@@ -56,7 +56,7 @@ class EntrantIntegrationTests {
 
     // signs this device in as an entrant then puts its real profile back after
     // runs before the compose rule because the app picks which home to show as soon as it opens
-    // see [20] in Citation.md
+    // see [20.a] in Citation.md
     @get:Rule(order = 0)
     val signInAsEntrant = object : ExternalResource() {
         private var savedUser: Map<String, Any>? = null
@@ -98,7 +98,7 @@ class EntrantIntegrationTests {
             .onNodeWithTag("Header: Messages")
             .assertExists()
     }
-    // see [21] in Citation.md
+    // see [21.a] in Citation.md
     @Test
     fun entrant_navigate_to_search() {
         // navigate to search, the home has a search row and a search pill both tagged Search so take the first
@@ -126,7 +126,7 @@ class EntrantIntegrationTests {
         it.config.getOrNull(SemanticsProperties.TestTag)?.endsWith("Card") == true
     }
 
-    // see [21] in Citation.md
+    // see [21.a] in Citation.md
     @Test
     fun assert_test_results_show() {
         entrant_navigate_to_search()
@@ -198,7 +198,7 @@ class EntrantIntegrationTests {
     @Test
     fun entrant_navigate_to_notifications() {
         // navigate to notifications, the bell is labelled by its content description not a tag
-        // see [21] in Citation.md
+        // see [21.a] in Citation.md
         composeTestRule
             .onNodeWithContentDescription("Notifications")
             .performClick()

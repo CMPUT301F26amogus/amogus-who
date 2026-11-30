@@ -11,7 +11,7 @@ import android.provider.MediaStore
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 
-// see [32] in Citation.md
+// see [32.a] in Citation.md
 /**
  * stands in for androids photo picker so a test can pick a photo without tapping through the system screen
  *

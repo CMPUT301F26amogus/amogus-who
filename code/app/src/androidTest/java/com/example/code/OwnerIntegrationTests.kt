@@ -135,7 +135,7 @@ class OwnerIntegrationTests {
     @Test
     fun owner_navigate_to_notifications() {
         // navigate to notifications, the bell is labelled by its content description not a tag
-        // see [21] in Citation.md
+        // see [21.a] in Citation.md
         composeTestRule
             .onNodeWithContentDescription("Notifications")
             .performClick()

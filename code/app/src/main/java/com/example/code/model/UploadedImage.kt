@@ -1,6 +1,6 @@
 package com.example.code.model
 
-// see [23] and [26] in Citation.md
+// see [23.a] and [26.a] in Citation.md
 /**
  * one picture someone put in the app so an admin can browse it and remove it (US 03.03.01 03.06.01)
  *
