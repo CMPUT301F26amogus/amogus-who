@@ -61,9 +61,9 @@ class EntrantCampsitesInLotteryView (M: Model) : SearchResultsView(M) {
                     campsite.location,
                     campsite.maxOccupancy.toString(),
                     if (campsite.averageRating != null)
-                    {campsite.averageRating.toString()}
-                    else
-                    {"0.00"},
+                            {campsite.ratingText}
+                        else
+                            {"0.00"},
                     {controller.onDetails(campsite.id, navController)},
                     primaryGreenTextColor,
                     light,

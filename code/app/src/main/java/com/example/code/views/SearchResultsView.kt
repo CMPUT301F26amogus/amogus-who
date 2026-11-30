@@ -101,9 +101,9 @@ open class SearchResultsView(M:Model): View() {
                     campsite.location,
                     campsite.maxOccupancy.toString(),
                     if (campsite.averageRating != null)
-                    {campsite.averageRating.toString()}
-                    else
-                    {"0.00"},
+                            {campsite.ratingText}
+                        else
+                            {"0.00"},
                     {controller.viewCampsite(campsite.id, navController)},
                     primaryGreenTextColor,
                     light,
