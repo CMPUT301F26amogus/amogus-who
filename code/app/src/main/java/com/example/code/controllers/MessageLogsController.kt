@@ -26,6 +26,19 @@ class MessageLogsController(private val model: Model) {
     }
 
     /**
+     * what the search bar starts with, eg a users name when the admin came from their profile details
+     *
+     * it only applies once, after that the logs open blank again
+     *
+     * @return the search to start with, blank for none
+     */
+    fun startingSearch(): String {
+        val search = model.messageLogsSearch
+        model.messageLogsSearch = ""
+        return search
+    }
+
+    /**
      * keeps the logs that match what was typed in the search bar
      *
      * @param logs every log row

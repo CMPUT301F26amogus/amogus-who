@@ -8,9 +8,7 @@ plugins {
 android {
     namespace = "com.example.code"
     compileSdk {
-        version = release(37) {
-            minorApiLevel = 1
-        }
+        version = release(37)
     }
 
     defaultConfig {
@@ -42,8 +40,6 @@ android {
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.foundation)
-    implementation(libs.androidx.compose.runtime)
-    implementation(libs.androidx.foundation)
     implementation(libs.androidx.material3)
     implementation(libs.material3)
     implementation("com.google.firebase:firebase-storage")
