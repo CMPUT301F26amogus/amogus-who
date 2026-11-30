@@ -8,7 +8,7 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-// see [36] in Citation.md
+// see [26.a] in Citation.md
 /**
  * tests the tabs search order and labels the admin images screen uses (US 03.06.01)
  * loading and removing pictures goes to firebase so thats tested in the app

@@ -44,9 +44,7 @@ class Lottery(
     val waitlist: List<WaitlistEntry> = emptyList(),     // nat[17]
     var pendingCampsiteIds: List<String> = emptyList(),  // nat[17]
 ) {
-    //Methods are created using Claude Sonnet 5.5
-    // Prompt: "I think we need functions to do the syntax checking on the temporary constructor variables? I think they should all be dates in the format: YYYY-MM-DD, which is of type LocalDate, maybe use the LocalDate type to do operations and checks on them but turn them back into strings for storage because firebase doesnt support LocalDate"
-    // 2026-11-24
+    // [10.h]
 
     /** first day of registration like 2027-05-01 and it only changes through [setRegistrationPeriod] */
     var registrationStart: String = registrationStart.trim()
@@ -165,7 +163,7 @@ class Lottery(
     fun bookingOpenOn(date: LocalDate = LocalDate.now()): Boolean =
         isWithin(bookingStart, bookingEnd, date)
 
-    // see [19] in Citation.md
+    // see [14.a] in Citation.md
     /**
      * finds an entrants spot on the waitlist eg to see if they won
      *
@@ -176,7 +174,7 @@ class Lottery(
      */
     fun entryFor(deviceId: String): WaitlistEntry? = waitlist.firstOrNull { it.deviceId == deviceId }
 
-    // see [19] in Citation.md
+    // see [14.a] in Citation.md
     /**
      * checks if an entrant won and hasnt reserved or declined yet (US 01.04.03)
      *
@@ -192,7 +190,7 @@ class Lottery(
         else -> "Only lottery winners can do that"
     }
 
-    // see [19] in Citation.md
+    // see [14.a] in Citation.md
     /**
      * checks if a winner can reserve on a day (US 01.04.01 01.04.02)
      *

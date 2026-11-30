@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,7 +54,9 @@ import com.example.code.model.Lottery
 
 class CampsiteDetailsView(M:Model): View() {
     // everything the screen shows is state so it redraws when update or a load changes it
-    var campsiteToView by mutableStateOf<Campsite?>(null)
+    // never equal so opening a campsite again after editing it shows the new photo and details, see [32.a] in Citation.md
+    // campsites count as equal when their ids match so it wouldnt redraw otherwise
+    var campsiteToView by mutableStateOf<Campsite?>(null, neverEqualPolicy())
     // the campsite's lotteries that can be joined, plus any the user is waiting in (see lotteriesToShow)
     var lotteryList by mutableStateOf<List<Lottery>>(emptyList())
     val controller = CampsiteDetailsController(M)
@@ -180,6 +183,19 @@ class CampsiteDetailsView(M:Model): View() {
                         .padding(vertical = 16.dp, horizontal = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    // see [32.a] in Citation.md
+                    // the campsites photo across the top when it has one (US 02.01.02)
+                    campsite.imageUrl?.takeIf { it.isNotBlank() }?.let { url ->
+                        CampsitePhoto(
+                            photo = url,
+                            name = campsite.name,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .testTag("campsiteDetailsPhoto"),
+                        )
+                    }
                     //main screen here
                     Row(modifier = Modifier
                         .height(180.dp),
