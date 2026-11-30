@@ -3,8 +3,12 @@ package com.example.code.controllers
 import Model
 import androidx.navigation.NavController
 import com.example.code.model.Campsite
+import com.example.code.model.EntryStatus
 import com.example.code.model.Lottery
 import com.example.code.Routes
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 class EntrantLotteriesController(
     private val model : Model
@@ -71,4 +75,59 @@ class EntrantLotteriesController(
             }
         }
     }
+
+    // see [39.a] in Citation.md
+    /**
+     * what the chip on a lottery card says about where the camper stands
+     *
+     * @param status their entry in the lottery, null if it couldnt be found
+     * @param lottery the lottery
+     * @param today the day to compare against so tests can pick one
+     * @return eg You won!, On the waitlist, Waiting for the draw, Reserved, Declined or Not picked
+     */
+    fun statusText(status: EntryStatus?, lottery: Lottery, today: LocalDate = LocalDate.now()): String = when (status) {
+        EntryStatus.SELECTED -> "You won!"
+        EntryStatus.RESERVED -> "Reserved"
+        EntryStatus.DECLINED -> "Declined"
+        EntryStatus.NOT_SELECTED -> "Not picked"
+        EntryStatus.WAITING, null ->
+            if (lottery.registrationEndedOn(today)) "Waiting for the draw" else "On the waitlist"
+    }
+
+    // see [39.a] in Citation.md
+    /**
+     * when the winners get picked, the day registration ends
+     *
+     * @param lottery the lottery
+     * @param today the day to compare against so tests can pick one
+     * @return eg Draws Dec 5, 2026 or Drawn Dec 5, 2026, blank if the lottery has no registration period
+     */
+    fun drawText(lottery: Lottery, today: LocalDate = LocalDate.now()): String {
+        val day = runCatching { LocalDate.parse(lottery.registrationEnd) }.getOrNull() ?: return ""
+        val shown = day.format(DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US))
+        return if (day.isAfter(today)) "Draws $shown" else "Drawn $shown"
+    }
+
+    // see [39.a] in Citation.md
+    /**
+     * orders the lotteries the camper can still act on, wins first then the soonest draw
+     *
+     * @param lotteries the lotteries theyre waiting on or won
+     * @param statuses their entry status in each by lottery id
+     * @return the lotteries in the order the cards show
+     */
+    fun currentOrder(lotteries: List<Lottery>, statuses: Map<String, EntryStatus>): List<Lottery> =
+        lotteries.sortedWith(
+            compareBy<Lottery> { statuses[it.id] != EntryStatus.SELECTED }.thenBy { it.registrationEnd }
+        )
+
+    // see [39.a] in Citation.md
+    /**
+     * orders the lotteries that are over, the latest stay first
+     *
+     * @param lotteries lotteries they reserved, declined or werent picked in
+     * @return the lotteries in the order the cards show
+     */
+    fun previousOrder(lotteries: List<Lottery>): List<Lottery> =
+        lotteries.sortedByDescending { it.bookingStart }
 }
