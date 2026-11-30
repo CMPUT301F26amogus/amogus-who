@@ -113,6 +113,7 @@ class LotteriesView(M: Model): View() {
             Tab(name = "Current", color = entrantFooterBackgroundColor, option = {state="Current"}),
             Tab(name = "Previous", color = secondaryGreenColor, option = {state="Previous"}),
         )
+        var message by remember { mutableStateOf("") }
         Column() {
             Row() {
                 Header(
@@ -127,7 +128,13 @@ class LotteriesView(M: Model): View() {
             if (state=="Current") {
                 Row(modifier = Modifier
                     .weight(1f)
-                    .background(entrantFooterBackgroundColor)) {
+                    .background(entrantFooterBackgroundColor)
+                ) {
+                    Text(
+                        text = message,
+                        fontSize = 12.sp,
+                        color = primaryGreenTextColor
+                    )
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxSize()
@@ -161,7 +168,16 @@ class LotteriesView(M: Model): View() {
                                     {}
                                 },
                                 onCancel = {
-                                    controller.cancelLottery(lottery)
+                                    if (!won) {
+                                        controller.cancelLottery(lottery) {
+                                            message = it
+                                        }
+                                    } else {
+                                        controller.declineLotteryWin(lottery) {
+                                            message = it
+                                        }
+                                    }
+
                                 },
                                 showAction = won,
                                 showCancel = true,
@@ -178,6 +194,11 @@ class LotteriesView(M: Model): View() {
                 Row(modifier = Modifier
                     .weight(1f)
                     .background(secondaryGreenColor)) {
+                    Text(
+                        text = message,
+                        fontSize = 12.sp,
+                        color = primaryGreenTextColor
+                    )
                     LazyColumn(
                         modifier = Modifier.fillMaxSize()
                             .padding(top = 40.dp),
