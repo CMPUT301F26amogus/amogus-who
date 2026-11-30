@@ -36,6 +36,7 @@ import java.util.concurrent.TimeUnit
  * whatever a test made is deleted afterwards even if it fails partway
  */
 @RunWith(AndroidJUnit4::class)
+// [4.h]
 class DeleteProfileTests {
     private val db = Firebase.firestore
     private val usersRef = db.collection("users")

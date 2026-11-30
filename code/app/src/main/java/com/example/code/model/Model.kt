@@ -520,7 +520,7 @@ open class Model: ModelUpdater<View>{
      *
      * @param onResult true if everything was deleted, false if a step failed
      */
-    fun deleteProfile(onResult: (Boolean) -> Unit = {}) {
+    fun deleteProfile(onResult: (Boolean) -> Unit = {}) { // [4.h]
         if (currentDeviceId.isBlank()) {
             onResult(false)
             return
@@ -2653,8 +2653,8 @@ open class Model: ModelUpdater<View>{
         notifyViews()
     }
 
-    // The following functions are from Google, Gemini, "Implement entrant and owner reservation messaging in Model.kt", 2026-11-26
-    // [1]
+
+    // [1.h]
     /**
      * sends a message from the current entrant to the campsite owner for an active reservation
      *
