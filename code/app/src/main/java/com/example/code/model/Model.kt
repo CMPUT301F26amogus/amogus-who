@@ -621,51 +621,26 @@ open class Model: ModelUpdater<View>{
             return
         }
 
-        //Check ownership and delete in a transaction
-        db.runTransaction { transaction ->
-
-            // Retrieve the campsite
-            val document = transaction.get(campsiteRef.document(campId))
-
-            //Check that the campsite exists
-            if (!document.exists()) {
-                throw Exception("Campsite does not exist.")
+        campsiteRef.document(campId).get()
+            .onSuccessTask { document ->
+                if (!document.exists()) {
+                    throw Exception("Campsite does not exist.")
+                }
+                if (document.getString("ownerId") != deviceId) {
+                    throw Exception("You do not own this campsite")
+                }
+                if (document.getString("id") != campId) {
+                    throw Exception("Campsite ID does not match its document ID")
+                }
+                deleteCampsiteData(campId)
             }
-
-            //Check that the user owns the campsite
-            val ownerId = document.getString("ownerId")
-
-            if (ownerId != deviceId) {
-                throw Exception("You do not own this campsite.")
+            .addOnSuccessListener {
+                notifyViews()
+                onResult(true, null)
             }
-
-            // Check that the stored campsite ID matches
-            // the document ID
-            val storedId = document.getString("id")
-
-            if (storedId != campId) {
-                throw Exception("Campsite ID does not match its document ID.")
+            .addOnFailureListener { exception ->
+                onResult(false, exception.message ?: "Failed to delete campsite")
             }
-
-            //Delete the campsite
-            transaction.delete(campsiteRef.document(campId))
-
-            null
-
-        }.addOnSuccessListener {
-
-            //Deletion successful
-            notifyViews()
-            onResult(true, null)
-
-        }.addOnFailureListener { exception ->
-
-            //Deletion failed
-            onResult(
-                false,
-                exception.message ?: "Failed to delete campsite."
-            )
-        }
     }
 
     /**
@@ -2471,17 +2446,17 @@ open class Model: ModelUpdater<View>{
         addOnFailureListener { onResult(false) }
     }
 
-    fun deleteMyNotifications(): Task<Void> =
+    fun deleteMyNotifications(userId: String = currentDeviceId): Task<Void> =
         deleteQuery(notificationRef.whereEqualTo("entrantId", currentDeviceId))
 
     // takes the user off every waitlist they are on, whatever their entry status
-    fun deleteMyWaitlistEntries(): Task<Void> =
+    fun deleteMyWaitlistEntries(userId: String = currentDeviceId): Task<Void> =
         lotteryRef.whereArrayContains("entrantIds", currentDeviceId).get().onSuccessTask { snapshot ->
-            Tasks.whenAll(snapshot.documents.map { removeFromWaitlist(it.id) })
+            Tasks.whenAll(snapshot.documents.map { removeFromWaitlist(it.id, currentDeviceId) })
         }
 
     // deleting a reservation also frees its dates since getBookedDates only looks at reservations
-    fun deleteMyReservations(): Task<Void> =
+    fun deleteMyReservations(userId: String = currentDeviceId): Task<Void> =
         deleteQuery(reservationRef.whereEqualTo("entrantId", currentDeviceId))
 
     /**
@@ -2503,11 +2478,11 @@ open class Model: ModelUpdater<View>{
     }
 
     // lotteries the user runs, their waitlists are inside them so they go too
-    fun deleteOwnedLotteries(): Task<Void> =
+    fun deleteOwnedLotteries(userId: String = currentDeviceId): Task<Void> =
         deleteQuery(lotteryRef.whereArrayContains("ownerId", currentDeviceId))
 
     // campsites the user owns
-    fun deleteOwnedCampsites(): Task<Void> =
+    fun deleteOwnedCampsites(userId: String = currentDeviceId): Task<Void> =
         campsiteRef.whereEqualTo("ownerId", currentDeviceId).get().onSuccessTask { snapshot ->
             val campsites = snapshot.documents
             Tasks.whenAll(campsites.map { rejectActiveReservationsAt(it.id) })
@@ -2534,6 +2509,60 @@ open class Model: ModelUpdater<View>{
                 batch.commit()
             }
 
+    fun deleteCampsiteData(campsiteId: String): Task<Void> =
+        rejectActiveReservationsAt(campsiteId)                                        // tell people with bookings
+            .onSuccessTask { detachFromLotteries(campsiteId) }                        // lotteries and their waitlists
+            .onSuccessTask { deleteQuery(availabilityRef(campsiteId)) }               // campsites/{id}/availability
+            .onSuccessTask { deleteQuery(ratingsRef(campsiteId)) }                    // campsites/{id}/ratings
+            .onSuccessTask { campsiteRef.document(campsiteId).delete() }
+
+    fun detachFromLotteries(campsiteId: String): Task<Void> =
+        lotteryRef.whereArrayContains("campsiteIds", campsiteId).get().onSuccessTask { snapshot ->
+            val batch = db.batch()
+            val toTell = mutableSetOf<String>()
+            snapshot.documents.forEach { doc ->
+                val ids = (doc.get("campsiteIds") as? List<*>)?.filterIsInstance<String>() ?: emptyList()
+                if (ids.all { it == campsiteId }) {
+                    val lottery = runCatching { doc.toObject(Lottery::class.java) }.getOrNull()
+                    lottery?.waitlist?.filter { it.status == EntryStatus.WAITING }?.forEach { toTell.add(it.deviceId) }
+                    batch.delete(doc.reference)
+                } else {
+                    batch.update(doc.reference, "campsiteIds", FieldValue.arrayRemove(campsiteId))
+                }
+            }
+            // only tell people once the change is saved
+            batch.commit().addOnSuccessListener {
+                toTell.forEach {
+                    notifyUser("A lottery you joined was cancelled because the campsite was removed", it)
+                }
+            }
+        }
+
+    fun removeFromWaitlist(lotteryId: String, userId: String = currentDeviceId): Task<Void> {
+        val lotteryDoc = lotteryRef.document(lotteryId)
+        return db.runTransaction<Void> { transaction ->
+            val snapshot = transaction.get(lotteryDoc)
+            val entries = snapshot.toObject(Lottery::class.java)?.waitlist ?: emptyList()
+            transaction.update(
+                lotteryDoc,
+                "waitlist", entries.filter { it.deviceId != userId },
+                "entrantIds", FieldValue.arrayRemove(userId)
+            )
+            null
+        }
+    }
+
+    fun deleteMyRatings(userId: String = currentDeviceId): Task<Void> =
+        deleteQuery(db.collectionGroup("ratings").whereEqualTo("userId", userId))
+
+    fun deleteUserData(userId: String): Task<Void> =
+        deleteOwnedCampsites(userId)
+            .onSuccessTask { deleteOwnedLotteries(userId) }
+            .onSuccessTask { deleteMyWaitlistEntries(userId) }
+            .onSuccessTask { deleteMyReservations(userId) }
+            .onSuccessTask { deleteMyRatings(userId) }
+            .onSuccessTask { deleteMyNotifications(userId) }
+            .onSuccessTask { usersRef.document(userId).delete() }
 
     //endregion
 
@@ -2702,4 +2731,36 @@ open class Model: ModelUpdater<View>{
 
     //endRegion
 
+    //region admin
+
+    private fun asAdmin(onResult: (Boolean, String?) -> Unit, action: () -> Unit) {
+        getUserObj { user ->
+            if (user?.hasRole(Role.ADMIN) != true) {
+                onResult(false, "Only admins can do that")
+            } else {
+                action()
+            }
+        }
+    }
+
+    private fun Task<Void>.orIgnore(): Task<Void> = continueWithTask { Tasks.forResult<Void>(null) }
+
+    fun adminDeleteCampsite(campId: String, onResult: (Boolean, String?) -> Unit) {
+        if (campId.isBlank()) {
+            onResult(false, "Invalid campsite ID.")
+            return
+        }
+        asAdmin(onResult) {
+            deleteCampsiteData(campId)
+                .addOnSuccessListener {
+                    notifyViews()
+                    onResult(true, null)
+                }
+                .addOnFailureListener { exception ->
+                    onResult(false, exception.message?: "Failed to remove the campsite.")
+                }
+        }
+    }
+
+    //endRegion
 }

@@ -16,7 +16,7 @@ class AdminHomeView : HomeView() {
     override val footerButtonColor = adminFooterButtonColor
     override val options = mutableStateListOf(
         Option("Browse Profiles", ""),
-        Option("Browse Campsites", ""),
+        Option("Browse Campsites", Routes.ADMIN_CAMPSITES),
         Option("Browse Images", ""),
         Option("Browse Ratings", Routes.ADMIN_RATINGS),
         Option("Notification Logs", ""),
