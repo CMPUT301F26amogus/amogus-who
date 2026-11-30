@@ -9,18 +9,11 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Clear
-import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -58,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -77,11 +71,12 @@ import com.example.code.model.EntrantReservation
 import com.example.code.model.Lottery
 
 /**
- * Screen where an entrant picks dates and guests and books the campsite in the model's temp campsite.
+ * Screen where a lottery winner picks dates and guests and books the campsite in the model's temp campsite.
+ * Winning a lottery is the only way to book, so it's opened from a win on the Lotteries screen
+ * and the dates are picked on a calendar of the lottery's booking period that greys out booked days,
+ * see [37.a] in Citation.md. The entrant can also decline the win (US 01.04.01, 01.04.02, 01.04.03).
  * Shows a confirmation with a CSV download once it's booked (US 01.05.01, 01.05.02).
  * If the campsite has rules the entrant has to tick that they agree before booking (US 02.11.01).
- * When it's opened from a lottery win the dates are picked on a calendar that greys out booked days,
- * and the entrant can decline the win (US 01.04.01, 01.04.02, 01.04.03).
  *
  * @param model the app's model
  */
@@ -163,14 +158,19 @@ class ReserveCampsite(model: Model) : View(), InputFieldFunctions {
         )
     }
 
-    // the date fields keep 8 digits like 06122027 so these go between that and a day
-    private fun typedDay(digits: String): LocalDate? =
-        if (digits.length != 8) null
-        else runCatching {
-            LocalDate.of(digits.substring(4).toInt(), digits.substring(0, 2).toInt(), digits.substring(2, 4).toInt())
-        }.getOrNull()
+    // see [36.a] in Citation.md
+    // the lottery calendars day colours, green can be booked and faded red cant
+    private val bookableDayColor = Color(0xff1e8a3a)
+    private val takenDayColor = Color(0xffd99a93)
 
-    private fun typed(day: LocalDate): String = "%02d%02d%04d".format(day.monthValue, day.dayOfMonth, day.year)
+    // a coloured dot and what it means for the calendar key
+    // see [36.a] in Citation.md
+    @Composable
+    private fun CalendarKey(color: Color, label: String) {
+        Box(Modifier.size(12.dp).clip(CircleShape).background(color))
+        Spacer(Modifier.width(5.dp))
+        Text(label, fontSize = 12.sp, color = primaryGreenTextColor)
+    }
 
     // shows 2027-05-01 as 05/01/27 like the reservation cards and leaves anything it cant read as it is
     private fun formatDate(date: String): String =
@@ -192,12 +192,14 @@ class ReserveCampsite(model: Model) : View(), InputFieldFunctions {
     // see [14.a] in Citation.md
     private fun loadAvailableDates(model: Model) {
         val site = campsite
-        if (lottery == null || site == null) {
+        val won = lottery
+        if (won == null || site == null) {
             availableDates.clear()
             datesLoaded = false
             return
         }
-        model.getAvailableDates(site) { free ->
+        // the lotterys booking period is the nights they can stay, see [37.a] in Citation.md
+        model.getAvailableDates(site, won) { free ->
             // another campsite might have been picked while this one was loading
             if (campsite?.id != site.id) return@getAvailableDates
             availableDates.clear()
@@ -211,8 +213,6 @@ class ReserveCampsite(model: Model) : View(), InputFieldFunctions {
     public fun ShowScreen(navController: NavController) {
 
         // remembered so typing isnt lost when the screen redraws
-        val arrivalDateState = rememberTextFieldState("")
-        val departureDateState = rememberTextFieldState("")
         val numberOfGuestsState = rememberTextFieldState("")
         // why the last try didnt work or null
         var error by remember { mutableStateOf<String?>(null) }
@@ -225,8 +225,7 @@ class ReserveCampsite(model: Model) : View(), InputFieldFunctions {
         // shows the are you sure popup before declining the lottery win (US 01.04.03)
         // the decline button and popup are from [14.a] in Citation.md
         var askDecline by remember { mutableStateOf(false) }
-        // the calendar popup for a normal stay and whether long rules are showing in full
-        var showDatePicker by remember { mutableStateOf(false) }
+        // whether long rules are showing in full
         var showAllRules by remember(campsite?.id) { mutableStateOf(false) }
         var rulesCutOff by remember(campsite?.id) { mutableStateOf(false) }
         // every day a stay could start or end on, the calendar greys out the rest (US 01.04.01)
@@ -238,9 +237,9 @@ class ReserveCampsite(model: Model) : View(), InputFieldFunctions {
         val calendarState = remember(campsite?.id, pickable) { calendarStateFor(pickable) }
 
         // the mockup layout, see [16.a] in Citation.md
-        // the stay picked so far either typed in or tapped on the lottery calendar, used for the nights box
-        val pickedCheckIn = if (lottery != null) dayOf(calendarState.selectedStartDateMillis) else typedDay(arrivalDateState.text.toString())
-        val pickedCheckOut = if (lottery != null) dayOf(calendarState.selectedEndDateMillis) else typedDay(departureDateState.text.toString())
+        // the stay picked so far on the calendar, used for the nights box
+        val pickedCheckIn = dayOf(calendarState.selectedStartDateMillis)
+        val pickedCheckOut = dayOf(calendarState.selectedEndDateMillis)
         val nights = if (pickedCheckIn != null && pickedCheckOut != null && pickedCheckOut.isAfter(pickedCheckIn)) {
             ChronoUnit.DAYS.between(pickedCheckIn, pickedCheckOut).toString()
         } else {
@@ -310,18 +309,43 @@ class ReserveCampsite(model: Model) : View(), InputFieldFunctions {
                                     modifier = Modifier.padding(16.dp).testTag("noAvailableDates"),
                                 )
                                 else -> {
+                                    // see [36.a] in Citation.md
+                                    // what the day colours mean so its clear which days can be booked
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp)
+                                            .testTag("calendarLegend"),
+                                    ) {
+                                        CalendarKey(bookableDayColor, "Bookable")
+                                        Spacer(Modifier.width(14.dp))
+                                        CalendarKey(takenDayColor, "Not available")
+                                        Spacer(Modifier.width(14.dp))
+                                        CalendarKey(primaryGreenTextColor, "Your stay")
+                                    }
                                     DateRangePicker(
                                         state = calendarState,
                                         // the picker scrolls through months so it needs a set height inside this scrolling screen
                                         modifier = Modifier.height(470.dp).testTag("availabilityCalendar"),
                                         title = {
                                             Text(
+                                                // kept to one line so the calendar has room for the next month too
                                                 "Pick your check in and check out",
                                                 modifier = Modifier.padding(start = 24.dp, top = 12.dp),
                                             )
                                         },
                                         showModeToggle = false,
-                                        colors = DatePickerDefaults.colors(containerColor = contentBackground),
+                                        // see [36.a] in Citation.md
+                                        // bookable days are green and the rest are faded red, the picked stay is dark green
+                                        colors = DatePickerDefaults.colors(
+                                            containerColor = contentBackground,
+                                            dayContentColor = bookableDayColor,
+                                            disabledDayContentColor = takenDayColor,
+                                            selectedDayContainerColor = primaryGreenTextColor,
+                                            selectedDayContentColor = light,
+                                            dayInSelectionRangeContainerColor = primaryGreenColor,
+                                            dayInSelectionRangeContentColor = primaryGreenTextColor,
+                                            todayDateBorderColor = secondaryPurple,
+                                        ),
                                     )
                                     // the same free stays in words since a stay can run across months
                                     Column(modifier = Modifier.padding(horizontal = 24.dp)) {
@@ -339,36 +363,15 @@ class ReserveCampsite(model: Model) : View(), InputFieldFunctions {
                         }
                     }
                 } else {
-                    // typed dates with a calendar button that fills them in and an x that clears them
-                    Section(padding = 8) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            DateField(
-                                arrivalDateState,
-                                "Arrival",
-                                Modifier.weight(1f).testTag("arrivalDateInputField"),
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            DateField(
-                                departureDateState,
-                                "Departure",
-                                Modifier.weight(1f).testTag("departureDateInputField"),
-                            )
-                            IconButton(
-                                onClick = { showDatePicker = true },
-                                modifier = Modifier.testTag("openDatePicker"),
-                            ) {
-                                Icon(Icons.Outlined.DateRange, contentDescription = "Pick dates on a calendar", tint = primaryGreenTextColor)
-                            }
-                            IconButton(
-                                onClick = {
-                                    arrivalDateState.clearText()
-                                    departureDateState.clearText()
-                                },
-                                modifier = Modifier.testTag("clearDates"),
-                            ) {
-                                Icon(Icons.Outlined.Clear, contentDescription = "Clear dates", tint = primaryGreenTextColor)
-                            }
-                        }
+                    // see [37.a] in Citation.md
+                    // only lottery winners can book so theres no dates to pick without a win
+                    Section {
+                        Text(
+                            "Campsites are booked by winning their lottery. Open your win from the Lotteries screen to pick your dates.",
+                            fontSize = 14.sp,
+                            color = primaryGreenTextColor,
+                            modifier = Modifier.testTag("noLotteryWin"),
+                        )
                     }
                 }
 
@@ -503,31 +506,21 @@ class ReserveCampsite(model: Model) : View(), InputFieldFunctions {
                                     .onFailure { error = it.message ?: "Couldn't make the reservation" }
                                 Unit
                             }
-                            // the controller checks the input so the view just passes what was picked or typed
-                            if (lottery != null) {
-                                controller.makeLotteryReservation(
-                                    campsite = campsite,
-                                    lottery = lottery,
-                                    checkIn = dayOf(calendarState.selectedStartDateMillis),
-                                    checkOut = dayOf(calendarState.selectedEndDateMillis),
-                                    guests = numberOfGuestsState.text.toString(),
-                                    rulesAccepted = rulesAccepted,
-                                    onResult = showResult,
-                                )
-                            } else {
-                                controller.makeReservation(
-                                    campsite = campsite,
-                                    arrival = arrivalDateState.text.toString(),
-                                    departure = departureDateState.text.toString(),
-                                    guests = numberOfGuestsState.text.toString(),
-                                    rulesAccepted = rulesAccepted,
-                                    onResult = showResult,
-                                )
-                            }
+                            // the controller checks the input so the view just passes what was picked
+                            controller.makeLotteryReservation(
+                                campsite = campsite,
+                                lottery = lottery,
+                                checkIn = dayOf(calendarState.selectedStartDateMillis),
+                                checkOut = dayOf(calendarState.selectedEndDateMillis),
+                                guests = numberOfGuestsState.text.toString(),
+                                rulesAccepted = rulesAccepted,
+                                onResult = showResult,
+                            )
                         },
                         // greyed out until the rules box is ticked when there are rules (US 02.11.01)
-                        // the controller and model still check it too
-                        enabled = campsite?.hasRules() != true || rulesAccepted,
+                        // and without a lottery win since thats the only way to book, see [37.a] in Citation.md
+                        // the controller and model still check both too
+                        enabled = lottery != null && (campsite?.hasRules() != true || rulesAccepted),
                         shape = CircleShape,
                         colors = ButtonDefaults.buttonColors(containerColor = primaryPurple, contentColor = secondaryPurple),
                         modifier = Modifier.testTag("reserveCampsiteButton"),
@@ -545,43 +538,6 @@ class ReserveCampsite(model: Model) : View(), InputFieldFunctions {
                 buttonColor = entrantFooterButtonColor,
                 navController = navController
             )
-        }
-
-        // a calendar for picking a normal stay that fills in the typed boxes
-        if (showDatePicker) {
-            val pickerState = rememberDateRangePickerState(
-                selectableDates = object : SelectableDates {
-                    override fun isSelectableDate(utcTimeMillis: Long): Boolean =
-                        dayOf(utcTimeMillis)?.isBefore(LocalDate.now()) == false
-                },
-            )
-            DatePickerDialog(
-                onDismissRequest = { showDatePicker = false },
-                modifier = Modifier.testTag("datePickerDialog"),
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            dayOf(pickerState.selectedStartDateMillis)?.let { arrivalDateState.setTextAndPlaceCursorAtEnd(typed(it)) }
-                            dayOf(pickerState.selectedEndDateMillis)?.let { departureDateState.setTextAndPlaceCursorAtEnd(typed(it)) }
-                            showDatePicker = false
-                        },
-                        enabled = pickerState.selectedEndDateMillis != null,
-                        modifier = Modifier.testTag("confirmDatePicker"),
-                    ) { Text("OK") }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
-                },
-            ) {
-                DateRangePicker(
-                    state = pickerState,
-                    modifier = Modifier.weight(1f),
-                    title = {
-                        Text("Pick your arrival and departure", modifier = Modifier.padding(start = 24.dp, top = 16.dp))
-                    },
-                    showModeToggle = false,
-                )
-            }
         }
 
         // confirms the booking and offers the csv (US 01.05.01 01.05.02)

@@ -21,7 +21,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.example.code.model.AvailabilitySchedule
 import com.example.code.model.Campsite
 import com.example.code.views.AddEditCampsite
 import com.google.android.gms.tasks.Task
@@ -70,19 +69,6 @@ class CampsiteRulesUserStoryTests {
         maxOccupancy = 4,
         pricePerNight = 25.0,
         rulesAndPolicy = "Quiet hours start at 11pm.",
-        availability = AvailabilitySchedule(listOf("2027-05-01", "2027-05-31")),
-    )
-
-    // see [28.a] in Citation.md
-    // an older campsite saved before the booking period was required, like most of the real ones
-    private val noPeriodCampsite = Campsite(
-        id = "us-02-04-04-no-period-$deviceId",
-        ownerId = deviceId,
-        name = "US 02.04.04 No Period Campsite",
-        location = "Test Park",
-        maxOccupancy = 4,
-        pricePerNight = 25.0,
-        availability = AvailabilitySchedule(listOf("", "")),
     )
 
     // see [32.a] in Citation.md
@@ -94,7 +80,6 @@ class CampsiteRulesUserStoryTests {
         location = "Test Park",
         maxOccupancy = 4,
         pricePerNight = 25.0,
-        availability = AvailabilitySchedule(listOf("2027-05-01", "2027-05-31")),
     )
 
     // see [33.a] in Citation.md
@@ -106,7 +91,6 @@ class CampsiteRulesUserStoryTests {
         location = "Jasper National Park",
         maxOccupancy = 4,
         pricePerNight = 25.0,
-        availability = AvailabilitySchedule(listOf("2027-05-01", "2027-05-31")),
         latitude = 52.87,
         longitude = -118.08,
     )
@@ -160,7 +144,6 @@ class CampsiteRulesUserStoryTests {
         photoIds.forEach { id -> runCatching { await(photosRef.child(id).delete()) } }
         newCampsites().forEach { await(it.reference.delete()) }
         await(campsiteRef.document(existingCampsite.id).delete())
-        await(campsiteRef.document(noPeriodCampsite.id).delete())
         await(campsiteRef.document(photoCampsite.id).delete())
         await(campsiteRef.document(pinnedCampsite.id).delete()) // see [33.a] in Citation.md
     }
@@ -193,15 +176,13 @@ class CampsiteRulesUserStoryTests {
     private fun hasStoredPhoto(campsiteId: String): Boolean =
         runCatching { await(photosRef.child(campsiteId).metadata) }.isSuccess
 
-    // see [28.a] in Citation.md
-    // fills in the required boxes on the add screen, the booking period is typed as digits like the date boxes take
-    private fun fillNewCampsite(bookingOpen: String = "06012027", bookingEnd: String = "06302027") {
+    // fills in the required boxes on the add screen
+    // campsites dont have a booking period, the lottery has it, see [37.a] in Citation.md
+    private fun fillNewCampsite() {
         composeTestRule.onNodeWithText("Campsite Name").performScrollTo().performTextInput(newCampsiteName)
         composeTestRule.onNodeWithText("Park / Area").performScrollTo().performTextInput("Test Park")
         composeTestRule.onNodeWithText("Max Guests").performScrollTo().performTextInput("4")
         composeTestRule.onNodeWithText("Price Per Night").performScrollTo().performTextInput("25")
-        if (bookingOpen.isNotEmpty()) composeTestRule.onNodeWithText("Bookings Open").performScrollTo().performTextInput(bookingOpen)
-        if (bookingEnd.isNotEmpty()) composeTestRule.onNodeWithText("Bookings End").performScrollTo().performTextInput(bookingEnd)
     }
 
     /* The following function is from Anthropic, Claude Opus 5.5, "lets start with writing the user story tests for these" (US 02.11.01), 2026-11-26
@@ -245,84 +226,20 @@ class CampsiteRulesUserStoryTests {
         // the other fields are left alone
         assertEquals(existingCampsite.name, saved.name)
         assertEquals(existingCampsite.maxOccupancy, saved.maxOccupancy)
-        assertEquals(existingCampsite.availability.openNights, saved.availability.openNights)
     }
 
-    // see [28.a] in Citation.md
+    // see [37.a] in Citation.md
     // US 02.04.04
-    // as a campsite owner i want to set a booking period, its saved when the campsite is added
+    // the booking period is set on the lottery so the campsite screen doesnt ask for one and saves without it
     @Test
-    fun us_02_04_04_owner_sets_booking_period_when_adding() {
+    fun us_02_04_04_campsite_has_no_booking_period_of_its_own() {
         showScreen(null)
-        fillNewCampsite(bookingOpen = "06012027", bookingEnd = "06302027")
+        composeTestRule.onNodeWithText("Bookings Open").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Bookings End").assertDoesNotExist()
+
+        fillNewCampsite()
         save()
-
-        val saved = newCampsites().single().toObject(Campsite::class.java)!!
-        assertEquals(listOf("2027-06-01", "2027-06-30"), saved.availability.openNights)
-    }
-
-    // US 02.04.04
-    // a campsite cant be added without a booking period or lottery winners would have no dates to pick
-    @Test
-    fun us_02_04_04_cant_add_campsite_without_booking_period() {
-        showScreen(null)
-        fillNewCampsite(bookingOpen = "", bookingEnd = "")
-        composeTestRule.onNodeWithText("Save Changes").performScrollTo().performClick()
-        Thread.sleep(2_000)
-
-        // still on the form and nothing was saved
-        composeTestRule.onNodeWithText("Save Changes").assertExists()
-        assertTrue(newCampsites().isEmpty())
-    }
-
-    // US 02.04.04
-    // an end before the start isnt a booking period
-    @Test
-    fun us_02_04_04_booking_end_has_to_be_after_open() {
-        showScreen(null)
-        fillNewCampsite(bookingOpen = "06302027", bookingEnd = "06012027")
-        composeTestRule.onNodeWithText("Save Changes").performScrollTo().performClick()
-        Thread.sleep(2_000)
-
-        composeTestRule.onNodeWithText("Save Changes").assertExists()
-        assertTrue(newCampsites().isEmpty())
-    }
-
-    // US 02.04.04
-    // editing changes the booking period and leaves everything else alone
-    @Test
-    fun us_02_04_04_owner_changes_booking_period_when_editing() {
-        await(campsiteRef.document(existingCampsite.id).set(existingCampsite))
-        showScreen(existingCampsite)
-
-        composeTestRule.onNodeWithText("Bookings Open").performScrollTo().performTextReplacement("07012027")
-        composeTestRule.onNodeWithText("Bookings End").performScrollTo().performTextReplacement("07152027")
-        save()
-
-        val saved = await(campsiteRef.document(existingCampsite.id).get()).toObject(Campsite::class.java)!!
-        assertEquals(listOf("2027-07-01", "2027-07-15"), saved.availability.openNights)
-        assertEquals(existingCampsite.rulesAndPolicy, saved.rulesAndPolicy)
-        assertEquals(existingCampsite.name, saved.name)
-    }
-
-    // US 02.04.04
-    // an older campsite with no booking period gets one by editing it
-    @Test
-    fun us_02_04_04_owner_adds_booking_period_to_older_campsite() {
-        await(campsiteRef.document(noPeriodCampsite.id).set(noPeriodCampsite))
-        showScreen(noPeriodCampsite)
-
-        // it has to have one now so saving without it doesnt work
-        composeTestRule.onNodeWithText("Save Changes").performScrollTo().performClick()
-        Thread.sleep(2_000)
-        composeTestRule.onNodeWithText("Save Changes").assertExists()
-
-        composeTestRule.onNodeWithText("Bookings Open").performScrollTo().performTextInput("08012027")
-        composeTestRule.onNodeWithText("Bookings End").performScrollTo().performTextInput("08312027")
-        save()
-
-        val saved = await(campsiteRef.document(noPeriodCampsite.id).get()).toObject(Campsite::class.java)!!
-        assertEquals(listOf("2027-08-01", "2027-08-31"), saved.availability.openNights)
+        assertEquals(newCampsiteName, newCampsites().single().toObject(Campsite::class.java)!!.name)
     }
 
     // see [32.a] in Citation.md

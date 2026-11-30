@@ -670,6 +670,14 @@ class AddEditLottery(private val model: Model) : View(), InputFieldFunctions{   
                                 modifier = Modifier.padding(bottom = 5.dp),
                                 color = primaryTextColor
                             )
+                            // see [37.a] in Citation.md
+                            // the only booking period in the app so its worth saying what it means
+                            Text(
+                                text = "The nights winners can stay, from the first night to the last check out day",
+                                fontSize = 12.sp,
+                                modifier = Modifier.padding(bottom = 5.dp).testTag("bookingPeriodHint"),
+                                color = primaryTextColor
+                            )
 
                             Row(
                                 modifier = Modifier

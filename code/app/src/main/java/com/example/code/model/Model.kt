@@ -760,7 +760,6 @@ open class Model: ModelUpdater<View>{
      * @param desc campsite description.
      * @param maxOcc maximum number of guests.
      * @param price price per night.
-     * @param availability availability schedule for the campsite.
      * @param rules optional rules and policies.
      * @param onResult receives true if the campsite is saved successfully.
      */
@@ -770,7 +769,6 @@ open class Model: ModelUpdater<View>{
         desc: String,
         maxOcc: Int,
         price: Double,
-        availability: AvailabilitySchedule,
         rules: String = "",
         campsiteId: String = newCampsiteId(), // see [32.a] in Citation.md
         latitude: Double? = null, // see [33.a] in Citation.md
@@ -791,7 +789,6 @@ open class Model: ModelUpdater<View>{
                 maxOccupancy = maxOcc,
                 pricePerNight = price,
                 rulesAndPolicy = rules.trim(),
-                availability = availability,
                 latitude = latitude, // see [33.a] in Citation.md
                 longitude = longitude,
             )
@@ -820,11 +817,10 @@ open class Model: ModelUpdater<View>{
             return "No changes were provided"
         }
 
-        // availability.openNights only changes the booking period and leaves the rest of availability alone
+        // the booking period lives on the lottery now so campsites dont have one to change, see [37.a] in Citation.md
         val allowedValues = setOf(
             "name", "location", "description", "rulesAndPolicy",
             "maxOccupancy", "pricePerNight", "imageUrl", "amenities", "tags",
-            "availability.openNights", // see [28.a] in Citation.md
             "latitude", "longitude", // see [33.a] in Citation.md
         )
 
@@ -900,17 +896,6 @@ open class Model: ModelUpdater<View>{
 
             if (tags == null || tags.any { it !is String }) {
                 return "Tags must be a collection of strings"
-            }
-        }
-
-        // see [28.a] in Citation.md
-        // the booking period has to be two real dates with the last check out day after the first night
-        if (updates.containsKey("availability.openNights")) {
-            val period = (updates["availability.openNights"] as? List<*>)?.map { it as? String }
-            val open = period?.getOrNull(0)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-            val close = period?.getOrNull(1)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-            if (period?.size != 2 || open == null || close == null || !close.isAfter(open)) {
-                return "Booking period must be two dates with the end after the start"
             }
         }
 
@@ -1217,7 +1202,6 @@ open class Model: ModelUpdater<View>{
                             rulesAndPolicy = it.rulesAndPolicy,
                             imageUrl = it.imageUrl,
                             amenities = it.amenities,
-                            availability = it.availability,
                             ratings = it.ratings
                         )
                     }
@@ -2144,6 +2128,27 @@ open class Model: ModelUpdater<View>{
             .addOnFailureListener { onResult(emptyList()) }
     }
 
+    // see [37.a] in Citation.md
+    /**
+     * gets every lottery so search can check their booking periods in one go (US 01.01.02)
+     *
+     * @param onResult gets the lotteries that could be read or an empty list if it failed
+     */
+    fun getAllLotteries(onResult: (List<Lottery>) -> Unit) {
+        lotteryRef.get()
+            .addOnSuccessListener { documents ->
+                onResult(documents.documents.mapNotNull { d ->
+                    try {
+                        d.toObject(Lottery::class.java)
+                    } catch (e: RuntimeException) {
+                        Log.e("Model", "Skipping unreadable lottery ${d.id}", e)
+                        null
+                    }
+                })
+            }
+            .addOnFailureListener { onResult(emptyList()) }
+    }
+
     /**
      * draws every open lottery whose registration period is over (US 02.05.01)
      *
@@ -2415,64 +2420,12 @@ open class Model: ModelUpdater<View>{
 
 
     //region Reservations
-    /**
-     * Create a reservation for a campsite
-     *
-     * the current user is the entrant and the lottery is the one the campsite is in
-     * once its saved the entrant gets a confirmation notification (US 01.05.01)
-     * if the campsite has rules the entrant has to have agreed to them first (US 02.11.01)
-     *
-     * @param checkIn check in date like 2027-05-01
-     * @param checkOut check out date like 2027-05-03
-     * @param guests number of guests
-     * @param campsite the campsite to book
-     * @param rulesAccepted true if the entrant agreed to the campsite rules
-     * @param onResult gets the saved reservation or a failure if the rules werent agreed to or saving failed
-     */
-    fun makeReservation(
-        checkIn: String,
-        checkOut: String,
-        guests: Int,
-        campsite: Campsite,
-        rulesAccepted: Boolean = false,
-        onResult: (Result<Reservation>) -> Unit = {}
-    ) {
-        if (campsite.hasRules() && !rulesAccepted) {
-            onResult(Result.failure(IllegalArgumentException("You have to agree to the campsite rules first")))
-            return
-        }
-        val doc = reservationRef.document()
-        val newReservation = Reservation(
-            id = doc.id,
-            campsiteId = campsite.id,
-            entrantId = currentDeviceId,
-            checkIn = checkIn,
-            checkOut = checkOut,
-            numGuests = guests,
-            status = ReservationStatus.ACTIVE,
-            rulesAccepted = rulesAccepted,
-            lotteryId = campsite.lotteryId
-        )
-        doc.set(newReservation)
-            .addOnSuccessListener {
-                // notifyUser skips it if they opted out so the csv download is the backup (US 01.05.02)
-                notifyUser(
-                    "Your reservation at ${campsite.name} from $checkIn to $checkOut is confirmed",
-                    currentDeviceId,
-                    type = NotificationType.RESERVATION,
-                    campsiteName = campsite.name,
-                )
-                onResult(Result.success(newReservation))
-                notifyViews()
-            }
-            .addOnFailureListener { exception -> onResult(Result.failure(exception)) }
-    }
-
     // see [14.a] in Citation.md
     /**
      * books a stay at one of the campsites of a lottery the current user won (US 01.04.01 01.04.02)
      *
-     * the stay has to fit in the campsites available dates and the winner can only reserve once
+     * every booking in the app goes through here, see [37.a] in Citation.md
+     * the stay has to fit in the free nights of the lotterys booking period and the winner can only reserve once
      * the reservation is saved and their entry goes from SELECTED to RESERVED in one transaction
      * so tapping twice cant book two stays
      * once its saved the entrant gets a confirmation notification (US 01.05.01)
@@ -2506,7 +2459,8 @@ open class Model: ModelUpdater<View>{
         if (campsite.hasRules() && !rulesAccepted) return fail("You have to agree to the campsite rules first")
 
         getBookedDates(campsite.id) { booked ->
-            if (!campsite.availability.canBook(DateRange(checkIn, checkOut), booked, today)) {
+            // see [37.a] in Citation.md
+            if (!lottery.bookingSchedule().canBook(DateRange(checkIn, checkOut), booked, today)) {
                 return@getBookedDates fail("Those dates aren't available")
             }
 
@@ -2936,15 +2890,22 @@ open class Model: ModelUpdater<View>{
     /**
      * gets the stays a lottery winner can still book at a campsite (US 01.04.01)
      *
-     * the owners open period minus the past and every active reservation
+     * the lotterys booking period minus the past and every active reservation at the campsite,
+     * see [37.a] in Citation.md
      *
      * @param campsite the campsite to check
+     * @param lottery the lottery they won, its booking period is the nights they can stay
      * @param today nights before this arent shown so tests can pick one
      * @param onResult gets each free stretch as check in to latest check out sorted by date
      */
-    fun getAvailableDates(campsite: Campsite, today: LocalDate = LocalDate.now(), onResult: (List<DateRange>) -> Unit) {
+    fun getAvailableDates(
+        campsite: Campsite,
+        lottery: Lottery,
+        today: LocalDate = LocalDate.now(),
+        onResult: (List<DateRange>) -> Unit,
+    ) {
         getBookedDates(campsite.id) { booked ->
-            onResult(campsite.availability.freeStays(booked, today))
+            onResult(lottery.bookingSchedule().freeStays(booked, today))
         }
     }
     //endregion

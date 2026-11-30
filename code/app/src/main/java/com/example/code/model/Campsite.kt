@@ -14,7 +14,6 @@ import java.util.Locale
  * @property description what its like and what it has
  * @property rulesAndPolicy rules and cancellation policy entrants agree to
  * @property imageUrl link to the promo image or null if there isnt one
- * @property availability which nights are open and booked
  * @property latitude where the owner dropped the pin on the map, null if they havent, see [33.a] in Citation.md
  * @property longitude where the owner dropped the pin on the map, null if they havent
  * @param name cant be blank
@@ -38,7 +37,6 @@ class Campsite(
     var imageUrl: String? = null,
     amenities: List<String> = emptyList(),
     tags: List<String> = emptyList(),
-    val availability: AvailabilitySchedule = AvailabilitySchedule(),
     ratings: List<Rating> = emptyList(),
     var pendingLotteryId: String = "",  // nat[17]
     var latitude: Double? = null, // see [33.a] in Citation.md

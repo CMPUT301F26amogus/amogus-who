@@ -1,16 +1,14 @@
 package com.example.code.controllers
 
 import Model
-import com.example.code.model.AvailabilitySchedule
 import com.example.code.model.Campsite
-import com.example.code.model.DateRange
 import com.example.code.model.Lottery
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.LocalDate
 
-// US 01.05.01 the reserve screen only books when what was typed makes sense
+// US 01.05.01 the reserve screen only books when what was picked makes sense
 class ReserveCampsiteControllerTest {
 
     // the model is lazy about firebase so this doesnt need it running
@@ -70,13 +68,15 @@ class ReserveCampsiteControllerTest {
         assertEquals("This campsite fits at most 4 guests", validate(guests = "5"))
     }
 
+    // see [37.a] in Citation.md
     @Test
     fun invalidInput_failsWithoutTouchingFirebase() {
         var message: String? = null
-        controller.makeReservation(campsite, "05012027", "04302027", "2", today = today) {
+        val lottery = Lottery(id = "lottery-1", campsiteIds = listOf(campsite.id))
+        controller.makeLotteryReservation(campsite, lottery, LocalDate.of(2027, 5, 1), LocalDate.of(2027, 5, 3), "9", today = today) {
             message = it.exceptionOrNull()?.message
         }
-        assertEquals("Departure has to be after arrival", message)
+        assertEquals("This campsite fits at most 4 guests", message)
     }
 
     // US 02.11.01
@@ -101,7 +101,9 @@ class ReserveCampsiteControllerTest {
     @Test
     fun rulesNotAccepted_failsWithoutTouchingFirebase() {
         var message: String? = null
-        controller.makeReservation(rulesCampsite, "05012027", "05032027", "2", today = today) {
+        // see [37.a] in Citation.md
+        val lottery = Lottery(id = "lottery-1", campsiteIds = listOf(rulesCampsite.id))
+        controller.makeLotteryReservation(rulesCampsite, lottery, LocalDate.of(2027, 5, 1), LocalDate.of(2027, 5, 3), "2", today = today) {
             message = it.exceptionOrNull()?.message
         }
         assertEquals("You have to agree to the campsite rules first", message)
@@ -134,49 +136,5 @@ class ReserveCampsiteControllerTest {
         val may3 = LocalDate.of(2027, 5, 3)
         // picked the same day twice so its not a real stay
         assertEquals("Departure has to be after arrival", lotteryReserve(lottery, may3, may3))
-    }
-
-    // see [27.a] in Citation.md
-    // a campsite the owner opened from may 1 to may 10 2027
-    private val openCampsite = Campsite(
-        id = "camp-3", ownerId = "owner-1", name = "Birch Hollow", maxOccupancy = 4,
-        availability = AvailabilitySchedule(listOf("2027-05-01", "2027-05-10")),
-    )
-
-    @Test
-    fun whyCantBook_freeDatesInsideOpenPeriodAreFine() {
-        assertNull(controller.whyCantBook(openCampsite, "2027-05-02", "2027-05-05", emptyList(), today))
-    }
-
-    @Test
-    fun whyCantBook_overlappingReservationIsRefused() {
-        val booked = listOf(DateRange("2027-05-04", "2027-05-06"))
-        assertEquals(
-            "Those dates are already booked",
-            controller.whyCantBook(openCampsite, "2027-05-02", "2027-05-05", booked, today),
-        )
-    }
-
-    @Test
-    fun whyCantBook_backToBackReservationIsFine() {
-        val booked = listOf(DateRange("2027-05-01", "2027-05-03"))
-        assertNull(controller.whyCantBook(openCampsite, "2027-05-03", "2027-05-05", booked, today))
-    }
-
-    @Test
-    fun whyCantBook_outsideOpenPeriodIsRefused() {
-        val message = "This campsite can only be booked from 2027-05-01 to 2027-05-10"
-        assertEquals(message, controller.whyCantBook(openCampsite, "2027-04-28", "2027-05-02", emptyList(), today))
-        assertEquals(message, controller.whyCantBook(openCampsite, "2027-05-08", "2027-05-12", emptyList(), today))
-    }
-
-    @Test
-    fun whyCantBook_stayEndingOnLastDayIsFine() {
-        assertNull(controller.whyCantBook(openCampsite, "2027-05-08", "2027-05-10", emptyList(), today))
-    }
-
-    @Test
-    fun whyCantBook_campsiteWithNoOpenPeriodCanBeBookedAnyTime() {
-        assertNull(controller.whyCantBook(campsite, "2027-08-01", "2027-08-03", emptyList(), today))
     }
 }
