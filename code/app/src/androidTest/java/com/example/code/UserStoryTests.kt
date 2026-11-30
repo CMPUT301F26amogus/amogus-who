@@ -1786,7 +1786,7 @@ class UserStoryTests {
             .inviteOwnerToLottery(lottery.id, deviceId, firstLotteryCampsite.id) { sent.countDown() }
         assertTrue("invite never answered", sent.await(10, TimeUnit.SECONDS))
 
-        // the model doesnt hand back the notification so keep checking until it shows up
+        // the notification is saved before onResult runs but keep checking in case it lags
         val giveUpAt = System.currentTimeMillis() + 10_000
         while (true) {
             await(notificationRef.whereEqualTo("entrantId", deviceId).get()).documents
@@ -1799,10 +1799,10 @@ class UserStoryTests {
     }
 
     // the invite and lottery arent covered by the seed rule so tests clean them up
+    // the invite is a notification with a fixed id, it is already gone if the test answered it
     private fun deleteInviteLottery() {
-        val lotteryDoc = lotteryRef.document(inviteLotteryId())
-        await(lotteryDoc.collection("invites").document(deviceId).delete())
-        await(lotteryDoc.delete())
+        await(notificationRef.document("invite_${inviteLotteryId()}_$deviceId").delete())
+        await(lotteryRef.document(inviteLotteryId()).delete())
     }
 
     // goes from the owner home to the notifications screen and waits for the invite
@@ -1841,10 +1841,10 @@ class UserStoryTests {
             val lottery = await(lotteryRef.document(inviteLotteryId()).get()).toObject(Lottery::class.java)!!
             assertTrue(deviceId in lottery.ownerId)
             assertTrue(firstLotteryCampsite.id in lottery.campsiteIds)
+            // the campsite points back at the lottery it joined
             assertEquals(
-                "ACCEPTED",
-                await(lotteryRef.document(inviteLotteryId()).collection("invites").document(deviceId).get())
-                    .getString("status"),
+                inviteLotteryId(),
+                await(campsiteRef.document(firstLotteryCampsite.id).get()).getString("lotteryId"),
             )
             // answered invites go away so the buttons cant be pressed twice
             composeTestRule.waitUntil(10_000) {
@@ -1856,7 +1856,7 @@ class UserStoryTests {
         }
     }
 
-    // deny leaves the lottery alone and marks the invite declined
+    // deny leaves the lottery alone and deletes the invite
     @Test
     fun us_02_04_08_owner_declines_lottery_invite_from_notification() {
         try {
@@ -1871,10 +1871,10 @@ class UserStoryTests {
             val lottery = await(lotteryRef.document(inviteLotteryId()).get()).toObject(Lottery::class.java)!!
             assertFalse(deviceId in lottery.ownerId)
             assertFalse(firstLotteryCampsite.id in lottery.campsiteIds)
+            // the campsite stays out of every lottery
             assertEquals(
-                "DECLINED",
-                await(lotteryRef.document(inviteLotteryId()).collection("invites").document(deviceId).get())
-                    .getString("status"),
+                "",
+                await(campsiteRef.document(firstLotteryCampsite.id).get()).getString("lotteryId"),
             )
         } finally {
             deleteInviteLottery()

@@ -85,10 +85,17 @@ class ProfileSettingsController(
     /**
      * Deletes the active users profile
      */
-    public fun deleteProfile(navController: NavController){
-        model.deleteProfile(){
-            result -> if(result){
+    /**
+     * deletes the profile and everything that belongs to it, then goes back to registration
+     *
+     * @param onError called with a message if something couldnt be deleted, pressing delete again picks up where it stopped
+     */
+    public fun deleteProfile(navController: NavController, onError: (String) -> Unit = {}) {
+        model.deleteProfile { deleted ->
+            if (deleted) {
                 navController.navigate(Routes.REGISTRATION)
+            } else {
+                onError("Couldn't delete everything, please try again")
             }
         }
     }

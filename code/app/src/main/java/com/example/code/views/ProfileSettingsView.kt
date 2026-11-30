@@ -30,6 +30,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,6 +72,7 @@ class ProfileSettingsView(M: Model): View() {
     private var controller = ProfileSettingsController(M)
     @Composable
     public fun ShowScreen(navController: NavController) {
+        val context = LocalContext.current
         var name by remember { mutableStateOf(oldName) }
         var email by remember { mutableStateOf(oldEmail) }
         var number by remember { mutableStateOf(oldNumber) }
@@ -259,7 +262,11 @@ class ProfileSettingsView(M: Model): View() {
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 ElevatedButton(
-                    onClick = {controller.deleteProfile(navController)},
+                    onClick = {
+                        controller.deleteProfile(navController) { message ->
+                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                        }
+                    },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xfffad2cc)),
                     modifier = Modifier.width(140.dp),
                 ) {
