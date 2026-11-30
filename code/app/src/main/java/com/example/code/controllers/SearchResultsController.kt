@@ -4,7 +4,7 @@ import Model
 import androidx.navigation.NavController
 import com.example.code.Routes                                                                          // nat[14]
 
-open class SearchResultsController(
+class SearchResultsController(
     private val model : Model
 ) {
     companion object {                                                                                  // nat[14]

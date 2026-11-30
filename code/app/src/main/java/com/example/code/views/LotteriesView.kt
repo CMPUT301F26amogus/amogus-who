@@ -8,7 +8,6 @@ import View
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,7 +41,6 @@ import com.example.code.controllers.EntrantLotteriesController
 import com.example.code.model.Campsite
 import com.example.code.model.EntryStatus
 import com.example.code.model.Lottery
-import com.example.code.model.LotteryStatus
 import com.example.code.model.Reservation
 import com.example.code.ui.theme.CodeTheme
 
@@ -54,8 +52,7 @@ class LotteriesView(M: Model): View() {
     // where this user is in each lottery by lottery id so winners get reserve and decline (US 01.04.01)
     // see [19] in Citation.md
     val myStatus = mutableStateMapOf<String, EntryStatus>()
-    val myStatusPrevious = mutableStateMapOf<String, EntryStatus>()
-    var previousLotteries = mutableStateListOf<Lottery>()
+    var previousLotteries = emptyList<Reservation>()
 
     /** update
      * gets the lotteries this user joined and the campsites in them (UML: views only call model get-functions here)
@@ -63,20 +60,8 @@ class LotteriesView(M: Model): View() {
      * @param model the model, passed in when it notifies its views
      */
     override fun update(model: Model) {
-        model.getLotteriesIn( EntryStatus.NOT_SELECTED, EntryStatus.DECLINED, EntryStatus.RESERVED) { lotteries ->
-            previousLotteries.clear()
-            previousLotteries.addAll(lotteries)
-            myStatusPrevious.clear()
-            for (lottery in lotteries) {
-                lottery.entryFor(model.currentDeviceId)?.let { myStatusPrevious[lottery.id] = it.status }
-                for (campsiteId in lottery.campsiteIds) {
-                    model.getCampsite(campsiteId) { campsite ->
-                        campsite?.let {
-                            campsites[campsiteId] = campsite
-                        }
-                    }
-                }
-            }
+        model.getCancelledReservations(){
+            result -> previousLotteries = result
         }
         // current = lotteries the user is still waiting on or won and hasnt answered yet
         model.getLotteriesIn(EntryStatus.WAITING, EntryStatus.SELECTED) { lotteries ->
@@ -113,7 +98,6 @@ class LotteriesView(M: Model): View() {
             Tab(name = "Current", color = entrantFooterBackgroundColor, option = {state="Current"}),
             Tab(name = "Previous", color = secondaryGreenColor, option = {state="Previous"}),
         )
-        var message by remember { mutableStateOf("") }
         Column() {
             Row() {
                 Header(
@@ -126,119 +110,40 @@ class LotteriesView(M: Model): View() {
                 TabManager(tabs, state, backgroundColor = headerbgColor)
             }
             if (state=="Current") {
-                Row(modifier = Modifier
-                    .weight(1f)
-                    .background(entrantFooterBackgroundColor)
-                ) {
-                    Text(
-                        text = message,
-                        fontSize = 12.sp,
-                        color = primaryGreenTextColor
-                    )
+                Row(modifier = Modifier.weight(1f).background(entrantFooterBackgroundColor)) {
                     LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = 40.dp),
-                        verticalArrangement = Arrangement.spacedBy(20.dp)
+                        modifier = Modifier.fillMaxSize()
                     ) {
                         itemsIndexed(currentLotteries) { index, lottery ->
-                            var won: Boolean
-                            var stateText: String
-                            if (myStatus[lottery.id] == EntryStatus.SELECTED) {
-                                won = true
-                                stateText = "Winner !"
-                            } else {
-                                won = false
-                                stateText = "Pending ..."
-                            }
-
-                            LotteryReservationCard(
-                                title = lottery.name,
-                                status = stateText,
-                                statusText = "Confirm",
-                                onDetail = {
-                                    controller.onDetail(
-                                        lottery.id,
-                                        navController
+                            for (campsiteId in lottery.campsiteIds) {
+                                // campsites[campsiteId] is filled in update(), skip it until it loads
+                                val campsite = campsites[campsiteId]
+                                if (campsite != null) {
+                                    CurrentCampsiteLotteryRow(
+                                        lottery = lottery,
+                                        campsite = campsite,
+                                        won = myStatus[lottery.id] == EntryStatus.SELECTED,
+                                        navController = navController,
+                                        onDecline = { toDecline = lottery },
                                     )
-                                },
-                                onAction = if (won) {
-                                    { controller.onConfirm(lottery.id, navController) }
-                                } else {
-                                    {}
-                                },
-                                onCancel = {
-                                    if (!won) {
-                                        controller.cancelLottery(lottery) {
-                                            message = it
-                                        }
-                                    } else {
-                                        controller.declineLotteryWin(lottery) {
-                                            message = it
-                                        }
-                                    }
-
-                                },
-                                showAction = won,
-                                showCancel = true,
-                                colourPrimary = if (won) {entrantFooterButtonColor} else {cardPrimary},
-                                colourSecondary = cardAccent,
-                                colourTitleText = primaryTextColor,
-                                colourActionText = secondaryPurple,
-                                tag = "LotteryCard"
-                            ).Draw()
+                                }
+                            }
                         }
                     }
                 }
             }else{
-                Row(modifier = Modifier
-                    .weight(1f)
-                    .background(secondaryGreenColor)) {
-                    Text(
-                        text = message,
-                        fontSize = 12.sp,
-                        color = primaryGreenTextColor
-                    )
+                Row(modifier = Modifier.weight(1f).background(secondaryGreenColor)) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize()
-                            .padding(top = 40.dp),
-                        verticalArrangement = Arrangement.spacedBy(20.dp)
                     ) {
-                        itemsIndexed(previousLotteries) { index, lottery ->
-                            var won: Boolean
-                            var stateText: String
-                            if (myStatusPrevious[lottery.id] == EntryStatus.NOT_SELECTED) {
-                                won = false
-                                stateText = "Loss"
-                            } else if (myStatusPrevious[lottery.id] == EntryStatus.DECLINED){
-                                won = false
-                                stateText = "Canceled"
-                            }else{
-                                won = true
-                                stateText = "Accepted"
-                            }
-
-                            LotteryReservationCard(
-                                title = lottery.name,
-                                status = stateText,
-                                statusText = "",
-                                onDetail = {
-                                    controller.onDetail(
-                                        lottery.id,
-                                        navController
-                                    )
-                                },
-                                onAction = {},
-                                onCancel = {},
-                                showAction = false,
-                                showCancel = false,
-                                colourPrimary = if (won) {entrantFooterButtonColor} else {cardPrimary},
-                                colourSecondary = cardAccent,
-                                colourTitleText = primaryTextColor,
-                                colourActionText = secondaryPurple,
-                                tag = "LotteryCard"
-                            ).Draw()
-                        }
+                        /*TODO: this doesnt work anymore
+                        itemsIndexed(previousLotteries) { index, reservation ->
+                            PreviousCampsiteLotteryRow(
+                                lottery = reservation.campsite!!.lottery,
+                                campsite = reservation.campsite,
+                                navController = navController
+                            )
+                        }*/
                     }
                 }
             }
@@ -275,7 +180,158 @@ class LotteriesView(M: Model): View() {
                 },
             )
         }
-    }  // Show Screen
+    }
+    // the won decline and reserve parts are from [19] in Citation.md
+    /**
+     * one campsite of a lottery the user is in
+     *
+     * a lottery with more than one campsite gets a row for each so a winner picks one by tapping its reserve (US 01.04.02)
+     *
+     * @param won true if they won and havent reserved or declined yet
+     * @param onDecline called when they tap decline so the screen can ask if theyre sure
+     */
+    @Composable
+    private fun CurrentCampsiteLotteryRow(
+        lottery: Lottery,
+        campsite: Campsite,
+        won: Boolean,
+        navController: NavController,
+        onDecline: () -> Unit,
+    ) {
+        val context = LocalContext.current
+        Row(modifier = Modifier.padding(50.dp).height(150.dp).width(500.dp)){
+            Column() {
+                Row(
+                    modifier = Modifier.height(120.dp).background(entrantFooterButtonColor)
+                        .width(500.dp)
+                ) {
+                    Column(modifier = Modifier.padding(horizontal = 15.dp).width(200.dp)){
+                        Row() {
+                            Text(campsite.name, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                        }
+                        Row() {
+                            Text(campsite.location)
+                        }
+                        Spacer(modifier = Modifier.height(15.dp))
+                        Row(modifier = Modifier.background(light).padding(horizontal = 20.dp).fillMaxWidth()) {
+                            Text(if (won) "You won!" else lottery.status.toString())
+                        }
+                    }
+                    Column(modifier = Modifier.width(50.dp)){
+                        Spacer(modifier = Modifier.height(15.dp))
+                        Row() {
+                            Text(campsite.averageRating.toString(), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        }
+                        Spacer(modifier = Modifier.height(25.dp))
+                        Row() {
+                            Text("Cal")
+                        }
+                    }
+                }
+                Row(modifier = Modifier.height(30.dp).background(light).width(500.dp)) {
+                    // winners decline instead of leaving since leaving would wipe out their win
+                    if (won) {
+                        Text(
+                            "X Decline", color = Color(0xff5530a4),
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clickable { onDecline() }.testTag("declineLotteryButton"),
+                        )
+                    } else {
+                        Text(
+                            "X Cancel", color = Color(0xff5530a4),
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clickable {
+                                controller.cancelLottery(lottery) { message ->
+                                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(25.dp))
+                    Text(
+                        "> Details", color = Color(0xff5530a4),
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clickable { controller.viewCampsite(campsite.id, navController = navController)},
+                    )
+                    // only winners can reserve, this row is the campsite they pick (US 01.04.02)
+                    if (won) {
+                        Spacer(modifier = Modifier.width(25.dp))
+                        Text(
+                            "Reserve", color = Color(0xff5530a4),
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier
+                                .clickable { controller.reserveFromLottery(lottery, campsite, navController) }
+                                .testTag("reserveLotteryButton-${campsite.id}"),
+                        )
+                    }
+                }
+            }
+        }
+    }
+    @Composable
+    private fun PreviousCampsiteLotteryRow(lottery: Lottery, campsite: Campsite?, navController: NavController) {
+        Row(modifier = Modifier.padding(50.dp).height(150.dp).width(500.dp)){
+            Column() {
+                Row(
+                    modifier = Modifier.height(120.dp).background(entrantFooterButtonColor)
+                        .width(500.dp)
+                ) {
+                    Column() {
+                        Row() {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 15.dp).width(200.dp)
+                            ) {
+                                Row() {
+                                    Text(
+                                        campsite!!.name,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 20.sp
+                                    )
+                                }
+                                Row() {
+                                    Text(campsite!!.location)
+                                }
+                                Spacer(modifier = Modifier.height(15.dp))
+                            }
+                            Column(modifier = Modifier.width(50.dp)) {
+                                Spacer(modifier = Modifier.height(15.dp))
+                                Row() {
+                                    Text(
+                                        campsite!!.averageRating.toString(),
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 15.sp
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(25.dp))
+                            }
+                        }
+                        Row(modifier = Modifier.padding(horizontal = 20.dp)) {
+                            Row(
+                                modifier = Modifier.background(light)
+                                    .padding(horizontal = 10.dp)
+                                    .width(500.dp)
+                            ) {
+                                Text(lottery.status.toString())
+                            }
+                        }
+                    }
+                }
+                Row(modifier = Modifier.height(30.dp).background(light).width(500.dp)) {
+                    Text(
+                        "> Details", color = Color(0xff5530a4),
+                        fontSize = 20.sp, textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .width(500.dp)
+                            .clickable { controller.viewCampsite(campsite!!.id, navController = navController) }
+                    )
+                }
+            }
+        }
+    }
 }
 
 
@@ -283,22 +339,6 @@ class LotteriesView(M: Model): View() {
 @Composable
 fun LotteriesViewPreview() {
     val mp = LotteriesView(Model())
-    mp.currentLotteries.clear()
-    mp.currentLotteries.add(
-        Lottery(
-            name = "Test Lottery",
-            id = "01",
-        )
-    )
-    mp.previousLotteries.add(
-        Lottery(
-            name = "Test Lottery 2",
-            id = "02"
-        )
-    )
-
-    mp.myStatus["01"] = EntryStatus.SELECTED
-    mp.myStatusPrevious["02"] = EntryStatus.NOT_SELECTED
     CodeTheme {
         (
             mp.ShowScreen(rememberNavController())

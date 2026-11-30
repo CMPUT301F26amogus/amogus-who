@@ -1038,7 +1038,6 @@ open class Model: ModelUpdater<View>{
     /** Register to hold a specific lottery to be displayed, for the purposes of edit lottery
      * Ideally this is a lottery ID, which getLottery() would use to query the thing on the spot */
     var theLottery: Lottery? = null  //  "the" suggests a singular specific item I also didn't want to possibly interfere with leaveWaitlist
-    var showReserveButton: Boolean = false
 
     /** returns the specific lottery to be displayed*/
     fun gettTheLottery() : Lottery? {
@@ -1048,9 +1047,8 @@ open class Model: ModelUpdater<View>{
     }
 
     /** Sets the specific lottery to be displayed */
-    fun settTheLottery(newLottery: Lottery?, showReserve: Boolean = false, afterNotify: () -> Unit = {}) { // [4]
+    fun settTheLottery(newLottery: Lottery?, afterNotify: () -> Unit = {}) { // [4]
         theLottery = newLottery
-        showReserveButton = showReserve
         notifyViews()
         afterNotify() // [4]
     }
