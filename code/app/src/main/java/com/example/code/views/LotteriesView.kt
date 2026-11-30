@@ -5,7 +5,6 @@ import androidx.navigation.compose.rememberNavController
 import Model
 import Tab
 import View
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -108,7 +107,6 @@ class LotteriesView(M: Model): View() {
         // the won lottery waiting on the are you sure popup before its declined (US 01.04.03)
         // the decline popup is from [19] in Citation.md
         var toDecline by remember { mutableStateOf<Lottery?>(null) }
-        val context = LocalContext.current
         val tabs = mutableListOf<Tab>(
             Tab(name = "Current", color = entrantFooterBackgroundColor, option = {state="Current"}),
             Tab(name = "Previous", color = secondaryGreenColor, option = {state="Previous"}),
@@ -173,14 +171,15 @@ class LotteriesView(M: Model): View() {
                                             message = it
                                         }
                                     } else {
-                                        controller.declineLotteryWin(lottery) {
-                                            message = it
-                                        }
+                                        // a declined win cant be undone so ask first (US 01.04.03)
+                                        toDecline = lottery
                                     }
 
                                 },
                                 showAction = won,
                                 showCancel = true,
+                                cancelTag = if (won) "declineLotteryButton" else "CancelButton",
+                                actionTag = "confirmLotteryButton-${lottery.id}",
                                 colourPrimary = if (won) {entrantFooterButtonColor} else {cardPrimary},
                                 colourSecondary = cardAccent,
                                 colourTitleText = primaryTextColor,
@@ -263,9 +262,7 @@ class LotteriesView(M: Model): View() {
                     TextButton(
                         onClick = {
                             toDecline = null
-                            controller.declineLotteryWin(lottery) { message ->
-                                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                            }
+                            controller.declineLotteryWin(lottery) { message = it }
                         },
                         modifier = Modifier.testTag("confirmDeclineLottery"),
                     ) { Text("Decline") }

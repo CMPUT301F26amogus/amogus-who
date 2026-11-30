@@ -221,6 +221,7 @@ open class EntrantCampsiteCard(
     tag: String,
     val onReserve: () -> Unit = {},
     val showReserve: Boolean = false,
+    reserveTag: String = "ReserveButton",
 ) : CampsiteCard(
     title = title,
     subtitle = subtitle,
@@ -272,7 +273,7 @@ open class EntrantCampsiteCard(
                         onPress = onReserve,
                         fillColour = colourSecondary,
                         label = "> Reserve",
-                        tag = "ReserveButton"
+                        tag = reserveTag
                     )
                 }
             }
@@ -304,6 +305,8 @@ open class LotteryReservationCard(
     val onCancel: () -> Unit,
     val showAction: Boolean = false,
     val showCancel: Boolean = false,
+    val cancelTag: String = "CancelButton",
+    val actionTag: String = "ActionButton",
     colourPrimary: Color,
     colourSecondary: Color,
     colourTitleText: Color,
@@ -358,7 +361,7 @@ open class LotteryReservationCard(
                                 contentDescription = "Close",
                             )
                         },
-                        tag = "CancelButton"
+                        tag = cancelTag
                     ).Draw()
                 }
             }
@@ -390,7 +393,7 @@ open class LotteryReservationCard(
                                 contentDescription = "check",
                             )
                         },
-                        tag = "ActionButton"
+                        tag = actionTag
                     ).Draw()
                 }
             }
@@ -590,7 +593,7 @@ open class ActionButton(
                 modifier = Modifier
                     .height(35.dp)
                     .testTag(tag),
-                onClick = { onPress },
+                onClick = onPress,
                 shape = CircleShape,
                 containerColor = fillColour ?: PurpleGrey80,
                 contentColor = textColor,

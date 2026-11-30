@@ -72,7 +72,8 @@ class EntrantCampsitesInLotteryView (M: Model) : SearchResultsView(M) {
                     secondaryPurple,
                     tag = campsite.name + "Card",
                     onReserve = {controller.onReserve(campsite.id, if (myLottery != null) {myLottery!!.id} else {""} ,navController)},
-                    showReserve = showReservationButton
+                    showReserve = showReservationButton,
+                    reserveTag = "reserveLotteryButton-${campsite.id}",
                 ).Draw()
             }
         }

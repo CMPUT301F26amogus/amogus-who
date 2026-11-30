@@ -73,6 +73,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.code.model.AvailabilitySchedule
 import com.example.code.model.EntryStatus
 import com.example.code.model.WaitlistEntry
+import com.example.code.views.EntrantCampsitesInLotteryView
 import com.example.code.views.LotteriesView
 import com.example.code.views.ReserveCampsite
 import org.junit.After
@@ -2350,9 +2351,12 @@ class LotteryWinUserStoryTests {
         model = Model().apply { setDeviceInformation(deviceId) }
         val lotteriesView = LotteriesView(model)
         val reserveView = ReserveCampsite(model)
+        // where Confirm on a won lottery goes to pick one of its campsites
+        val campsitesInLotteryView = EntrantCampsitesInLotteryView(model)
         // registered like in the app so picking a campsite redraws the reserve screen
         model.addView(lotteriesView)
         model.addView(reserveView)
+        model.addView(campsitesInLotteryView)
         lotteriesView.update(model)
 
         composeTestRule.setContent {
@@ -2360,6 +2364,7 @@ class LotteryWinUserStoryTests {
             NavHost(navController = navController, startDestination = Routes.LOTTERIES) {
                 composable(Routes.LOTTERIES) { lotteriesView.ShowScreen(navController) }
                 composable(Routes.RESERVE_CAMPSITE) { reserveView.ShowScreen(navController) }
+                composable(Routes.ENTRANT_CAMPSITES_IN_LOTTERY) { campsitesInLotteryView.ShowScreen(navController) }
                 // stand ins so the tests can see where the buttons go
                 composable(Routes.RESERVATIONS) { Text("Reservations screen") }
                 composable(Routes.CAMPSITE_DETAILS) { Text("Details screen") }
@@ -2393,11 +2398,21 @@ class LotteryWinUserStoryTests {
         }
     }
 
-    // taps reserve on one campsites row of the won lottery
+    // taps Confirm on the won lottery, which lists its campsites with a reserve button each
+    private fun openWonLottery() {
+        val confirm = "confirmLotteryButton-$lotteryId"
+        waitForTag(confirm)
+        composeTestRule.onNodeWithTag(confirm).performClick()
+    }
+
+    // taps reserve on one campsite of the won lottery
     private fun openReserveFor(campsite: Campsite) {
+        openWonLottery()
         val tag = "reserveLotteryButton-${campsite.id}"
         waitForTag(tag)
         composeTestRule.onNodeWithTag(tag).performClick()
+        // the reserve screen opens once the lottery and campsite have loaded
+        waitForTag("campsiteNameBox")
         composeTestRule.onNodeWithTag("campsiteNameBox").assertIsDisplayed()
     }
 
@@ -2440,7 +2455,8 @@ class LotteryWinUserStoryTests {
     // as an entrant if i win i want to see the available dates i can reserve the campsite for
     @Test
     fun us_01_04_01_winner_sees_available_dates() {
-        waitForText("You won!")
+        // the won lottery's card says so
+        waitForText("Winner")
         openReserveFor(firstCampsite)
 
         // the calendar shows up with the free days pickable
@@ -2509,14 +2525,17 @@ class LotteryWinUserStoryTests {
     // as an entrant if i win a multiple campsite lottery i want to choose which campsite and which dates to reserve
     @Test
     fun us_01_04_02_winner_picks_campsite_and_dates() {
-        // every campsite in the lottery gets a row to pick from
+        // every campsite in the lottery gets a card to pick from
+        openWonLottery()
         waitForTag("reserveLotteryButton-${firstCampsite.id}")
         waitForTag("reserveLotteryButton-${secondCampsite.id}")
         composeTestRule.onNodeWithText(firstCampsite.name).assertIsDisplayed()
         composeTestRule.onNodeWithText(secondCampsite.name).assertIsDisplayed()
 
         // picks the second campsite and 3 nights of its dates
-        openReserveFor(secondCampsite)
+        val reserve = "reserveLotteryButton-${secondCampsite.id}"
+        composeTestRule.onNodeWithTag(reserve).performClick()
+        waitForTag("campsiteNameBox")
         composeTestRule.onNodeWithText(secondCampsite.name).assertIsDisplayed()
         waitForTag("availabilityCalendar")
         val checkIn = openStart.plusDays(2)
@@ -2571,7 +2590,7 @@ class LotteryWinUserStoryTests {
     @Test
     fun us_01_04_03_winner_declines_from_lotteries_screen() {
         waitForTag("declineLotteryButton")
-        // theres a row per campsite and declining any of them declines the whole win
+        // the won lottery has one card, cancel on it declines the whole win
         composeTestRule.onAllNodesWithTag("declineLotteryButton")[0].performClick()
 
         // it asks first and keeping it does nothing
@@ -2587,9 +2606,9 @@ class LotteryWinUserStoryTests {
 
         // the won lottery leaves the current list
         composeTestRule.waitUntil(10_000) {
-            composeTestRule.onAllNodesWithText(firstCampsite.name).fetchSemanticsNodes().isEmpty()
+            composeTestRule.onAllNodesWithTag("declineLotteryButton").fetchSemanticsNodes().isEmpty()
         }
-        composeTestRule.onNodeWithText(secondCampsite.name).assertDoesNotExist()
+        composeTestRule.onNodeWithTag("confirmLotteryButton-$lotteryId").assertDoesNotExist()
     }
 
     /* The following function is from Anthropic, Claude Opus 5.5, "i am trying to implement user stories 01.04.03, 01.04.01, 01.04.02" (US 01.04.03), 2026-11-27

@@ -57,8 +57,9 @@ open class SearchResultsView(M:Model): View() {
      * Grabs list of campsites to display on call
      * */
     override fun update(model: Model) {
+        // replaced, not added to, so searching again or any model update doesnt repeat campsites
+        CampsiteList.clear()
         CampsiteList.addAll(model.campsiteList)
-        val l = mutableStateListOf<Campsite>()
     }
     open val controller = SearchResultsController(M)
     @Composable
