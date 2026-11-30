@@ -6,6 +6,7 @@ import com.example.code.Routes
 import com.example.code.model.Campsite
 import com.example.code.model.DateInput
 import com.example.code.model.DateRange
+import com.example.code.model.Lottery
 import java.time.LocalDate
 
 class SearchController(
@@ -72,8 +73,13 @@ class SearchController(
             }
             // see [27.a] in Citation.md
             // reservations arent saved on the campsite so load them to hide campsites booked on those dates
-            model.getAllBookedDates { booked ->
-                showResults(named.filter { isOpenFor(it, arrivalDate, departureDate, booked[it.id].orEmpty()) })
+            // and the booking periods are on the lotteries, see [37.a] in Citation.md
+            model.getAllLotteries { lotteries ->
+                model.getAllBookedDates { booked ->
+                    showResults(named.filter {
+                        isOpenFor(it, arrivalDate, departureDate, booked[it.id].orEmpty(), lotteries)
+                    })
+                }
             }
         }
     }
@@ -94,12 +100,14 @@ class SearchController(
     /**
      * true if the campsite can be booked for the whole stay
      *
-     * the owner's booking period is saved as availability.openNights = [first night, last day],
-     * the stay has to fit inside it, can't be in the past and can't overlap a reservation.
+     * bookings only happen through lotteries so the stay has to fit inside the booking period
+     * of a lottery the campsite is in, see [37.a] in Citation.md
+     * it can't be in the past and can't overlap a reservation.
      * no dates searched means every campsite is fine, but if dates are searched a campsite
-     * without a booking period doesn't show, since we can't tell if it's open
+     * that isn't in a lottery covering them doesn't show, since nobody could book it
      *
      * @param booked the campsite's active reservations, from [Model.getAllBookedDates]
+     * @param lotteries every lottery, from [Model.getAllLotteries], the ones without this campsite are skipped
      * @param today nights before this can't be booked so tests can pick one
      */
     fun isOpenFor(
@@ -107,10 +115,12 @@ class SearchController(
         arrival: LocalDate?,
         departure: LocalDate?,
         booked: List<DateRange> = emptyList(),
+        lotteries: List<Lottery> = emptyList(),
         today: LocalDate = LocalDate.now(),
     ): Boolean {
         if (arrival == null || departure == null) return true
+        val stay = DateRange(arrival.toString(), departure.toString())
         // same check a lottery winner's booking goes through so they always agree
-        return campsite.availability.canBook(DateRange(arrival.toString(), departure.toString()), booked, today)
+        return lotteries.any { campsite.id in it.campsiteIds && it.bookingSchedule().canBook(stay, booked, today) }
     }
 }

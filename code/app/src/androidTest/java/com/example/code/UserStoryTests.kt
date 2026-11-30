@@ -77,7 +77,6 @@ import androidx.compose.ui.test.performTextInput
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.code.model.AvailabilitySchedule
 import com.example.code.model.EntryStatus
 import com.example.code.model.WaitlistEntry
 import com.example.code.views.LotteriesView
@@ -444,10 +443,31 @@ class UserStoryTests {
         }
     }
 
-    // how the date fields on the reserve screen give dates like 05012027
-    private fun fieldDate(date: LocalDate): String = date.format(DateTimeFormatter.ofPattern("MMddyyyy"))
+    // see [37.a] in Citation.md
+    // a fresh lottery win at the campsite for this device since winning is the only way to book
+    // owned by this device so the seed rule deletes it after, its booking period covers the next 4 months
+    private fun winLotteryFor(campsite: Campsite): Lottery {
+        val today = LocalDate.now()
+        val id = "us-test-win-${campsite.id}-${System.nanoTime()}"
+        val lottery = Lottery(
+            name = "US Test Win",
+            id = id,
+            ownerId = listOf(deviceId),
+            campsiteIds = listOf(campsite.id),
+            registrationStart = today.minusDays(10).toString(),
+            registrationEnd = today.minusDays(1).toString(),
+            bookingStart = today.toString(),
+            bookingEnd = today.plusDays(120).toString(),
+            numWinners = 1,
+            status = LotteryStatus.DRAWN,
+            waitlist = listOf(WaitlistEntry(deviceId = deviceId, lotteryId = id, status = EntryStatus.SELECTED)),
+        )
+        await(lotteryRef.document(id).set(lottery))
+        return lottery
+    }
 
-    // reserves through the same controller the reserve screen uses and waits for the answer
+    // wins a lottery for the campsite then reserves through the same controller the reserve screen uses
+    // and waits for the answer
     private fun reserve(
         campsite: Campsite,
         checkIn: LocalDate,
@@ -457,8 +477,8 @@ class UserStoryTests {
         var result: Result<EntrantReservation>? = null
         val done = CountDownLatch(1)
         val model = Model().apply { setDeviceInformation(deviceId) }
-        ReserveCampsiteController(model).makeReservation(
-            campsite, fieldDate(checkIn), fieldDate(checkOut), guests,
+        ReserveCampsiteController(model).makeLotteryReservation(
+            campsite, winLotteryFor(campsite), checkIn, checkOut, guests,
         ) {
             result = it
             done.countDown()
@@ -1031,7 +1051,7 @@ class UserStoryTests {
         val result = reserve(campsite, bookedCheckIn.plusDays(1), bookedCheckIn.plusDays(3), "1")
 
         assertTrue(result.isFailure)
-        assertEquals("Those dates are already booked", result.exceptionOrNull()?.message)
+        assertEquals("Those dates aren't available", result.exceptionOrNull()?.message)
         assertEquals(before, myDocIds(reservationRef))
         assertFalse(myNotifications().any { campsite.name in it && "is confirmed" in it })
     }
@@ -2914,7 +2934,6 @@ class LotteryWinUserStoryTests {
         location = "Test Park",
         lotteryId = lotteryId,
         maxOccupancy = 4,
-        availability = AvailabilitySchedule(listOf(openStart.toString(), openEnd.toString())),
     )
 
     private val firstCampsite = testCampsite("us-01-04-site-a-$deviceId", "US 01.04 Lakeside")
@@ -2931,7 +2950,8 @@ class LotteryWinUserStoryTests {
         lotteryId = lotteryId,
     )
 
-    // registration is over and booking is open so this device can reserve right now
+    // registration is over so this device can reserve right now
+    // the booking period is the nights they can stay, see [37.a] in Citation.md
     private val lottery = Lottery(
         name = "US 01.04 Lottery",
         id = lotteryId,
@@ -2939,8 +2959,8 @@ class LotteryWinUserStoryTests {
         campsiteIds = listOf(firstCampsite.id, secondCampsite.id),
         registrationStart = today.minusDays(10).toString(),
         registrationEnd = today.minusDays(1).toString(),
-        bookingStart = today.minusDays(1).toString(),
-        bookingEnd = today.plusDays(10).toString(),
+        bookingStart = openStart.toString(),
+        bookingEnd = openEnd.toString(),
         numWinners = 1,
         waitlist = listOf(WaitlistEntry(deviceId = deviceId, lotteryId = lotteryId, status = EntryStatus.SELECTED)),
     )
