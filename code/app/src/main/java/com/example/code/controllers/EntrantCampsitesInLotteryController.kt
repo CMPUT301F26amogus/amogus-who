@@ -24,8 +24,8 @@ class EntrantCampsitesInLotteryController(
                     lottery = lotteryResult,
                     campsite = campResult
                 )
+                navController.navigate((Routes.RESERVE_CAMPSITE))
             }
         }
-        navController.navigate((Routes.RESERVE_CAMPSITE))
     }
 }
