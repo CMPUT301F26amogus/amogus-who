@@ -3254,6 +3254,35 @@ class LotteryWinUserStoryTests {
         composeTestRule.onNodeWithText(secondCampsite.name).assertDoesNotExist()
     }
 
+    // see [39.a] in Citation.md
+    // US 01.04.01 01.04.03
+    // the lotteries screen shows the win with the nights they can stay, and once declined its under Previous
+    @Test
+    fun us_01_04_01_lotteries_screen_shows_win_then_previous() {
+        waitForText("You won!")
+        composeTestRule.onAllNodesWithText(lottery.name).onFirst().assertIsDisplayed()
+        // the booking period is the nights they can stay
+        val shownDate = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.getDefault())
+        composeTestRule.onAllNodesWithText(openStart.format(shownDate)).onFirst().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("reserveLotteryButton-${firstCampsite.id}").assertIsDisplayed()
+
+        // nothing is over yet
+        composeTestRule.onNodeWithText("Previous").performClick()
+        waitForTag("noLotteries")
+        composeTestRule.onNodeWithText("Current").performClick()
+
+        composeTestRule.onAllNodesWithTag("declineLotteryButton")[0].performClick()
+        composeTestRule.onNodeWithTag("confirmDeclineLottery").performClick()
+        waitForEntryStatus(EntryStatus.DECLINED)
+
+        // it moves to Previous saying they declined
+        composeTestRule.onNodeWithText("Previous").performClick()
+        waitForText("Declined")
+        composeTestRule.onNodeWithText(firstCampsite.name).assertIsDisplayed()
+        composeTestRule.onAllNodesWithTag("reserveLotteryButton-${firstCampsite.id}").fetchSemanticsNodes()
+            .let { assertTrue(it.isEmpty()) }
+    }
+
     /* The following function is from Anthropic, Claude Opus 5.5, "i am trying to implement user stories 01.04.03, 01.04.01, 01.04.02" (US 01.04.03), 2026-11-27
     see [14.a] in Citation.md
     */
