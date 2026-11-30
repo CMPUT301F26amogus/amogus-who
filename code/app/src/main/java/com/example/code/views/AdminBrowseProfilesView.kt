@@ -82,7 +82,7 @@ class AdminBrowseProfilesView (model : Model) : View(){
         )
         /**whether the list of profiles is shown or a single one*/
         var showList by remember {mutableStateOf(true)}
-        /**that single profile to display*/
+        /**that single profile to display, (with default profile)*/
         var profileToDisplay = User(
             name = "Hubert 0",
             email = "String@B0an.ca",
@@ -107,6 +107,7 @@ class AdminBrowseProfilesView (model : Model) : View(){
                 modifier = Modifier
                     .weight(1f)
             ) {
+                /**It's like this because I ran out of time and I thought it would be faster to make, instead of making two views - Adam*/
                 if (showList) {
                     ListContents(
                         tabs = tabs,
@@ -162,6 +163,12 @@ class AdminBrowseProfilesView (model : Model) : View(){
                     )
                 }
             }
+            Text(
+                text = message,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = primaryGreenTextColor
+            )
             Row() {
                 Footer(  //  footer section
                     navController = navController,
@@ -173,6 +180,13 @@ class AdminBrowseProfilesView (model : Model) : View(){
         }
     }
 
+    /**
+     * displays a list of users
+     *
+     * @param tabs  tabs object for the TabManager
+     * @param state state for the tab manager, either Entrant or Owner
+     * @param onDetails action to perform in order to open the details page of a profile
+     * @param onRemove  action to perform on delete button press*/
     @Composable
     fun ListContents(
         tabs: List<Tab>,
@@ -215,6 +229,16 @@ class AdminBrowseProfilesView (model : Model) : View(){
 
     }
 
+    /**
+     * displays the profile details part
+     *
+     * @param user      the profile that is being displayed
+     * @param isOwner   is the profile being displayed an owner?
+     * @param onRemoveUser the action to be done when the delete user button is pressed
+     * @param onRemovePfp  the action to be done when the delete profile button is pressed,
+     * @param onViewMessages the action to be done in order to navigate to the messagese page for this user
+     * @param onCampsiteDetail the action to be done in order to navigate to the details page for a selected campsite
+     * @param onBack    action to return to browsing profiles*/
     @Composable
     fun ProfileContents(
         user: User,
@@ -233,6 +257,7 @@ class AdminBrowseProfilesView (model : Model) : View(){
             verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            /**the box with the profile details*/
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -242,12 +267,14 @@ class AdminBrowseProfilesView (model : Model) : View(){
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 //  TODO: Draw profile picture
+                /**User Name*/
                 Text(
                     text = user.name,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = primaryGreenTextColor
                 )
+                /**Email*/
                 if (user.email != null){
                     Text(
                         text = user.email!!,
@@ -255,6 +282,7 @@ class AdminBrowseProfilesView (model : Model) : View(){
                         color = primaryTextColor
                     )
                 }
+                /**phone number*/
                 if (user.phone != null){
                     Text(
                         text = user.phone!!,
