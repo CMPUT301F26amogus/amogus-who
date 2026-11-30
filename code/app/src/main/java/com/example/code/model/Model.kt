@@ -12,7 +12,6 @@ import com.google.firebase.storage.StorageException
 import com.google.firebase.storage.StorageMetadata
 import com.google.firebase.storage.storage
 import com.google.firebase.storage.StorageReference
-
 import com.example.code.model.*
 import com.google.android.gms.tasks.Task
 import com.google.firebase.firestore.CollectionReference
@@ -865,51 +864,26 @@ open class Model: ModelUpdater<View>{
             return
         }
 
-        //Check ownership and delete in a transaction
-        db.runTransaction { transaction ->
-
-            // Retrieve the campsite
-            val document = transaction.get(campsiteRef.document(campId))
-
-            //Check that the campsite exists
-            if (!document.exists()) {
-                throw Exception("Campsite does not exist.")
+        campsiteRef.document(campId).get()
+            .onSuccessTask { document ->
+                if (!document.exists()) {
+                    throw Exception("Campsite does not exist.")
+                }
+                if (document.getString("ownerId") != deviceId) {
+                    throw Exception("You do not own this campsite")
+                }
+                if (document.getString("id") != campId) {
+                    throw Exception("Campsite ID does not match its document ID")
+                }
+                deleteCampsiteData(campId)
             }
-
-            //Check that the user owns the campsite
-            val ownerId = document.getString("ownerId")
-
-            if (ownerId != deviceId) {
-                throw Exception("You do not own this campsite.")
+            .addOnSuccessListener {
+                notifyViews()
+                onResult(true, null)
             }
-
-            // Check that the stored campsite ID matches
-            // the document ID
-            val storedId = document.getString("id")
-
-            if (storedId != campId) {
-                throw Exception("Campsite ID does not match its document ID.")
+            .addOnFailureListener { exception ->
+                onResult(false, exception.message ?: "Failed to delete campsite")
             }
-
-            //Delete the campsite
-            transaction.delete(campsiteRef.document(campId))
-
-            null
-
-        }.addOnSuccessListener {
-
-            //Deletion successful
-            notifyViews()
-            onResult(true, null)
-
-        }.addOnFailureListener { exception ->
-
-            //Deletion failed
-            onResult(
-                false,
-                exception.message ?: "Failed to delete campsite."
-            )
-        }
     }
 
     /**
@@ -1816,6 +1790,31 @@ open class Model: ModelUpdater<View>{
                 onResult(lottery)
             }
             .addOnFailureListener { onResult(null) }
+    }
+
+    /**
+     * gets every lottery a campsite is in, a lottery lists its campsites in campsiteIds
+     *
+     * @param campsiteId id of the campsite
+     * @param onResult gets the lotteries or an empty list if it failed, unreadable ones are skipped
+     */
+    fun getLotteriesForCampsite(campsiteId: String, onResult: (List<Lottery>) -> Unit) {
+        if (campsiteId.isBlank()) {
+            onResult(emptyList())
+            return
+        }
+        lotteryRef.whereArrayContains("campsiteIds", campsiteId).get()
+            .addOnSuccessListener { documents ->
+                onResult(documents.documents.mapNotNull { d ->
+                    try {
+                        d.toObject(Lottery::class.java)
+                    } catch (e: RuntimeException) {
+                        Log.e("Model", "Skipping unreadable lottery ${d.id}", e)
+                        null
+                    }
+                })
+            }
+            .addOnFailureListener { onResult(emptyList()) }
     }
 
     /**
@@ -2859,6 +2858,10 @@ open class Model: ModelUpdater<View>{
     var messageReservationId: String = ""
     var messageTitle: String = ""
 
+    // what the admin Message Logs screen opens already searched for, eg a users name from their profile details
+    // the screen takes it once when it opens so opening the logs from the admin home starts blank again
+    var messageLogsSearch: String = ""
+
     /**
      * picks the conversation the Messages screen shows, like settTempCampsite does for campsites
      *
@@ -3300,6 +3303,40 @@ open class Model: ModelUpdater<View>{
                 rejected
             }
 
+    // senderId is who the cancellation notices come from, an admin passes "" so they dont look like they came from the admin
+    fun deleteCampsiteData(campsiteId: String, senderId: String = currentDeviceId): Task<Void> =
+        campsiteRef.document(campsiteId).get().onSuccessTask { doc ->
+            val name = doc.getString("name") ?: ""
+            val url = doc.getString("imageUrl")
+            rejectActiveReservationsAt(campsiteId, name, senderId)                    // tell people with bookings
+                .onSuccessTask { detachFromLotteries(campsiteId) }                    // lotteries and their waitlists
+                .onSuccessTask { deleteQuery(availabilityRef(campsiteId)) }           // campsites/{id}/availability
+                .onSuccessTask { deleteQuery(ratingsRef(campsiteId)) }                // campsites/{id}/ratings
+                .onSuccessTask { if (url.isNullOrBlank()) Tasks.forResult<Void>(null) else deleteCampsiteImageFile(url) }
+                .onSuccessTask { campsiteRef.document(campsiteId).delete() }
+        }
+
+    fun detachFromLotteries(campsiteId: String): Task<Void> =
+        lotteryRef.whereArrayContains("campsiteIds", campsiteId).get().onSuccessTask { snapshot ->
+            val batch = db.batch()
+            val toTell = mutableSetOf<String>()
+            snapshot.documents.forEach { doc ->
+                val ids = (doc.get("campsiteIds") as? List<*>)?.filterIsInstance<String>() ?: emptyList()
+                if (ids.all { it == campsiteId }) {
+                    val lottery = runCatching { doc.toObject(Lottery::class.java) }.getOrNull()
+                    lottery?.waitlist?.filter { it.status == EntryStatus.WAITING || it.status == EntryStatus.SELECTED }?.forEach { toTell.add(it.deviceId) }
+                    batch.delete(doc.reference)
+                } else {
+                    batch.update(doc.reference, "campsiteIds", FieldValue.arrayRemove(campsiteId))
+                }
+            }
+            // only tell people once the change is saved
+            batch.commit().addOnSuccessListener {
+                toTell.forEach {
+                    notifyUser("A lottery you joined was cancelled because the campsite was removed", it)
+                }
+            }
+        }
 
     //endregion
 
@@ -3468,4 +3505,34 @@ open class Model: ModelUpdater<View>{
 
     //endregion
 
+    //region admin
+
+    private fun asAdmin(onResult: (Boolean, String?) -> Unit, action: () -> Unit) {
+        getUserObj { user ->
+            if (user?.hasRole(Role.ADMIN) != true) {
+                onResult(false, "Only admins can do that")
+            } else {
+                action()
+            }
+        }
+    }
+
+    fun adminDeleteCampsite(campId: String, onResult: (Boolean, String?) -> Unit) {
+        if (campId.isBlank()) {
+            onResult(false, "Invalid campsite ID.")
+            return
+        }
+        asAdmin(onResult) {
+            deleteCampsiteData(campId, senderId = "")
+                .addOnSuccessListener {
+                    notifyViews()
+                    onResult(true, null)
+                }
+                .addOnFailureListener { exception ->
+                    onResult(false, exception.message?: "Failed to remove the campsite.")
+                }
+        }
+    }
+
+    //endregion
 }

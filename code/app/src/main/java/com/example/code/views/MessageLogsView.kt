@@ -84,7 +84,7 @@ class MessageLogsView(model: Model) : View() {
 
     @Composable
     fun ShowScreen(navController: NavController) {
-        var query by remember { mutableStateOf("") }
+        var query by remember { mutableStateOf(controller.startingSearch()) }
 
         LaunchedEffect(Unit) { loadLogs() }
 
