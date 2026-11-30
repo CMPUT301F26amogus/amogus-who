@@ -16,6 +16,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.Text
@@ -46,6 +52,8 @@ class ProfileSettingsView(M: Model): View() {
     var oldEmail: String = ""
     var oldNumber: String = ""
     var oldNotifications = true
+    // link to their profile picture, state so the picture shows as soon as its uploaded (US 01.08.02)
+    var pictureUrl by mutableStateOf<String?>(null)
 
     override fun update(model: Model) {
         model.getUserObj { result ->
@@ -54,6 +62,7 @@ class ProfileSettingsView(M: Model): View() {
                 oldEmail = result.email.toString()
                 oldNumber = result.phone.toString()
                 oldNotifications = result.notificationsEnabled
+                pictureUrl = result.profileImageUrl?.takeIf { it.isNotBlank() }
             }
         }
     }
@@ -66,6 +75,13 @@ class ProfileSettingsView(M: Model): View() {
         var email by remember { mutableStateOf(oldEmail) }
         var number by remember { mutableStateOf(oldNumber) }
         var notifications by remember { mutableStateOf(oldNotifications) }
+        // what happened with the picture, like "Picture updated"
+        var pictureMessage by remember { mutableStateOf<String?>(null) }
+        // androids photo picker, no permissions needed (US 01.08.02)
+        val pickPicture = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) pictureMessage = "Uploading..."
+            controller.onChangePicture(uri) { pictureMessage = it }
+        }
         // start the toggle at the user's saved setting
         LaunchedEffect(Unit) {
             controller.loadNotificationsEnabled { notifications = it }
@@ -81,13 +97,44 @@ class ProfileSettingsView(M: Model): View() {
             Column(modifier = Modifier.fillMaxWidth().weight(1f).background(secondaryGreenColor),
                 horizontalAlignment = Alignment.CenterHorizontally){
                 Spacer(modifier = Modifier.height(10.dp))
-                Box(Modifier.size(120.dp).background(entrantHeaderTextColor, shape = CircleShape))
-                ElevatedButton(
-                    onClick = {},
-                    colors = ButtonDefaults.buttonColors(containerColor = primaryPurple),
-                    modifier = Modifier.width(160.dp).height(60.dp),
-                ) {
-                    Text(text = "Change Picture", color = Color(0xff40139a))
+                val picture = pictureUrl
+                if (picture != null) {
+                    AsyncImage(
+                        model = picture,
+                        contentDescription = "Profile picture",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(120.dp).clip(CircleShape).testTag("profilePicture"),
+                    )
+                } else {
+                    Box(
+                        Modifier.size(120.dp).background(entrantHeaderTextColor, shape = CircleShape)
+                            .testTag("noProfilePicture")
+                    )
+                }
+                Row {
+                    ElevatedButton(
+                        onClick = {
+                            pickPicture.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = primaryPurple),
+                        modifier = Modifier.width(160.dp).height(60.dp).testTag("changePicture"),
+                    ) {
+                        Text(text = if (picture == null) "Add Picture" else "Change Picture", color = Color(0xff40139a))
+                    }
+                    // theres only something to remove once they have a picture
+                    if (picture != null) {
+                        Spacer(modifier = Modifier.width(10.dp))
+                        ElevatedButton(
+                            onClick = { controller.onRemovePicture { pictureMessage = it } },
+                            colors = ButtonDefaults.buttonColors(containerColor = primaryPurple),
+                            modifier = Modifier.width(160.dp).height(60.dp).testTag("removePicture"),
+                        ) {
+                            Text(text = "Remove Picture", color = Color(0xff40139a))
+                        }
+                    }
+                }
+                pictureMessage?.let {
+                    Text(it, color = textColor, modifier = Modifier.testTag("pictureMessage"))
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(modifier = Modifier.padding(horizontal = 20.dp).background(color = creamBG)

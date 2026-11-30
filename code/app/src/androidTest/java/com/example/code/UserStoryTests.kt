@@ -3,6 +3,9 @@ package com.example.code
 import Model
 import android.annotation.SuppressLint
 import android.provider.Settings
+import java.io.File
+import android.net.Uri
+import android.graphics.Bitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -2087,6 +2090,57 @@ class UserStoryTests {
         } finally {
             await(lotteryRef.document(joinLotteryId()).delete())
         }
+    }
+
+    /* The following function is from Anthropic, Claude Opus 5.5, "just do it and let him huiyan know" (US 01.08.02), 2026-11-29
+    */
+    // US 01.08.02
+    // as an entrant i want to add, update, or remove my profile image
+    @Test
+    fun us_01_08_02_entrant_adds_changes_and_removes_profile_picture() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        // a small made up picture, like one picked from the gallery
+        fun picture(color: Int): Uri {
+            val file = File(context.cacheDir, "us-01-08-02-$color.png")
+            val bitmap = Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888).apply { eraseColor(color) }
+            file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            return Uri.fromFile(file)
+        }
+        val model = Model().apply { setDeviceInformation(deviceId) }
+        fun upload(uri: Uri): Result<String> {
+            var result: Result<String>? = null
+            val done = CountDownLatch(1)
+            model.setProfileImage(uri) {
+                result = it
+                done.countDown()
+            }
+            assertTrue("upload never answered", done.await(30, TimeUnit.SECONDS))
+            return result!!
+        }
+
+        // add a picture, its link is saved on the profile
+        val first = upload(picture(android.graphics.Color.RED))
+        assertTrue("upload failed: ${first.exceptionOrNull()}", first.isSuccess)
+        assertEquals(first.getOrThrow(), await(userDoc.get()).getString("profileImageUrl"))
+
+        // change it, the new link replaces the old one
+        val second = upload(picture(android.graphics.Color.BLUE))
+        assertTrue(second.isSuccess)
+        assertEquals(second.getOrThrow(), await(userDoc.get()).getString("profileImageUrl"))
+
+        // remove it, only the picture goes and the rest of the profile stays
+        var removed: Boolean? = null
+        val done = CountDownLatch(1)
+        model.removeProfileImage {
+            removed = it
+            done.countDown()
+        }
+        assertTrue("remove never answered", done.await(30, TimeUnit.SECONDS))
+        assertTrue(removed!!)
+        val after = await(userDoc.get())
+        assertTrue("profile was deleted", after.exists())
+        assertEquals("US Test ENTRANT", after.getString("name"))
+        assertEquals(null, after.getString("profileImageUrl"))
     }
 }
 

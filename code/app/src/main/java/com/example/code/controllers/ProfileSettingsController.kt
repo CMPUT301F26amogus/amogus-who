@@ -1,6 +1,7 @@
 package com.example.code.controllers
 
 import Model
+import android.net.Uri
 import androidx.navigation.NavController
 import com.example.code.model.User
 import com.example.code.Routes
@@ -46,6 +47,38 @@ class ProfileSettingsController(
                 user.notificationsEnabled = enabled
                 model.setUserObj(user)
             }
+        }
+    }
+
+    /**
+     * adds or changes the current users profile picture (US 01.08.02)
+     *
+     * uploads it to firebase storage and saves the link on the user
+     *
+     * @param imageUri the picture from the photo picker, null if they backed out without picking one
+     * @param onResult a message to show the user
+     */
+    fun onChangePicture(imageUri: Uri?, onResult: (String) -> Unit) {
+        if (imageUri == null) {
+            onResult("No picture picked")
+            return
+        }
+        model.setProfileImage(imageUri) { result ->
+            result.onSuccess { onResult("Picture updated") }
+            result.onFailure { onResult("Couldn't upload the picture") }
+        }
+    }
+
+    /**
+     * removes the current users profile picture (US 01.08.02)
+     *
+     * only the picture goes, the rest of the profile stays
+     *
+     * @param onResult a message to show the user
+     */
+    fun onRemovePicture(onResult: (String) -> Unit) {
+        model.removeProfileImage { removed ->
+            onResult(if (removed) "Picture removed" else "Couldn't remove the picture")
         }
     }
 
