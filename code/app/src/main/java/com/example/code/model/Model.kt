@@ -20,6 +20,7 @@ import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.FieldPath
+import com.google.firebase.firestore.WriteBatch
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -533,42 +534,71 @@ open class Model: ModelUpdater<View>{
      *
      * removes, in this order:
      *  - the lotteries the user owns, with their waitlists. a lottery shared with other owners
-     *    is kept for them, the user and their campsites are just taken out of it
+     *    is kept for them, the user and their campsites are just taken out of it.
+     *    people still waiting on or picked in a deleted lottery get a notification
      *  - the campsites the user owns, with their availability, ratings and pictures.
      *    active reservations other people had on them get rejected and those people get a notification
-     *  - the users own waitlist entries, reservations, ratings, messages and notifications
+     *  - the users own waitlist entries, reservations, ratings, messages and notifications.
+     *    messages go for both sides of the conversation
+     *  - notifications the user sent as an owner stay for the people who got them, with the sender cleared
      *  - their profile picture
      *  - the user profile itself, last
      *
      * the profile goes last on purpose, if a step fails the profile still exists
      * and this can just be run again, every step is safe to repeat
      *
-     * @param onResult true if everything was deleted, false if a step failed
+     * anyone can delete their own profile, only an admin can delete someone elses
+     *
+     * @param deviceId the user to delete, defaults to the current user. an admin passes someone elses id
+     * @param onResult true if everything was deleted, false if a step failed or the caller isnt allowed
      */
-    fun deleteProfile(deviceId : String = currentDeviceId,onResult: (Boolean) -> Unit = {}) { // [4.h]
+    fun deleteProfile(deviceId: String = currentDeviceId, onResult: (Boolean) -> Unit = {}) { // [4.h], then modified in [5.h]
         if (deviceId.isBlank()) {
             onResult(false)
             return
         }
+        if (deviceId == currentDeviceId) {
+            deleteProfileData(deviceId, onResult)
+            return
+        }
+        // same check as removeImage
+        getUserObj { me ->
+            if (me == null || !me.hasRole(Role.ADMIN)) {
+                Log.w("Model", "Refused to delete profile $deviceId, $currentDeviceId is not an admin")
+                onResult(false)
+                return@getUserObj
+            }
+            deleteProfileData(deviceId, onResult)
+        }
+    }
+
+    // the deleting part of deleteProfile, only call it once the caller is known to be allowed
+    private fun deleteProfileData(deviceId: String, onResult: (Boolean) -> Unit) {
         val userDoc = usersRef.document(deviceId)
+        // checked now in case currentDeviceId changes while the deletes run
+        val deletingSelf = deviceId == currentDeviceId
 
         // lotteries go before campsites so shared lotteries still know which campsites to drop
-        leaveOrDeleteOwnedLotteries()
-            .onSuccessTask { deleteOwnedCampsites() }
-            .onSuccessTask { deleteMyWaitlistEntries() }
-            .onSuccessTask { deleteMyReservations() }
-            .onSuccessTask { deleteMyRatings() }
-            .onSuccessTask { deleteMyMessages() }
-            .onSuccessTask { deleteMyNotifications() }
+        leaveOrDeleteOwnedLotteries(deviceId)
+            .onSuccessTask { deleteOwnedCampsites(deviceId) }
+            .onSuccessTask { deleteMyWaitlistEntries(deviceId) }
+            .onSuccessTask { deleteMyReservations(deviceId) }
+            .onSuccessTask { deleteMyRatings(deviceId) }
+            .onSuccessTask { deleteMyMessages(deviceId) }
+            .onSuccessTask { deleteMyNotifications(deviceId) }
+            .onSuccessTask { clearSentNotifications(deviceId) }
             .onSuccessTask { deleteStoredProfileImage(deviceId) }
             .onSuccessTask { userDoc.delete() }
             .addOnSuccessListener {
                 // nothing belongs to this device anymore so forget what the screens were showing
-                tempCampsite = null
-                theLottery = null
-                lotteryToReserve = null
-                messageReservationId = ""
-                messageTitle = ""
+                // an admin deleting someone else keeps their own screens as they were
+                if (deletingSelf) {
+                    tempCampsite = null
+                    theLottery = null
+                    lotteryToReserve = null
+                    messageReservationId = ""
+                    messageTitle = ""
+                }
                 onResult(true)
                 notifyViews()
             }
@@ -1830,15 +1860,15 @@ open class Model: ModelUpdater<View>{
 
     // takes the current user out of one lottery, arrayRemove cant be used because it needs the exact entry
     // and the entry status may have changed since they joined
-    fun removeFromWaitlist(lotteryId: String): Task<Void> {
+    fun removeFromWaitlist(lotteryId: String, deviceId: String = currentDeviceId): Task<Void> { // modified [6.h]
         val lotteryDoc = lotteryRef.document(lotteryId)
         return db.runTransaction<Void> { transaction ->
             val snapshot = transaction.get(lotteryDoc)
             val entries = snapshot.toObject(Lottery::class.java)?.waitlist ?: emptyList()
             transaction.update(
                 lotteryDoc,
-                "waitlist", entries.filter { it.deviceId != currentDeviceId },
-                "entrantIds", FieldValue.arrayRemove(currentDeviceId)
+                "waitlist", entries.filter { it.deviceId != deviceId },
+                "entrantIds", FieldValue.arrayRemove(deviceId)
             )
             null
         }
@@ -2934,12 +2964,16 @@ open class Model: ModelUpdater<View>{
     // these return a Task so deleteProfile can chain them, onSuccessTask stops the chain at the first failure
 
     // firestore batches hold at most 500 writes so big lists get split up
-    fun deleteDocs(refs: List<DocumentReference>): Task<Void> =
-        Tasks.whenAll(refs.chunked(500).map { chunk ->
+    // each write is added to whichever batch it lands in, so writes in different batches arent atomic together
+    fun commitWrites(writes: List<(WriteBatch) -> Unit>): Task<Void> =
+        Tasks.whenAll(writes.chunked(500).map { chunk ->
             val batch = db.batch()
-            chunk.forEach { batch.delete(it) }
+            chunk.forEach { write -> write(batch) }
             batch.commit()
         })
+
+    fun deleteDocs(refs: List<DocumentReference>): Task<Void> =
+        commitWrites(refs.map { ref -> { batch: WriteBatch -> batch.delete(ref) } })
 
     // deletes every document a query finds
     fun deleteQuery(query: Query): Task<Void> =
@@ -2953,19 +2987,30 @@ open class Model: ModelUpdater<View>{
         }
         addOnFailureListener { onResult(false) }
     }
+    // the functions with "delete" below were all modified [5.h], then further modified in [6.h]
+    // the helpers below default to the current user, deleteProfile passes an id so an admin can delete anyone
 
-    fun deleteMyNotifications(): Task<Void> =
-        deleteQuery(notificationRef.whereEqualTo("entrantId", currentDeviceId))
+    fun deleteMyNotifications(deviceId: String = currentDeviceId): Task<Void> =
+        deleteQuery(notificationRef.whereEqualTo("entrantId", deviceId))
+
+    // notifications the user sent as an owner belong to the people who got them so they stay,
+    // the sender is blanked so a new account on this device doesnt see them in Sent Notifications
+    fun clearSentNotifications(deviceId: String = currentDeviceId): Task<Void> =
+        notificationRef.whereEqualTo("ownerId", deviceId).get().onSuccessTask { snapshot ->
+            commitWrites(snapshot.documents.map { doc ->
+                { batch: WriteBatch -> batch.update(doc.reference, "ownerId", "") }
+            })
+        }
 
     // takes the user off every waitlist they are on, whatever their entry status
-    fun deleteMyWaitlistEntries(): Task<Void> =
-        lotteryRef.whereArrayContains("entrantIds", currentDeviceId).get().onSuccessTask { snapshot ->
-            Tasks.whenAll(snapshot.documents.map { removeFromWaitlist(it.id) })
+    fun deleteMyWaitlistEntries(deviceId: String = currentDeviceId): Task<Void> =
+        lotteryRef.whereArrayContains("entrantIds", deviceId).get().onSuccessTask { snapshot ->
+            Tasks.whenAll(snapshot.documents.map { removeFromWaitlist(it.id, deviceId) })
         }
 
     // deleting a reservation also frees its dates since getBookedDates only looks at reservations
-    fun deleteMyReservations(): Task<Void> =
-        deleteQuery(reservationRef.whereEqualTo("entrantId", currentDeviceId))
+    fun deleteMyReservations(deviceId: String = currentDeviceId): Task<Void> =
+        deleteQuery(reservationRef.whereEqualTo("entrantId", deviceId))
 
     /**
      * removes the current user from every waitlist they are on, even lotteries they already lost
@@ -2987,33 +3032,61 @@ open class Model: ModelUpdater<View>{
 
     // lotteries the user runs, their waitlists are inside them so they go too
     // a lottery with other owners is theirs too, so it stays and only loses this user and their campsites
-    fun leaveOrDeleteOwnedLotteries(): Task<Void> {
-        val myCampsites = campsiteRef.whereEqualTo("ownerId", currentDeviceId).get()
-        val myLotteries = lotteryRef.whereArrayContains("ownerId", currentDeviceId).get()
+    // people still waiting or picked in a deleted lottery are told it's gone. people who already reserved
+    // are told by deleteOwnedCampsites when their reservation is rejected, so they arent told twice
+    fun leaveOrDeleteOwnedLotteries(deviceId: String = currentDeviceId): Task<Void> {
+        val myCampsites = campsiteRef.whereEqualTo("ownerId", deviceId).get()
+        val myLotteries = lotteryRef.whereArrayContains("ownerId", deviceId).get()
         return Tasks.whenAllSuccess<QuerySnapshot>(myCampsites, myLotteries).onSuccessTask { snapshots ->
             val myCampsiteIds = snapshots[0].documents.map { it.id }
-            val batch = db.batch()
+            val writes = mutableListOf<(WriteBatch) -> Unit>()
+            val deleted = mutableListOf<DocumentSnapshot>()
             snapshots[1].documents.forEach { lotteryDoc ->
                 @Suppress("UNCHECKED_CAST")
                 val owners = lotteryDoc.get("ownerId") as? List<String> ?: emptyList()
-                if (owners.any { it != currentDeviceId }) {
-                    batch.update(lotteryDoc.reference, "ownerId", FieldValue.arrayRemove(currentDeviceId))
+                if (owners.any { it != deviceId }) {
+                    writes += { it.update(lotteryDoc.reference, "ownerId", FieldValue.arrayRemove(deviceId)) }
                     if (myCampsiteIds.isNotEmpty()) {
-                        batch.update(lotteryDoc.reference, "campsiteIds", FieldValue.arrayRemove(*myCampsiteIds.toTypedArray()))
+                        writes += {
+                            it.update(lotteryDoc.reference, "campsiteIds", FieldValue.arrayRemove(*myCampsiteIds.toTypedArray()))
+                        }
                     }
                 } else {
-                    batch.delete(lotteryDoc.reference)
+                    writes += { it.delete(lotteryDoc.reference) }
+                    deleted += lotteryDoc
                 }
             }
-            batch.commit()
+            commitWrites(writes).addOnSuccessListener { deleted.forEach { tellWaitlistLotteryIsGone(it) } }
         }
     }
 
+    // a lottery whose waitlist cant be read still gets deleted, its entrants just arent told
+    private fun tellWaitlistLotteryIsGone(lotteryDoc: DocumentSnapshot) {
+        val lottery = runCatching { lotteryDoc.toObject(Lottery::class.java) }.getOrNull() ?: return
+        val name = lottery.name.ifBlank { "a lottery you joined" }
+        lottery.waitlist
+            .filter { it.status == EntryStatus.WAITING || it.status == EntryStatus.SELECTED }
+            .map { it.deviceId }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .forEach {
+                notifyUser(
+                    "$name was removed because its owner deleted their profile",
+                    it,
+                    // no sender, the owner is being deleted (see deleteOwnedCampsites)
+                    ownerId = "",
+                    type = NotificationType.CANCELLATION,
+                )
+            }
+    }
+
     // campsites the user owns
-    fun deleteOwnedCampsites(): Task<Void> =
-        campsiteRef.whereEqualTo("ownerId", currentDeviceId).get().onSuccessTask { snapshot ->
+    // the cancellations are sent with no sender since the owner is being deleted, notifyUser saves them
+    // in the background so they could land after clearSentNotifications and would keep the old id
+    fun deleteOwnedCampsites(deviceId: String = currentDeviceId): Task<Void> =
+        campsiteRef.whereEqualTo("ownerId", deviceId).get().onSuccessTask { snapshot ->
             val campsites = snapshot.documents
-            Tasks.whenAll(campsites.map { rejectActiveReservationsAt(it.id, it.getString("name") ?: "") })
+            Tasks.whenAll(campsites.map { rejectActiveReservationsAt(it.id, it.getString("name") ?: "", ownerId = "") })
                 .onSuccessTask { Tasks.whenAll(campsites.map { deleteQuery(availabilityRef(it.id)) }) }
                 .onSuccessTask { Tasks.whenAll(campsites.map { deleteQuery(ratingsRef(it.id)) }) }
                 .onSuccessTask {
@@ -3026,37 +3099,42 @@ open class Model: ModelUpdater<View>{
 
     // ratings the user left on other peoples campsites, each one is saved under its campsite with the users id
     // getAllRatings reads every ratings collection the same way, filtering here avoids needing a firestore index
-    fun deleteMyRatings(): Task<Void> =
+    fun deleteMyRatings(deviceId: String = currentDeviceId): Task<Void> =
         db.collectionGroup("ratings").get().onSuccessTask { snapshot ->
-            deleteDocs(snapshot.documents.filter { it.getString("userId") == currentDeviceId }.map { it.reference })
+            deleteDocs(snapshot.documents.filter { it.getString("userId") == deviceId }.map { it.reference })
         }
 
-    // messages the user sent or got, the reservations they were about are deleted too
-    fun deleteMyMessages(): Task<Void> =
+    // messages the user sent or got, so the other person loses that conversation too
+    // and admin Message Logs no longer show them. the reservations they were about are left alone
+    fun deleteMyMessages(deviceId: String = currentDeviceId): Task<Void> =
         Tasks.whenAll(
-            deleteQuery(messageRef.whereEqualTo("senderId", currentDeviceId)),
-            deleteQuery(messageRef.whereEqualTo("recipientId", currentDeviceId)),
+            deleteQuery(messageRef.whereEqualTo("senderId", deviceId)),
+            deleteQuery(messageRef.whereEqualTo("recipientId", deviceId)),
         )
 
     // other people booked these stays so reject them and tell them instead of just deleting
-    fun rejectActiveReservationsAt(campsiteId: String, campsiteName: String = ""): Task<Void> =
+    // ownerId is who the notice comes from, blank when there is no sender to show
+    fun rejectActiveReservationsAt(
+        campsiteId: String,
+        campsiteName: String = "",
+        ownerId: String = currentDeviceId,
+    ): Task<Void> =
         reservationRef.whereEqualTo("campsiteId", campsiteId)
             .whereEqualTo("status", ReservationStatus.ACTIVE.name).get()
             .onSuccessTask { snapshot ->
-                val batch = db.batch()
-                snapshot.documents.forEach {
-                    batch.update(it.reference, "status", ReservationStatus.REJECTED.name)
-                }
+                val rejected = commitWrites(snapshot.documents.map { doc ->
+                    { batch: WriteBatch -> batch.update(doc.reference, "status", ReservationStatus.REJECTED.name) }
+                })
                 snapshot.documents.mapNotNull { it.getString("entrantId") }.distinct().forEach {
                     notifyUser(
                         "Your reservation was cancelled because the owner removed their campsite",
                         it,
-                        currentDeviceId,
+                        ownerId,
                         type = NotificationType.CANCELLATION,
                         campsiteName = campsiteName,
                     )
                 }
-                batch.commit()
+                rejected
             }
 
 
@@ -3225,6 +3303,6 @@ open class Model: ModelUpdater<View>{
         }
     }
 
-    //endRegion
+    //endregion
 
 }
