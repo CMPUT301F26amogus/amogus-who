@@ -190,6 +190,9 @@ abstract class ViewCard(
     protected open fun DrawActionButtons() {}
 }  //  end of ViewCard
 
+/**
+ * */
+
 
 /**EntrantCampsiteCard
  *
