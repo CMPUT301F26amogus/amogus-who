@@ -25,6 +25,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.code.controllers.AddEditLotteryController
 import com.example.code.controllers.ReserveCampsiteController
+import com.example.code.model.AvailabilitySchedule
 import com.example.code.model.Campsite
 import com.example.code.model.EntrantReservation
 import com.example.code.model.Lottery
@@ -2500,6 +2501,61 @@ class UserStoryTests {
         } // [20.n]
         composeTestRule.onNodeWithTag("ownerAvailabilityCalendar-${testCampsite.id}").assertIsDisplayed() // [20.n]
     } // [20.n]
+
+    // see [40.a] in Citation.md
+    // US 02.06.01
+    // a campsite thats only linked through a lotterys campsiteIds (no lotteryId on the campsite) still shows
+    // that lotterys booking period on the owners calendar, minus whats already reserved
+    @Test
+    fun us_02_06_01_owner_calendar_finds_campsites_lottery() {
+        val start = LocalDate.now().plusDays(10)
+        val site = Campsite(
+            id = "us-02-06-in-lottery-$deviceId",
+            ownerId = deviceId,
+            name = "AAA US 02.06.01 In Lottery",
+            location = "Test Park",
+        )
+        val lottery = Lottery(
+            id = "us-02-06-lottery-$deviceId",
+            name = "US 02.06.01 Lottery",
+            ownerId = listOf(deviceId),
+            campsiteIds = listOf(site.id),
+            bookingStart = start.toString(),
+            bookingEnd = start.plusDays(10).toString(),
+        )
+        // someone has nights 3 to 5 so the booking period splits into two free stretches
+        val stay = Reservation(
+            id = "us-02-06-in-lottery-stay-$deviceId",
+            campsiteId = site.id,
+            entrantId = testEntrant.deviceId,
+            checkIn = start.plusDays(3).toString(),
+            checkOut = start.plusDays(5).toString(),
+            numGuests = 2,
+            status = ReservationStatus.ACTIVE,
+        )
+        await(campsiteRef.document(site.id).set(site))
+        await(lotteryRef.document(lottery.id).set(lottery))
+        await(reservationRef.document(stay.id).set(stay))
+        try {
+            waitForTag("My Campsites")
+            composeTestRule.onNodeWithTag("My Campsites").performClick()
+            val calendarButton = "availabilityCalendarButton-${site.id}"
+            composeTestRule.waitUntil(10_000) {
+                runCatching {
+                    composeTestRule.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasTestTag(calendarButton))
+                }.isSuccess
+            }
+            composeTestRule.onNodeWithTag(calendarButton).performClick()
+            composeTestRule.waitUntil(10_000) {
+                composeTestRule.onAllNodesWithTag("availableDate").fetchSemanticsNodes().size == 2
+            }
+            composeTestRule.onNodeWithTag("noOwnerBookingPeriod").assertDoesNotExist()
+        } finally {
+            await(reservationRef.document(stay.id).delete())
+            await(lotteryRef.document(lottery.id).delete())
+            await(campsiteRef.document(site.id).delete())
+        }
+    }
 
     // see [32.a] in Citation.md
     // US 02.01.02 02.01.04
