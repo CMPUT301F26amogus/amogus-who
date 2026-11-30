@@ -27,6 +27,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -106,14 +107,14 @@ class EntrantIntegrationTests {
             .onAllNodesWithTag("Search")
             .onFirst()
             .performClick()
-        // verify search, its header is a search box so it has no Header tag but only it has the clear button
+        // verify search
         composeTestRule
-            .onNodeWithText("X CLEAR")
+            .onNodeWithTag("Header: Search")
             .assertExists()
-        // execute a search, the search screen has a search button by the name box and one at the bottom
+        // execute a search, the button is at the bottom so it may need scrolling to
         composeTestRule
-            .onAllNodes(hasText("Search") and hasClickAction())
-            .onFirst()
+            .onNodeWithTag("searchButton")
+            .performScrollTo()
             .performClick()
         // verify results page once firestore answers
         composeTestRule.waitUntil(10_000) {
