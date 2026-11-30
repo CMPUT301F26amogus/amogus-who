@@ -44,9 +44,7 @@ class Lottery(
     val waitlist: List<WaitlistEntry> = emptyList(),     // nat[17]
     var pendingCampsiteIds: List<String> = emptyList(),  // nat[17]
 ) {
-    //Methods are created using Claude Sonnet 5.5
-    // Prompt: "I think we need functions to do the syntax checking on the temporary constructor variables? I think they should all be dates in the format: YYYY-MM-DD, which is of type LocalDate, maybe use the LocalDate type to do operations and checks on them but turn them back into strings for storage because firebase doesnt support LocalDate"
-    // 2026-11-24
+    // [10.h]
 
     /** first day of registration like 2027-05-01 and it only changes through [setRegistrationPeriod] */
     var registrationStart: String = registrationStart.trim()
