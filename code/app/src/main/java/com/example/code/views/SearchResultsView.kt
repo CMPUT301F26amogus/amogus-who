@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableStateListOf              // nat[14]
 import androidx.compose.runtime.mutableStateOf                  // nat[11]
 import androidx.compose.runtime.remember                        // nat[11]
 import androidx.compose.ui.Alignment                            // nat[12]
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
