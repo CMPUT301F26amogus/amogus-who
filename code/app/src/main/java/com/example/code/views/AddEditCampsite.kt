@@ -39,18 +39,14 @@ import androidx.navigation.compose.rememberNavController
 import com.example.code.controllers.OwnerEditCampsiteController
 import com.example.code.model.AvailabilitySchedule
 import com.example.code.model.Campsite
+import com.example.code.model.Role                                                                            // nat[18]
 import com.example.code.ui.theme.CodeTheme
 
 class AddEditCampsite (model: Model): View(), InputFieldFunctions {
 
     val controller = OwnerEditCampsiteController(model)
 
-    val bgColor = secondaryGreenColor
-    val headerbgColor = ownerHeaderBackgroundColor
-    val headerTextColor = ownerHeaderTextColor
-    val footerTextColor = ownerFooterBackgroundColor
-    val footerBackgroundColor = ownerFooterButtonColor
-    val footerButtonColor = ownerFooterTextColor
+    private val screenColors = roleColorsFor(null, Role.OWNER)                                                // nat[18]
     val fieldModifier = Modifier
         .padding(horizontal = 20.dp)
         .background(color = creamBG)
@@ -148,14 +144,14 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
             Row() {
                 Header(
                     headerText = headerName,
-                    backgroundColor = headerbgColor,
-                    textColor = headerTextColor,
+                    backgroundColor = screenColors.headerBackground,                                          // nat[18]
+                    textColor = screenColors.headerText,                                                      // nat[18]
                 )
             }
             Column (
                 Modifier
                 .fillMaxWidth()
-                .weight(1f).background(secondaryGreenColor)
+                .weight(1f).background(screenColors.bodyBackground)                                           // nat[18]
                     .verticalScroll(rememberScrollState())
             ) {
                 // see [32.a] in Citation.md
@@ -408,9 +404,9 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
             }
             Row() {  //  Footer of screen
                 Footer(
-                    textColor = footerTextColor,
-                    backgroundColor = footerBackgroundColor,
-                    buttonColor = footerButtonColor,
+                    textColor = screenColors.footerText,                                                      // nat[18]
+                    backgroundColor = screenColors.footerBackground,                                          // nat[18]
+                    buttonColor = screenColors.footerButton,                                                  // nat[18]
                     navController = navController
                 )
             }
