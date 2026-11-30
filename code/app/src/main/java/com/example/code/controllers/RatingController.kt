@@ -57,9 +57,9 @@ class RatingController(private val model: Model) {
     /**
      * Validates and submits a rating and review for a campsite.
      *
-     * First retrieves the campsite using its ID and checks whether the
-     * current user is allowed to rate it. It then validates the score,
-     * title length, and review length.
+     * First validates the score, title length, and review length with
+     * [whyCantSubmit]. It then waits for the campsite to load and checks
+     * whether the current user is allowed to rate it.
      *
      * If all validation checks pass, the rating is saved through the model.
      * Submitting another rating replaces the user's previous rating rather
@@ -84,39 +84,60 @@ class RatingController(private val model: Model) {
      * error message.
      */
     fun submit(campId: String, score: Int, title: String, review: String, onResult: (Boolean, String) -> Unit) {
-        var campsite = Campsite()
-        model.getCampsite(campId) {
-            if (it != null) {
-                campsite = it
-            } else {
-                onResult(false, "campsite could not be retrieved")
+        // see [38.a] in Citation.md
+        // checks what was typed first so nothing waits on firestore for a mistake
+        whyCantSubmit(score, title, review)?.let {
+            onResult(false, it)
+            return
+        }
+        // the campsite has to come back before its owner can be checked, it used to check a blank campsite
+        // so every rating was saved to a campsite that doesnt exist and failed
+        model.getCampsite(campId) { campsite ->
+            if (campsite == null) {
+                onResult(false, "That campsite couldn't be found")
+                return@getCampsite
             }
-        }
-        if (!canRate(campsite)) {
-            onResult(false, "You can't rate your own campsite")
-            return
-        }
-        if (score !in Rating.MIN_SCORE..Rating.MAX_SCORE) {
-            onResult(false, "Give a rating from ${Rating.MIN_SCORE} to ${Rating.MAX_SCORE} first")
-            return
-        }
-        if (title.trim().length > MAX_TITLE) {
-            onResult(false, "The title can be at most $MAX_TITLE characters")
-            return
-        }
-        if (review.trim().length > MAX_REVIEW) {
-            onResult(false, "The review can be at most $MAX_REVIEW characters")
-            return
-        }
-        model.createRating(campsite.id, title, review, score) { saved, error ->
-            if (!saved) {
-                onResult(false, error ?: "Couldn't save you rating")
-                return@createRating
+            if (!canRate(campsite)) {
+                onResult(false, "You can't rate your own campsite")
+                return@getCampsite
             }
-            model.getCampsite(campsite.id) { fresh ->
-                if (fresh != null) model.settTempCampsite(fresh)
-                onResult(true, "Thanks for rating!")
+            model.createRating(campsite.id, title, review, score) { saved, error ->
+                if (!saved) {
+                    onResult(false, error ?: "Couldn't save your rating")
+                    return@createRating
+                }
+                model.getCampsite(campsite.id) { fresh ->
+                    if (fresh != null) model.settTempCampsite(fresh)
+                    onResult(true, "Thanks for rating!")
+                }
             }
         }
     }
+
+    // see [38.a] in Citation.md
+    /**
+     * checks a rating before its sent (US 01.13.01)
+     *
+     * @param score the stars picked, 0 if none were
+     * @param title the optional title
+     * @param review the optional review
+     * @return what to tell the entrant or null if its fine to send
+     */
+    fun whyCantSubmit(score: Int, title: String, review: String): String? = when {
+        score !in Rating.MIN_SCORE..Rating.MAX_SCORE -> "Give a rating from ${Rating.MIN_SCORE} to ${Rating.MAX_SCORE} first"
+        title.trim().length > MAX_TITLE -> "The title can be at most $MAX_TITLE characters"
+        review.trim().length > MAX_REVIEW -> "The review can be at most $MAX_REVIEW characters"
+        else -> null
+    }
+
+    // see [38.a] in Citation.md
+    /**
+     * the name to show on a review
+     *
+     * @param rating the review
+     * @param names user ids to names, from [Model.getUserNames]
+     * @return the reviewers name, or Camper if theirs couldnt be found
+     */
+    fun reviewerName(rating: Rating, names: Map<String, String>): String =
+        names[rating.userId]?.takeIf { it.isNotBlank() } ?: "Camper"
 }
