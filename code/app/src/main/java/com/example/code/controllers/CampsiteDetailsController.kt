@@ -3,8 +3,10 @@ package com.example.code.controllers
 import Model
 import androidx.navigation.NavController
 import com.example.code.Routes
+import com.example.code.model.EntryStatus
 import com.example.code.model.Lottery
 import com.example.code.model.LotteryStatus
+import java.time.LocalDate
 
 class CampsiteDetailsController(
     private val model : Model
@@ -65,6 +67,34 @@ class CampsiteDetailsController(
             }
         }
     }
+
+    /**
+     * picks which of a campsite's lotteries the details screen lists
+     *
+     * a lottery shows if its registration is open today, so it can be joined. one the user is
+     * already on shows too even after registration closes, so they can see it and leave
+     *
+     * @param lotteries every lottery the campsite is in
+     * @param deviceId the user looking at the screen
+     * @param today the day to check registration on so tests can pick one
+     * @return the lotteries to list, the ones closing soonest first
+     */
+    fun lotteriesToShow(lotteries: List<Lottery>, deviceId: String, today: LocalDate = LocalDate.now()): List<Lottery> =
+        lotteries.filter { lottery ->
+            val joinable = lottery.status == LotteryStatus.OPEN && lottery.registrationOpenOn(today)
+            val waiting = lottery.entryFor(deviceId)?.status == EntryStatus.WAITING
+            joinable || waiting
+        }.sortedBy { it.registrationEnd }
+
+    /**
+     * the lottery the user is on, so the screen can start with it picked
+     *
+     * @param lotteries the lotteries being shown
+     * @param deviceId the user looking at the screen
+     * @return its id, or blank if they arent on any
+     */
+    fun lotteryImIn(lotteries: List<Lottery>, deviceId: String): String =
+        lotteries.firstOrNull { it.entryFor(deviceId) != null }?.id ?: ""
 
     /**
      * Sets up the campsite which review view will read for reviews

@@ -1630,6 +1630,31 @@ open class Model: ModelUpdater<View>{
     }
 
     /**
+     * gets every lottery a campsite is in, a lottery lists its campsites in campsiteIds
+     *
+     * @param campsiteId id of the campsite
+     * @param onResult gets the lotteries or an empty list if it failed, unreadable ones are skipped
+     */
+    fun getLotteriesForCampsite(campsiteId: String, onResult: (List<Lottery>) -> Unit) {
+        if (campsiteId.isBlank()) {
+            onResult(emptyList())
+            return
+        }
+        lotteryRef.whereArrayContains("campsiteIds", campsiteId).get()
+            .addOnSuccessListener { documents ->
+                onResult(documents.documents.mapNotNull { d ->
+                    try {
+                        d.toObject(Lottery::class.java)
+                    } catch (e: RuntimeException) {
+                        Log.e("Model", "Skipping unreadable lottery ${d.id}", e)
+                        null
+                    }
+                })
+            }
+            .addOnFailureListener { onResult(emptyList()) }
+    }
+
+    /**
      * gets the lotteries an owner runs or co-owns
      *
      * Lottery.ownerId is a list so an owner who accepted an invite is found too
@@ -2669,6 +2694,10 @@ open class Model: ModelUpdater<View>{
     // a blank id means the list of conversations
     var messageReservationId: String = ""
     var messageTitle: String = ""
+
+    // what the admin Message Logs screen opens already searched for, eg a users name from their profile details
+    // the screen takes it once when it opens so opening the logs from the admin home starts blank again
+    var messageLogsSearch: String = ""
 
     /**
      * picks the conversation the Messages screen shows, like settTempCampsite does for campsites

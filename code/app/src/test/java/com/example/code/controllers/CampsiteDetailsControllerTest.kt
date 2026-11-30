@@ -1,9 +1,12 @@
 package com.example.code.controllers
 
 import Model
+import com.example.code.model.EntryStatus
 import com.example.code.model.Lottery
 import com.example.code.model.LotteryStatus
+import com.example.code.model.WaitlistEntry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 
@@ -26,6 +29,68 @@ class CampsiteDetailsControllerTest {
         registrationEnd = end.toString(),
         status = status,
     )
+
+    // a lottery for the list tests, open from start to end with whoever is on its waitlist
+    private fun listed(
+        id: String,
+        start: LocalDate,
+        end: LocalDate,
+        status: LotteryStatus = LotteryStatus.OPEN,
+        waitlist: List<WaitlistEntry> = emptyList(),
+    ) = Lottery(
+        id = id,
+        registrationStart = start.toString(),
+        registrationEnd = end.toString(),
+        status = status,
+        waitlist = waitlist,
+    )
+
+    private val me = "me"
+    private val day = LocalDate.of(2026, 11, 30)
+
+    @Test
+    fun openLotteriesAreListedClosingSoonestFirst() {
+        val later = listed("later", day.minusDays(2), day.plusDays(9))
+        val sooner = listed("sooner", day.minusDays(2), day.plusDays(3))
+        assertEquals(listOf("sooner", "later"), controller.lotteriesToShow(listOf(later, sooner), me, day).map { it.id })
+    }
+
+    @Test
+    fun lotteriesOutsideRegistrationAreLeftOut() {
+        val notYet = listed("notYet", day.plusDays(2), day.plusDays(9))
+        val closed = listed("closed", day.minusDays(9), day.minusDays(2))
+        val drawn = listed("drawn", day.minusDays(2), day.plusDays(3), LotteryStatus.DRAWN)
+        assertTrue(controller.lotteriesToShow(listOf(notYet, closed, drawn), me, day).isEmpty())
+    }
+
+    @Test
+    fun aLotteryImWaitingInStaysAfterRegistrationCloses() {
+        val closed = listed(
+            "closed", day.minusDays(9), day.minusDays(2),
+            waitlist = listOf(WaitlistEntry(deviceId = me, lotteryId = "closed", status = EntryStatus.WAITING)),
+        )
+        assertEquals(listOf("closed"), controller.lotteriesToShow(listOf(closed), me, day).map { it.id })
+    }
+
+    @Test
+    fun aLotteryILostDoesntStay() {
+        val lost = listed(
+            "lost", day.minusDays(9), day.minusDays(2), LotteryStatus.DRAWN,
+            waitlist = listOf(WaitlistEntry(deviceId = me, lotteryId = "lost", status = EntryStatus.NOT_SELECTED)),
+        )
+        assertTrue(controller.lotteriesToShow(listOf(lost), me, day).isEmpty())
+    }
+
+    @Test
+    fun lotteryImInFindsTheOneImOn() {
+        val other = listed("other", day.minusDays(2), day.plusDays(3))
+        val mine = listed(
+            "mine", day.minusDays(2), day.plusDays(3),
+            waitlist = listOf(WaitlistEntry(deviceId = me, lotteryId = "mine")),
+        )
+        assertEquals("mine", controller.lotteryImIn(listOf(other, mine), me))
+        assertEquals("", controller.lotteryImIn(listOf(other), me))
+    }
 
     private fun joinMessage(lottery: Lottery): String? {
         var message: String? = null
