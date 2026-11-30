@@ -23,6 +23,8 @@ import com.example.code.controllers.ReserveCampsiteController
 import com.example.code.model.Campsite
 import com.example.code.model.EntrantReservation
 import com.example.code.model.Lottery
+import com.example.code.model.MessageLog
+import com.example.code.model.Message
 import com.example.code.model.LotteryStatus
 import com.example.code.model.Notification
 import com.example.code.model.NotificationLog
@@ -2141,6 +2143,91 @@ class UserStoryTests {
         assertTrue("profile was deleted", after.exists())
         assertEquals("US Test ENTRANT", after.getString("name"))
         assertEquals(null, after.getString("profileImageUrl"))
+    }
+
+    /* The following functions are from Anthropic, Claude Opus 5.5, "in the mean time lets get started on #2" (US 03.12.01), 2026-11-29
+    */
+    private val messageLogRef by lazy { Firebase.firestore.collection("messages") }
+
+    // a message on the seeded active reservation, this device owns its campsite
+    private fun seedMessage(key: String, fromOwner: Boolean, contents: String, reservationId: String = activeReservation.id): Message {
+        val message = Message(
+            id = "us-03-12-01-$key-$deviceId",
+            senderId = if (fromOwner) deviceId else testEntrant.deviceId,
+            recipientId = if (fromOwner) testEntrant.deviceId else deviceId,
+            reservationId = reservationId,
+            contents = contents,
+            timestamp = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
+        )
+        await(messageLogRef.document(message.id).set(message))
+        return message
+    }
+
+    private fun deleteSeededMessages(vararg messages: Message) {
+        messages.forEach { await(messageLogRef.document(it.id).delete()) }
+    }
+
+    // US 03.12.01
+    // as an admin i want to review logs of all messages from campsite owners to entrants who reserved their campsite
+    @Test
+    fun us_03_12_01_admin_reviews_message_logs() {
+        val tag = "msglog$deviceId".take(20)
+        val fromOwner = seedMessage("owner", fromOwner = true, contents = "$tag check in is from noon")
+        val reply = seedMessage("reply", fromOwner = false, contents = "$tag thanks see you then")
+        try {
+            composeTestRule.waitUntil(10_000) {
+                composeTestRule.onAllNodesWithTag("Message Logs").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeTestRule
+                .onNodeWithTag("Message Logs")
+                .performClick()
+            composeTestRule
+                .onNodeWithTag("Header: Message Logs")
+                .assertExists()
+            composeTestRule
+                .onNodeWithTag("messageLogSearch")
+                .performTextInput(tag)
+            composeTestRule.waitUntil(10_000) {
+                composeTestRule.onAllNodesWithTag("messageLogRow-${fromOwner.id}").fetchSemanticsNodes().isNotEmpty()
+            }
+
+            // the owners message shows who sent it to who and which campsite
+            composeTestRule.onNodeWithText(fromOwner.contents).assertIsDisplayed()
+            composeTestRule.onNodeWithText("To: ${testEntrant.name} (camper)").assertIsDisplayed()
+            composeTestRule.onNodeWithText("Campsite: ${testCampsite.name}").assertIsDisplayed()
+            // the entrants reply isnt from an owner so its not in this log
+            composeTestRule.onNodeWithTag("messageLogRow-${reply.id}").assertDoesNotExist()
+        } finally {
+            deleteSeededMessages(fromOwner, reply)
+        }
+    }
+
+    // US 03.12.01
+    // only owner to entrant messages are logged, with everyones names filled in
+    @Test
+    fun us_03_12_01_message_log_only_has_owner_messages() {
+        val fromOwner = seedMessage("owner2", fromOwner = true, contents = "US 03.12.01 owner message")
+        val reply = seedMessage("reply2", fromOwner = false, contents = "US 03.12.01 entrant reply")
+        // its reservation is gone so theres no owner to check
+        val orphan = seedMessage("orphan", fromOwner = true, contents = "US 03.12.01 orphan", reservationId = "us-03-12-01-gone-$deviceId")
+        try {
+            var logs: List<MessageLog> = emptyList()
+            val done = CountDownLatch(1)
+            Model().apply { setDeviceInformation(deviceId) }.getMessageLogs {
+                logs = it
+                done.countDown()
+            }
+            assertTrue("message logs never loaded", done.await(20, TimeUnit.SECONDS))
+
+            val mine = logs.filter { it.message.id.startsWith("us-03-12-01-") && it.message.id.endsWith(deviceId) }
+            assertEquals(listOf(fromOwner.id), mine.map { it.message.id })
+            val row = mine.single()
+            assertEquals("US Test ADMIN", row.ownerName)
+            assertEquals(testEntrant.name, row.entrantName)
+            assertEquals(testCampsite.name, row.campsiteName)
+        } finally {
+            deleteSeededMessages(fromOwner, reply, orphan)
+        }
     }
 }
 
