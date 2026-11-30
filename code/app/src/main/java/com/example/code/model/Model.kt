@@ -3005,8 +3005,6 @@ open class Model: ModelUpdater<View>{
     }
 
     // lotteries the user runs, their waitlists are inside them so they go too
-    fun deleteOwnedLotteries(userId: String = currentDeviceId): Task<Void> =
-        deleteQuery(lotteryRef.whereArrayContains("ownerId", userId))
     // a lottery with other owners is theirs too, so it stays and only loses this user and their campsites
     // people still waiting or picked in a deleted lottery are told it's gone. people who already reserved
     // are told by deleteOwnedCampsites when their reservation is rejected, so they arent told twice
@@ -3113,18 +3111,18 @@ open class Model: ModelUpdater<View>{
                 rejected
             }
 
-    fun deleteCampsiteData(campsiteId: String): Task<Void> =
-        rejectActiveReservationsAt(campsiteId)                                        // tell people with bookings
-            .onSuccessTask { detachFromLotteries(campsiteId) }                        // lotteries and their waitlists
-            .onSuccessTask { deleteQuery(availabilityRef(campsiteId)) }               // campsites/{id}/availability
-            .onSuccessTask { deleteQuery(ratingsRef(campsiteId)) } // campsites/{id}/ratings
-            .onSuccessTask {
-                campsiteRef.document(campsiteId).get().onSuccessTask { doc ->
-                    val url = doc.getString("imageUrl")
-                    if (url.isNullOrBlank()) Tasks.forResult<Void>(null) else deleteCampsiteImageFile(url)
-                }
-            }
-            .onSuccessTask { campsiteRef.document(campsiteId).delete() }
+    // senderId is who the cancellation notices come from, an admin passes "" so they dont look like they came from the admin
+    fun deleteCampsiteData(campsiteId: String, senderId: String = currentDeviceId): Task<Void> =
+        campsiteRef.document(campsiteId).get().onSuccessTask { doc ->
+            val name = doc.getString("name") ?: ""
+            val url = doc.getString("imageUrl")
+            rejectActiveReservationsAt(campsiteId, name, senderId)                    // tell people with bookings
+                .onSuccessTask { detachFromLotteries(campsiteId) }                    // lotteries and their waitlists
+                .onSuccessTask { deleteQuery(availabilityRef(campsiteId)) }           // campsites/{id}/availability
+                .onSuccessTask { deleteQuery(ratingsRef(campsiteId)) }                // campsites/{id}/ratings
+                .onSuccessTask { if (url.isNullOrBlank()) Tasks.forResult<Void>(null) else deleteCampsiteImageFile(url) }
+                .onSuccessTask { campsiteRef.document(campsiteId).delete() }
+        }
 
     fun detachFromLotteries(campsiteId: String): Task<Void> =
         lotteryRef.whereArrayContains("campsiteIds", campsiteId).get().onSuccessTask { snapshot ->
@@ -3134,7 +3132,7 @@ open class Model: ModelUpdater<View>{
                 val ids = (doc.get("campsiteIds") as? List<*>)?.filterIsInstance<String>() ?: emptyList()
                 if (ids.all { it == campsiteId }) {
                     val lottery = runCatching { doc.toObject(Lottery::class.java) }.getOrNull()
-                    lottery?.waitlist?.filter { it.status == EntryStatus.WAITING }?.forEach { toTell.add(it.deviceId) }
+                    lottery?.waitlist?.filter { it.status == EntryStatus.WAITING || it.status == EntryStatus.SELECTED }?.forEach { toTell.add(it.deviceId) }
                     batch.delete(doc.reference)
                 } else {
                     batch.update(doc.reference, "campsiteIds", FieldValue.arrayRemove(campsiteId))
@@ -3147,15 +3145,6 @@ open class Model: ModelUpdater<View>{
                 }
             }
         }
-
-    fun deleteUserData(userId: String): Task<Void> =
-        deleteOwnedCampsites(userId)
-            .onSuccessTask { deleteOwnedLotteries(userId) }
-            .onSuccessTask { deleteMyWaitlistEntries(userId) }
-            .onSuccessTask { deleteMyReservations(userId) }
-            .onSuccessTask { deleteMyRatings(userId) }
-            .onSuccessTask { deleteMyNotifications(userId) }
-            .onSuccessTask { usersRef.document(userId).delete() }
 
     //endregion
 
@@ -3322,7 +3311,7 @@ open class Model: ModelUpdater<View>{
         }
     }
 
-    //endRegion
+    //endregion
 
     //region admin
 
@@ -3336,15 +3325,13 @@ open class Model: ModelUpdater<View>{
         }
     }
 
-    private fun Task<Void>.orIgnore(): Task<Void> = continueWithTask { Tasks.forResult<Void>(null) }
-
     fun adminDeleteCampsite(campId: String, onResult: (Boolean, String?) -> Unit) {
         if (campId.isBlank()) {
             onResult(false, "Invalid campsite ID.")
             return
         }
         asAdmin(onResult) {
-            deleteCampsiteData(campId)
+            deleteCampsiteData(campId, senderId = "")
                 .addOnSuccessListener {
                     notifyViews()
                     onResult(true, null)
@@ -3355,5 +3342,5 @@ open class Model: ModelUpdater<View>{
         }
     }
 
-    //endRegion
+    //endregion
 }
