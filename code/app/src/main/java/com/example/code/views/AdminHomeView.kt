@@ -20,7 +20,7 @@ class AdminHomeView : HomeView() {
         Option("Browse Images", Routes.IMAGES), // see [36] in Citation.md
         Option("Browse Ratings", Routes.ADMIN_RATINGS),
         Option("Notification Logs", Routes.NOTIFICATION_LOGS), // see [32] in Citation.md
-        Option("Message Logs", ""),
+        Option("Message Logs", Routes.MESSAGE_LOGS), // US 03.12.01
         Option("View as Camper", Routes.ENTRANT_HOME),
         Option("View as Owner", Routes.OWNER_HOME),
     )
