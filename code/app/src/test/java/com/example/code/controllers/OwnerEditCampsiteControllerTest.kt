@@ -67,4 +67,26 @@ class OwnerEditCampsiteControllerTest {
         assertEquals("", controller.toDateField(""))
         assertEquals("", controller.toDateField(null))
     }
+
+    // see [32] in Citation.md
+    @Test
+    fun pickedPhotoShowsOverTheSavedOne() {
+        assertEquals("picked", controller.photoToShow("picked", removed = false, saved = "https://saved"))
+    }
+
+    @Test
+    fun savedPhotoShowsUntilChanged() {
+        assertEquals("https://saved", controller.photoToShow(null, removed = false, saved = "https://saved"))
+    }
+
+    @Test
+    fun removedPhotoShowsNothing() {
+        assertNull(controller.photoToShow(null, removed = true, saved = "https://saved"))
+    }
+
+    @Test
+    fun noPhotoShowsNothing() {
+        assertNull(controller.photoToShow(null, removed = false, saved = null))
+        assertNull(controller.photoToShow(null, removed = false, saved = " "))
+    }
 }

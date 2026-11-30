@@ -528,6 +528,93 @@ open class Model: ModelUpdater<View>{
     }
     //endregion
 
+    //region Campsite photos
+    // see [32] in Citation.md
+    // each campsite has one fixed path so a new photo replaces the old file and nothing is left behind
+    private fun campsiteImageFile(campsiteId: String) = storage.reference.child("campsiteImages/$campsiteId")
+
+    /**
+     * an id for a campsite that hasnt been saved yet
+     *
+     * lets the add campsite screen know the id before saving so it can upload the photo right after (US 02.01.02)
+     *
+     * @return a new unused campsite id
+     */
+    fun newCampsiteId(): String = campsiteRef.document().id
+
+    /**
+     * adds or changes a campsites photo (US 02.01.02)
+     *
+     * uploads the picture and saves its link as the campsites imageUrl, a new photo replaces the old one
+     * only the campsites owner can do this
+     *
+     * @param campsiteId the campsite getting the photo
+     * @param imageUri the picture the owner picked, eg from the photo picker
+     * @param onResult gets the link to the photo or a failure saying why
+     */
+    fun setCampsiteImage(campsiteId: String, imageUri: Uri, onResult: (Result<String>) -> Unit) {
+        whenIOwnCampsite(campsiteId, onResult) {
+            val file = campsiteImageFile(campsiteId)
+            file.putFile(imageUri)
+                .onSuccessTask { file.downloadUrl }
+                .onSuccessTask { url ->
+                    campsiteRef.document(campsiteId).update("imageUrl", url.toString())
+                        .onSuccessTask { Tasks.forResult(url.toString()) }
+                }
+                .addOnSuccessListener { link ->
+                    onResult(Result.success(link))
+                    notifyViews()
+                }
+                .addOnFailureListener { onResult(Result.failure(it)) }
+        }
+    }
+
+    /**
+     * takes a campsites photo off (US 02.01.02)
+     *
+     * deletes the file when its in our storage and clears the link, the rest of the campsite stays
+     * only the campsites owner can do this, admins use [removeImage]
+     *
+     * @param campsiteId the campsite losing its photo
+     * @param onResult success once its gone or a failure saying why
+     */
+    fun removeCampsiteImage(campsiteId: String, onResult: (Result<Unit>) -> Unit = {}) {
+        whenIOwnCampsite(campsiteId, onResult) { campsite ->
+            val url = campsite.getString("imageUrl")
+            val deleted = if (url.isNullOrBlank()) Tasks.forResult<Void>(null) else deleteCampsiteImageFile(url)
+            deleted
+                .onSuccessTask { campsiteRef.document(campsiteId).update("imageUrl", null) }
+                .addOnSuccessListener {
+                    onResult(Result.success(Unit))
+                    notifyViews()
+                }
+                .addOnFailureListener { onResult(Result.failure(it)) }
+        }
+    }
+
+    // loads the campsite and only runs the change if the current user owns it, otherwise says why not
+    private fun <T> whenIOwnCampsite(
+        campsiteId: String,
+        onResult: (Result<T>) -> Unit,
+        change: (DocumentSnapshot) -> Unit,
+    ) {
+        if (campsiteId.isBlank() || currentDeviceId.isBlank()) {
+            onResult(Result.failure(IllegalArgumentException("No campsite picked")))
+            return
+        }
+        campsiteRef.document(campsiteId).get()
+            .addOnSuccessListener { campsite ->
+                when {
+                    !campsite.exists() -> onResult(Result.failure(IllegalStateException("That campsite doesn't exist")))
+                    campsite.getString("ownerId") != currentDeviceId ->
+                        onResult(Result.failure(IllegalStateException("You do not own this campsite")))
+                    else -> change(campsite)
+                }
+            }
+            .addOnFailureListener { onResult(Result.failure(it)) }
+    }
+    //endregion
+
     /**
      * delete a profile (any role) and everything that belongs to it
      *
@@ -618,13 +705,13 @@ open class Model: ModelUpdater<View>{
         price: Double,
         availability: AvailabilitySchedule,
         rules: String = "",
+        campsiteId: String = newCampsiteId(), // see [32] in Citation.md
         onResult: (Boolean) -> Unit
     ) {
         if (currentDeviceId.isBlank()) {
             onResult(false)
             return
         }
-        val campsiteId = campsiteRef.document().id
         val campsite = try {
             Campsite(
                 id = campsiteId,

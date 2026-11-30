@@ -123,6 +123,7 @@ class SearchResultsView(model:Model): View() {
                             light,
                             secondaryPurple,
                             tag = campsite.name + "Card",                                               // nat[14]
+                            imageUrl = campsite.imageUrl, // see [32] in Citation.md
                             extraCompose = {                                                            // nat[14]
                                 if (previousPage == Routes.ADD_EDIT_LOTTERY) {                          // nat[14]
                                     Checkbox(                                                           // nat[14]

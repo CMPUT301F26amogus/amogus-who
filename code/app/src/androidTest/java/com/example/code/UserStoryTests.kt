@@ -59,6 +59,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
@@ -266,6 +267,21 @@ class UserStoryTests {
         .also { seededEntrants.add(it) }
     private val logCampsite = "US 03.08.01 Log Site"
 
+    // see [31] in Citation.md
+    // a link that goes nowhere so the picture stays blank, the screens still draw it
+    private val myPictureUrl = "https://example.com/us-profile-picture.png"
+
+    // see [32] in Citation.md
+    // a campsite this device owns with a photo, seeded before the app opens since My Campsites loads at the start
+    // the link goes nowhere so it stays blank but still draws
+    private val photoCampsite = Campsite(
+        id = "us-02-01-02-shown-site-$deviceId",
+        ownerId = deviceId,
+        name = "US 02.01.02 Shown Photo Site",
+        location = "Test Park",
+        imageUrl = "https://example.com/us-02-01-02-site.png",
+    )
+
     // see [26] in Citation.md
     // someone with a profile picture who also owns the campsite with a photo, for the admin images tests
     // the links go nowhere so the tiles stay grey, removing one skips storage since nothing is stored there
@@ -295,7 +311,8 @@ class UserStoryTests {
                 // reserving and cancelling make docs with new ids so remember what was already there
                 val reservationsBefore = myDocIds(reservationRef)
                 val notificationsBefore = myDocIds(notificationRef)
-                val lotteriesBefore = await(lotteryRef.whereEqualTo("ownerId", deviceId).get())         // [2]
+                // ownerId is a list now so the cleanup looks inside it, see [30] in Citation.md
+                val lotteriesBefore = await(lotteryRef.whereArrayContains("ownerId", deviceId).get())   // [2]
                     .documents.map { it.id }.toSet()
                 try {
                     await(userDoc.set(User(
@@ -303,11 +320,17 @@ class UserStoryTests {
                         name = "US Test ${role.name}",
                         notificationsEnabled = notificationsOn,
                         role = role,
+                        // the profile settings picture test needs one before the app loads the profile, see [31] in Citation.md
+                        profileImageUrl = if (description.methodName.contains("shows_picture")) myPictureUrl else null,
                     )))
                     await(campsiteRef.document(testCampsite.id).set(testCampsite))                      // [2]
                     await(campsiteRef.document(firstLotteryCampsite.id).set(firstLotteryCampsite))      // [2]
                     await(campsiteRef.document(secondLotteryCampsite.id).set(secondLotteryCampsite))    // [2]
                     entrantCampsites.forEach { await(campsiteRef.document(it.id).set(it)) }
+                    // see [32] in Citation.md
+                    if (description.methodName.contains("campsite_photo")) {
+                        await(campsiteRef.document(photoCampsite.id).set(photoCampsite))
+                    }
                     seededEntrants.forEach { await(usersRef.document(it.deviceId).set(it)) }
                     (seededReservations + entrantReservations).forEach {
                         await(reservationRef.document(it.id).set(it))
@@ -323,10 +346,11 @@ class UserStoryTests {
                         await(usersRef.document(it.deviceId).delete())
                     }
                     entrantCampsites.forEach { await(campsiteRef.document(it.id).delete()) }
+                    await(campsiteRef.document(photoCampsite.id).delete()) // see [32] in Citation.md
                     await(campsiteRef.document(testCampsite.id).delete())
                     await(campsiteRef.document(firstLotteryCampsite.id).delete())                // [2]
                     await(campsiteRef.document(secondLotteryCampsite.id).delete())               // [2]
-                    await(lotteryRef.whereEqualTo("ownerId", deviceId).get()).documents          // [2]
+                    await(lotteryRef.whereArrayContains("ownerId", deviceId).get()).documents    // [2] [30]
                         .filter { it.id !in lotteriesBefore }                                                         // [2]
                         .forEach { await(it.reference.delete()) }                                              // [2]
                     deleteNewDocs(reservationRef, reservationsBefore)
@@ -1136,7 +1160,8 @@ class UserStoryTests {
         val dates = lotteryDates()
         val lottery = createLottery(listOf(firstLotteryCampsite.id), dates = dates)
 
-        assertEquals(deviceId, lottery.ownerId)
+        // lotteries can have more than one owner so ownerId is a list now, see [30] in Citation.md
+        assertEquals(listOf(deviceId), lottery.ownerId)
         assertEquals(listOf(firstLotteryCampsite.id), lottery.campsiteIds)
         assertEquals(LotteryStatus.INACTIVE, lottery.status) // nat[7]
         assertEquals(dates[0], lottery.registrationStart)
@@ -2270,6 +2295,317 @@ class UserStoryTests {
         } finally {
             deleteSeededMessages(fromOwner, reply, orphan)
         }
+    }
+
+    // see [29] in Citation.md
+    // a camper and an owner with a campsite for the admin profile tests, only made by those tests
+    private val profileCamper = User(
+        deviceId = "us-03-05-camper-$deviceId",
+        name = "US 03.05.01 Camper",
+        email = "us-03-05-camper@example.com",
+        phone = "7805550101",
+        role = Role.ENTRANT,
+        // the link goes nowhere so removing it skips storage, see [31] in Citation.md
+        profileImageUrl = "https://example.com/us-03-05-camper.png",
+    )
+    private val profileOwner = User(
+        deviceId = "us-03-07-owner-$deviceId",
+        name = "US 03.07.01 Owner",
+        email = "us-03-07-owner@example.com",
+        phone = "7805550102",
+        role = Role.OWNER,
+    )
+    private val profileOwnerCampsite = Campsite(
+        id = "us-03-07-site-$deviceId",
+        ownerId = profileOwner.deviceId,
+        name = "US 03.07.01 Owner Site",
+        location = "Test Park",
+    )
+
+    // seeds the camper, the owner and their campsite, runs the test, then deletes whatever the test left
+    // the screen loads profiles when it opens so seeding after the app starts is fine
+    private fun withProfiles(test: () -> Unit) {
+        await(usersRef.document(profileCamper.deviceId).set(profileCamper))
+        await(usersRef.document(profileOwner.deviceId).set(profileOwner))
+        await(campsiteRef.document(profileOwnerCampsite.id).set(profileOwnerCampsite))
+        try {
+            test()
+        } finally {
+            await(usersRef.document(profileCamper.deviceId).delete())
+            await(usersRef.document(profileOwner.deviceId).delete())
+            await(campsiteRef.document(profileOwnerCampsite.id).delete())
+        }
+    }
+
+    private fun profileCardTag(user: User) = "ProfileCard-${user.deviceId}"
+
+    // a button on one persons card since every card has the same buttons
+    private fun profileCardButton(user: User, tag: String) =
+        composeTestRule.onNode(hasTestTag(tag) and hasAnyAncestor(hasTestTag(profileCardTag(user))))
+
+    // goes from the admin home to the profiles screen
+    private fun openProfiles() {
+        waitForTag("Browse Profiles")
+        composeTestRule
+            .onNodeWithTag("Browse Profiles")
+            .performClick()
+        waitForTag("Header: Profiles")
+    }
+
+    // the list has every real profile too sorted by name so it scrolls down to the card once its loaded
+    private fun scrollToProfile(user: User) {
+        composeTestRule.waitUntil(10_000) {
+            runCatching {
+                composeTestRule
+                    .onNodeWithTag("profileList")
+                    .performScrollToNode(hasTestTag(profileCardTag(user)))
+            }.isSuccess
+        }
+    }
+
+    // opens someones details from their card
+    private fun openProfileDetails(user: User) {
+        scrollToProfile(user)
+        profileCardButton(user, "DetailsButton").performClick()
+        waitForTag("Header: Profile")
+        waitForText(user.name)
+    }
+
+    // deletes the open profile with the button at the bottom of its details and its are you sure
+    private fun deleteOpenProfile() {
+        composeTestRule
+            .onNodeWithTag("DeleteUserButton")
+            .performClick()
+        composeTestRule
+            .onNodeWithTag("DeleteUserButton confirmation")
+            .performClick()
+    }
+
+    // waits for a profile to be gone from firestore since deleting runs a few steps
+    private fun waitForProfileDeleted(user: User) {
+        composeTestRule.waitUntil(15_000) {
+            !await(usersRef.document(user.deviceId).get()).exists()
+        }
+    }
+
+    // US 03.05.01
+    // as an administrator i want to be able to browse profiles
+    // campers and owners each have their own tab
+    @Test
+    fun us_03_05_01_admin_browses_profiles() = withProfiles {
+        openProfiles()
+
+        // campers is the first tab
+        scrollToProfile(profileCamper)
+        composeTestRule
+            .onNodeWithTag(profileCardTag(profileCamper))
+            .assertIsDisplayed()
+        profileCardButton(profileCamper, "PhoneNumberBox")
+            .assertTextEquals("phoneNumber : ${profileCamper.phone}")
+        assertTrue(composeTestRule.onAllNodesWithTag(profileCardTag(profileOwner)).fetchSemanticsNodes().isEmpty())
+
+        composeTestRule
+            .onNodeWithText("Owners")
+            .performClick()
+        scrollToProfile(profileOwner)
+        composeTestRule
+            .onNodeWithTag(profileCardTag(profileOwner))
+            .assertIsDisplayed()
+        assertTrue(composeTestRule.onAllNodesWithTag(profileCardTag(profileCamper)).fetchSemanticsNodes().isEmpty())
+    }
+
+    // US 03.05.01
+    // details shows who someone is and back goes to the list
+    @Test
+    fun us_03_05_01_admin_views_profile_details() = withProfiles {
+        openProfiles()
+        openProfileDetails(profileCamper)
+
+        composeTestRule.onNodeWithText(profileCamper.email!!).assertIsDisplayed()
+        composeTestRule.onNodeWithText(profileCamper.phone!!).assertIsDisplayed()
+        composeTestRule.onNodeWithText("Entrant").assertIsDisplayed()
+
+        composeTestRule
+            .onNodeWithTag("BackToProfileListsButton")
+            .performClick()
+        waitForTag("Header: Profiles")
+        scrollToProfile(profileCamper)
+    }
+
+    // US 03.05.01
+    // an owners details lists the campsites they own
+    @Test
+    fun us_03_05_01_admin_sees_owners_campsites() = withProfiles {
+        openProfiles()
+        composeTestRule
+            .onNodeWithText("Owners")
+            .performClick()
+        openProfileDetails(profileOwner)
+
+        composeTestRule.onNodeWithText("Owner").assertIsDisplayed()
+        composeTestRule.onNodeWithText("CAMPSITES OWNED").assertIsDisplayed()
+        waitForText(profileOwnerCampsite.name)
+    }
+
+    // see [32] in Citation.md
+    // US 02.01.02 02.01.04
+    // the owner sees their campsites photo on its card in My Campsites and at the top of its details
+    // a campsite without a photo just doesnt have one
+    @Test
+    fun us_02_01_04_owner_sees_campsite_photo() {
+        val campsite = photoCampsite
+        waitForTag("My Campsites")
+        composeTestRule
+            .onNodeWithTag("My Campsites")
+            .performClick()
+        val photo = "campsitePhoto-${campsite.name}"
+        composeTestRule.waitUntil(10_000) {
+            runCatching {
+                composeTestRule.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasTestTag(photo))
+            }.isSuccess
+        }
+        composeTestRule.onNodeWithTag(photo).assertIsDisplayed()
+        // the campsite with no photo has no photo on its card
+        assertTrue(composeTestRule.onAllNodesWithTag("campsitePhoto-${testCampsite.name}").fetchSemanticsNodes().isEmpty())
+
+        composeTestRule
+            .onNode(hasTestTag("DetailButton") and hasAnyAncestor(hasTestTag("Card") and hasAnyDescendant(hasTestTag(photo))))
+            .performClick()
+        waitForTag("campsiteDetailsPhoto")
+        composeTestRule.onNodeWithTag("campsiteDetailsPhoto").assertIsDisplayed()
+        // the details say whose campsite it is, this device owns it
+        waitForText("US Test OWNER")
+    }
+
+    // see [31] in Citation.md
+    // US 01.07.03
+    // the users own profile settings show their picture above their info
+    @Test
+    fun us_01_07_03_profile_settings_shows_picture() {
+        waitForTag("Profile")
+        composeTestRule
+            .onNodeWithTag("Profile")
+            .performClick()
+        waitForTag("Header: Profile Settings")
+        composeTestRule.onNodeWithTag("profilePicture").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Change Picture").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Remove Picture").assertIsDisplayed()
+    }
+
+    // see [31] in Citation.md
+    // US 01.07.03
+    // someone without a picture gets an empty circle and can add one
+    @Test
+    fun us_01_07_03_profile_settings_without_picture() {
+        waitForTag("Profile")
+        composeTestRule
+            .onNodeWithTag("Profile")
+            .performClick()
+        waitForTag("Header: Profile Settings")
+        composeTestRule.onNodeWithTag("noProfilePicture").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Add Picture").assertIsDisplayed()
+        assertTrue(composeTestRule.onAllNodesWithText("Remove Picture").fetchSemanticsNodes().isEmpty())
+    }
+
+    // see [31] in Citation.md
+    // US 03.05.01
+    // profile pictures show on the cards and details, someone without one gets the first letter of their name
+    @Test
+    fun us_03_05_01_admin_sees_profile_pictures() = withProfiles {
+        openProfiles()
+        scrollToProfile(profileCamper)
+        profileCardButton(profileCamper, "profilePicture-${profileCamper.deviceId}").assertExists()
+
+        composeTestRule
+            .onNodeWithText("Owners")
+            .performClick()
+        scrollToProfile(profileOwner)
+        profileCardButton(profileOwner, "noProfilePicture-${profileOwner.deviceId}").assertExists()
+
+        // the owner has no picture so there is nothing to remove
+        openProfileDetails(profileOwner)
+        composeTestRule.onNodeWithTag("noProfilePicture-${profileOwner.deviceId}").assertIsDisplayed()
+        assertTrue(composeTestRule.onAllNodesWithTag("RemoveProfilePictureButton").fetchSemanticsNodes().isEmpty())
+    }
+
+    // see [31] in Citation.md
+    // US 03.05.01 03.03.01
+    // removing someones picture from their details takes it off the screen and their profile but keeps the rest
+    @Test
+    fun us_03_05_01_admin_removes_picture_from_details() = withProfiles {
+        openProfiles()
+        openProfileDetails(profileCamper)
+        composeTestRule.onNodeWithTag("profilePicture-${profileCamper.deviceId}").assertIsDisplayed()
+
+        composeTestRule
+            .onNodeWithTag("RemoveProfilePictureButton")
+            .performClick()
+
+        waitForText("Picture removed")
+        waitForTag("noProfilePicture-${profileCamper.deviceId}")
+        waitForTagGone("profilePicture-${profileCamper.deviceId}")
+        val saved = await(usersRef.document(profileCamper.deviceId).get())
+        assertTrue(saved.exists())
+        assertEquals(null, saved.getString("profileImageUrl"))
+        assertEquals(profileCamper.name, saved.getString("name"))
+    }
+
+    // US 03.02.01
+    // as an administrator i want to be able to remove profiles
+    // removing from the list asks first, then the card goes away and so does their profile
+    @Test
+    fun us_03_02_01_admin_removes_profile() = withProfiles {
+        openProfiles()
+        scrollToProfile(profileCamper)
+
+        profileCardButton(profileCamper, "RemoveButton").performClick()
+        // nothing is deleted until they say theyre sure
+        assertTrue(await(usersRef.document(profileCamper.deviceId).get()).exists())
+        profileCardButton(profileCamper, "RemoveButton confirmation").performClick()
+
+        waitForText("${profileCamper.name}'s profile was deleted")
+        waitForProfileDeleted(profileCamper)
+        waitForTagGone(profileCardTag(profileCamper))
+        // nobody else was touched
+        assertTrue(await(usersRef.document(profileOwner.deviceId).get()).exists())
+    }
+
+    // US 03.02.01
+    // a profile can also be removed from its details, which goes back to the list
+    @Test
+    fun us_03_02_01_admin_removes_profile_from_details() = withProfiles {
+        openProfiles()
+        openProfileDetails(profileCamper)
+
+        deleteOpenProfile()
+
+        waitForTag("Header: Profiles")
+        waitForText("${profileCamper.name}'s profile was deleted")
+        waitForProfileDeleted(profileCamper)
+        waitForTagGone(profileCardTag(profileCamper))
+    }
+
+    // US 03.07.01
+    // as an administrator i want to be able to remove campsite owners that violate app policy
+    // removing an owner also takes down the campsites they own
+    @Test
+    fun us_03_07_01_admin_removes_owner() = withProfiles {
+        openProfiles()
+        composeTestRule
+            .onNodeWithText("Owners")
+            .performClick()
+        openProfileDetails(profileOwner)
+        waitForText(profileOwnerCampsite.name)
+
+        deleteOpenProfile()
+
+        waitForTag("Header: Profiles")
+        waitForText("${profileOwner.name}'s profile was deleted")
+        waitForProfileDeleted(profileOwner)
+        composeTestRule.waitUntil(15_000) {
+            !await(campsiteRef.document(profileOwnerCampsite.id).get()).exists()
+        }
+        waitForTagGone(profileCardTag(profileOwner))
     }
 }
 

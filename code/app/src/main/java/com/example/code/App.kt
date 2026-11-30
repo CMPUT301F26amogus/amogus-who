@@ -26,6 +26,7 @@ import com.example.code.model.Role
 import com.example.code.model.User
 import com.example.code.views.AddEditCampsite
 import com.example.code.views.AddEditLottery
+import com.example.code.views.AdminBrowseProfilesView
 import com.example.code.views.AdminCampsiteView
 import com.example.code.views.AdminHomeView
 import com.example.code.views.ImagesView
@@ -104,6 +105,7 @@ object Routes {
     const val IMAGES = "images" // see [26] in Citation.md
     const val ADMIN_RATINGS = "admin_ratings"
     const val ADMIN_CAMPSITES = "admin_campsites"
+    const val ADMIN_PROFILES = "admin_profiles" // see [29] in Citation.md
 
 }
 
@@ -203,6 +205,7 @@ fun App(id: String, model: Model) {
     val reviews = remember { ReviewsView(model) }
     val adminRatingsView = remember { AdminRatingsView(model) }
     val adminCampsiteView = remember { AdminCampsiteView(model) }
+    val adminProfilesView = remember { AdminBrowseProfilesView(model) } // see [29] in Citation.md
 
     LaunchedEffect(Unit) {
         model.getUserObj { user -> startDestination = startRouteFor(user) }
@@ -299,6 +302,9 @@ fun App(id: String, model: Model) {
         composable(Routes.ADMIN_RATINGS) { adminRatingsView.ShowScreen(navController) }
 
         composable(Routes.ADMIN_CAMPSITES) { adminCampsiteView.ShowScreen(navController) }
+
+        // loads itself when it opens and after deleting someone (US 03.05.01 03.02.01 03.07.01)
+        composable(Routes.ADMIN_PROFILES) { adminProfilesView.ShowScreen(navController) } // see [29] in Citation.md
     }
 
     // the views are registered above, so give them their data once now.

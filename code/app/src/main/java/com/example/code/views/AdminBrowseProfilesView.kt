@@ -5,6 +5,7 @@ import Tab
 import View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -24,6 +25,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +34,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -43,9 +47,10 @@ import com.example.code.model.Campsite
 import com.example.code.model.Role
 import com.example.code.model.User
 import com.example.code.ui.theme.CodeTheme
+import coil3.compose.AsyncImage
 import com.google.apps.card.v1.Columns
 
-class AdminBrowseProfilesView (model : Model) : View(){
+class AdminBrowseProfilesView (private val model : Model) : View(){
 
     var headerBackgroundColor = adminHeaderBackgroundColor
     var headerTextColor = adminHeaderTextColor
@@ -61,20 +66,24 @@ class AdminBrowseProfilesView (model : Model) : View(){
     var entrantProfiles = mutableStateListOf<User>()
 
 
+    // see [29] in Citation.md
+    // each list is cleared when its answer comes back so loading twice in a row cant show anyone twice
     override fun update(model: Model) {
-        ownerProfiles.clear()
-        entrantProfiles.clear()
-
         model.getAllUsers(Role.OWNER) {
+            ownerProfiles.clear()
             ownerProfiles.addAll(it)
         }
         model.getAllUsers(Role.ENTRANT) {
+            entrantProfiles.clear()
             entrantProfiles.addAll(it)
         }
     }
 
     @Composable
     fun ShowScreen(navController: NavController) {
+        // see [29] in Citation.md
+        // loads the profiles every time the screen opens so deleted ones are gone
+        LaunchedEffect(Unit) { update(model) }
         var state by remember { mutableStateOf("Campers") }
         val tabs = mutableListOf<Tab>(
             Tab(name = "Campers", color = entrantFooterBackgroundColor, option = {state="Campers"}),
@@ -83,11 +92,10 @@ class AdminBrowseProfilesView (model : Model) : View(){
         /**whether the list of profiles is shown or a single one*/
         var showList by remember {mutableStateOf(true)}
         /**that single profile to display, (with default profile)*/
-        var profileToDisplay = User(
-            name = "Hubert 0",
-            email = "String@B0an.ca",
-            phone = "1231231234"
-        )
+        // remembered so the picked profile survives the redraw that opens its details, see [29] in Citation.md
+        var profileToDisplay by remember { mutableStateOf(User()) }
+        // the picture on the details page, state so it goes away as soon as its removed, see [31] in Citation.md
+        var detailsPicture by remember { mutableStateOf<String?>(null) }
         /**message feedback about button presses*/
         var message by remember {mutableStateOf("")}
 
@@ -98,7 +106,7 @@ class AdminBrowseProfilesView (model : Model) : View(){
         ) {
             Row() {
                 Header(
-                    headerText = if (showList){""} else {"Profile"},
+                    headerText = if (showList){"Profiles"} else {"Profile"},
                     backgroundColor = headerBackgroundColor,
                     textColor = headerTextColor,
                 )
@@ -114,6 +122,7 @@ class AdminBrowseProfilesView (model : Model) : View(){
                         state = state,
                         onDetails = { user: User ->
                             profileToDisplay = user
+                            detailsPicture = user.profileImageUrl
                             showList = false
                         },
                         onRemove = { user: User->
@@ -121,6 +130,7 @@ class AdminBrowseProfilesView (model : Model) : View(){
                                 user = user,
                                 onResult = { result ->
                                     message = result
+                                    update(model) // see [29] in Citation.md
                                 }
                             )
                         }
@@ -129,12 +139,14 @@ class AdminBrowseProfilesView (model : Model) : View(){
                 else {
                     ProfileContents(
                         user = profileToDisplay,
+                        pictureUrl = detailsPicture,
                         onRemoveUser = {
                             controller.deleteProfile(
                                 user = profileToDisplay,
                                 onResult = { result ->
                                     message = result
                                     showList = true
+                                    update(model) // see [29] in Citation.md
                                 }
                             )
                         },
@@ -143,6 +155,9 @@ class AdminBrowseProfilesView (model : Model) : View(){
                                 user = profileToDisplay,
                                 onResult = { result ->
                                     message = result
+                                    // the controller clears the link once its removed, see [31] in Citation.md
+                                    detailsPicture = profileToDisplay.profileImageUrl
+                                    update(model)
                                 }
                             )
                         },
@@ -158,7 +173,7 @@ class AdminBrowseProfilesView (model : Model) : View(){
                                 navController = navController
                             )
                         },
-                        isOwner = (state == "Entrant"),
+                        isOwner = controller.isOwner(profileToDisplay), // see [29] in Citation.md
                         onBack = {showList = true}
                     )
                 }
@@ -206,7 +221,8 @@ class AdminBrowseProfilesView (model : Model) : View(){
                 LazyColumn(
                     modifier = Modifier
                         .padding(top = 20.dp)
-                        .fillMaxWidth(),
+                        .fillMaxWidth()
+                        .testTag("profileList"), // see [29] in Citation.md
                     verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
                     items( if (state == "Campers") {entrantProfiles} else {ownerProfiles}) { profile ->
@@ -215,9 +231,9 @@ class AdminBrowseProfilesView (model : Model) : View(){
                             email = profile.email?:"",
                             phoneNumber = profile.phone?:"",
                             profilePic = {
-                                //TODO()): ADD PHOTOS
+                                ProfilePicture(profile, 69) // see [31] in Citation.md
                             },
-                            tag = "ProfileCard",
+                            tag = "ProfileCard-${profile.deviceId}", // see [29] in Citation.md
                             onRemove = {onRemove(profile)},
                             onDetails = {onDetails(profile)},
                             showButtons = true
@@ -233,6 +249,7 @@ class AdminBrowseProfilesView (model : Model) : View(){
      * displays the profile details part
      *
      * @param user      the profile that is being displayed
+     * @param pictureUrl link to their profile picture or null if they dont have one
      * @param isOwner   is the profile being displayed an owner?
      * @param onRemoveUser the action to be done when the delete user button is pressed
      * @param onRemovePfp  the action to be done when the delete profile button is pressed,
@@ -242,6 +259,7 @@ class AdminBrowseProfilesView (model : Model) : View(){
     @Composable
     fun ProfileContents(
         user: User,
+        pictureUrl: String? = user.profileImageUrl,
         isOwner: Boolean = false,
         onRemoveUser: () -> Unit,
         onRemovePfp: () -> Unit,
@@ -249,6 +267,12 @@ class AdminBrowseProfilesView (model : Model) : View(){
         onCampsiteDetail: (campsite: Campsite) -> Unit,
         onBack: () -> Unit
     ) {
+        // see [29] in Citation.md
+        // the owners campsites load once per profile, a callback cant add items to the list while its being drawn
+        var campsites by remember(user.deviceId) { mutableStateOf<List<Campsite>>(emptyList()) }
+        LaunchedEffect(user.deviceId) {
+            controller.loadCampsites(user) { campsites = it }
+        }
         Column(
             modifier = Modifier
                 .background(color = ownerFooterBackgroundColor)
@@ -266,7 +290,7 @@ class AdminBrowseProfilesView (model : Model) : View(){
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                //  TODO: Draw profile picture
+                ProfilePicture(user, 120, pictureUrl) // see [31] in Citation.md
                 /**User Name*/
                 Text(
                     text = user.name,
@@ -299,7 +323,7 @@ class AdminBrowseProfilesView (model : Model) : View(){
                         .background( color = cardPrimary, shape = CircleShape)
                         .padding(vertical = 2.dp, horizontal = 10.dp)
                 )
-                IconButton(
+                if (!pictureUrl.isNullOrBlank()) IconButton(
                     onPress = onRemovePfp,
                     fillColour = primaryPurple,
                     textColor = primaryTextColor,
@@ -332,14 +356,11 @@ class AdminBrowseProfilesView (model : Model) : View(){
                             color = primaryGreenTextColor,
                         )
                     }
-                    // TODO: pull campsites belonging to this owner
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
                     ) {
-                        // TODO DISPLAY THE CAMPSITES PULLED
-                        controller.loadCampsites(user) {
-                            items(it) { campsite ->
+                        items(campsites) { campsite ->
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -381,7 +402,6 @@ class AdminBrowseProfilesView (model : Model) : View(){
                                     ).Draw()
                                 }
                             }
-                        }
 
                     }
 
@@ -455,6 +475,44 @@ class AdminBrowseProfilesView (model : Model) : View(){
         }
     }
 
+    // see [31] in Citation.md
+    /**
+     * someones profile picture in a circle, or the first letter of their name if they dont have one
+     *
+     * @param user whose picture it is
+     * @param size how wide the circle is in dp
+     * @param url the link to show, defaults to the one saved on the user
+     */
+    @Composable
+    fun ProfilePicture(user: User, size: Int, url: String? = user.profileImageUrl) {
+        if (!url.isNullOrBlank()) {
+            AsyncImage(
+                model = url,
+                contentDescription = "${user.name}'s profile picture",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(size.dp)
+                    .clip(CircleShape)
+                    .background(cardPrimary)
+                    .testTag("profilePicture-${user.deviceId}"),
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(size.dp)
+                    .background(secondaryGreenColor, CircleShape)
+                    .testTag("noProfilePicture-${user.deviceId}"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = user.name.trim().take(1).uppercase(),
+                    fontSize = (size / 2.5).sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = primaryGreenTextColor,
+                )
+            }
+        }
+    }
 }
 
 @Preview(showBackground = true)

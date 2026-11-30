@@ -29,6 +29,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
 import com.example.code.ui.theme.Purple80
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -365,6 +368,7 @@ open class EntrantCampsiteCard(
     colourTitleText: Color,
     colourActionText: Color,
     tag: String,
+    imageUrl: String? = null, // see [32] in Citation.md
     private val extraCompose: @Composable () -> Unit = {}                                               // nat[14]
 ) : CampsiteCard(
     title = title,
@@ -402,7 +406,8 @@ open class EntrantCampsiteCard(
     colourSecondary = colourSecondary,
     colourTitleText = colourTitleText,
     colourActionText = colourActionText,
-    tag = tag
+    tag = tag,
+    imageUrl = imageUrl, // see [32] in Citation.md
 ) {                                                                                                     // nat[14]
     @Composable                                                                                         // nat[14]
     override fun DrawActionButtons() {                                                                  // nat[14]
@@ -445,7 +450,8 @@ open class OwnerCampsiteCard(
     colourSecondary: Color,
     colourTitleText: Color,
     colourActionText: Color,
-    tag: String
+    tag: String,
+    imageUrl: String? = null, // see [32] in Citation.md
 ) : CampsiteCard(
     title = title,
     subtitle = subtitle,
@@ -475,7 +481,8 @@ open class OwnerCampsiteCard(
     colourSecondary = colourSecondary,
     colourTitleText = colourTitleText,
     colourActionText = colourActionText,
-    tag = tag
+    tag = tag,
+    imageUrl = imageUrl, // see [32] in Citation.md
 )  //  end of owner campsite card
 
 
@@ -493,6 +500,7 @@ open class OwnerCampsiteCard(
  * @param colourSecondary   the colour of the card's secondary background (quick details boxes, and the lower part of the card, were action buttons are)
  * @param colourTitleText   the text colour of the title and subtitle
  * @param colourActionText  the text colour of the `> Details` actionButton
+ * @param imageUrl          the campsites photo shown across the top of the card, or null for none
  * */
 open class CampsiteCard(
     title: String,
@@ -504,13 +512,32 @@ open class CampsiteCard(
     colourSecondary: Color,
     val colourTitleText: Color,
     val colourActionText: Color,
-    tag: String
+    tag: String,
+    val imageUrl: String? = null, // see [32] in Citation.md
 ) : ViewCard(
     title = title,
     colourPrimary = colourPrimary,
     colourSecondary = colourSecondary,
     tag = tag
 ) {
+    // see [32] in Citation.md
+    // the photo goes across the top of the card above the name when the campsite has one
+    @Composable
+    override fun HeaderRow() {
+        imageUrl?.takeIf { it.isNotBlank() }?.let { url ->
+            CampsitePhoto(
+                photo = url,
+                name = title,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(140.dp)
+                    .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
+                    .testTag("campsitePhoto-$title"),
+            )
+        }
+        super.HeaderRow()
+    }
+
     @Composable
     override fun DrawTitle() {
         Column {
@@ -795,4 +822,23 @@ open class LongDetail (text: String, color: Color, tag: String): QuickDetail(tex
             Contents()
         }
     }
+}
+
+
+// see [32] in Citation.md
+/**
+ * a campsites photo cropped to fill the space its given
+ *
+ * @param photo a link to the photo or a picture the owner just picked
+ * @param name the campsites name so screen readers can say what it is
+ * @param modifier the size and shape to draw it
+ */
+@Composable
+fun CampsitePhoto(photo: Any, name: String, modifier: Modifier = Modifier) {
+    AsyncImage(
+        model = photo,
+        contentDescription = "Photo of $name",
+        contentScale = ContentScale.Crop,
+        modifier = modifier.background(Color(0xffcad9c8)),
+    )
 }

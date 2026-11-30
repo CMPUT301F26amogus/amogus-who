@@ -1,5 +1,6 @@
 package com.example.code.controllers
 import Model
+import android.net.Uri
 import androidx.navigation.NavController
 import com.example.code.model.AvailabilitySchedule
 import com.example.code.model.Campsite
@@ -17,16 +18,34 @@ class OwnerEditCampsiteController (
     /**
      * saves changes to a campsite
      *
-     * @return true if saved, false if the name, occupancy or price isnt valid
+     * the photo is changed after the rest saves, see [32] in Citation.md
+     *
+     * @param newPhoto a photo the owner picked to replace the current one, or null to leave it
+     * @param removePhoto true if the owner took the photo off
+     * @param onResult true if saved, false with what went wrong if the name, occupancy, price or photo didnt save
      */
-    fun onEditCampsite(navController: NavController, old: Campsite, updates: Map<String, Any>, onResult: (Boolean, String?) -> Unit) {
+    fun onEditCampsite(
+        navController: NavController,
+        old: Campsite,
+        updates: Map<String, Any>,
+        newPhoto: Uri? = null,
+        removePhoto: Boolean = false,
+        onResult: (Boolean, String?) -> Unit,
+    ) {
         model.updateCampsite(
             old.id,
             model.currentDeviceId,
             updates
         ) { success, error ->
-            onResult(success,error)
-            if (success) navController.popBackStack() // TODO: Is this the right screen to go to after editing? idk
+            if (!success) {
+                onResult(false, error)
+                return@updateCampsite
+            }
+            savePhoto(old.id, newPhoto, removePhoto) { photoError ->
+                // the changes are saved either way so its back to the list, the message says if the photo didnt
+                onResult(photoError == null, photoError?.let { "Changes saved but $it" })
+                navController.popBackStack() // TODO: Is this the right screen to go to after editing? idk
+            }
         }
     }
 
@@ -34,16 +53,53 @@ class OwnerEditCampsiteController (
      * lists a new campsite for the current owner
      *
      * @param rules rules and policies entrants have to agree to before reserving or blank for none (US 02.11.01)
-     * @param onResult true if it was saved
+     * @param photo the campsites photo or null for none, uploaded once the campsite saves (US 02.01.02)
+     * @param onResult true if it was saved, with a message if the photo didnt upload
      */
     fun onAddCampsite (navController: NavController,campName: String, location: String, desc: String, maxOcc: Int,
-                       price: Double, availability: AvailabilitySchedule, rules: String = "", onResult: (Boolean) -> Unit) {
-        model.createCampsite(campName, location, desc, maxOcc, price, availability, rules) { success ->
-            onResult(success)
-            if (success) {
+                       price: Double, availability: AvailabilitySchedule, rules: String = "", photo: Uri? = null,
+                       onResult: (Boolean, String?) -> Unit) {
+        // the id is picked first so the photo can go with the campsite once its saved, see [32] in Citation.md
+        val campsiteId = model.newCampsiteId()
+        model.createCampsite(campName, location, desc, maxOcc, price, availability, rules, campsiteId) { success ->
+            if (!success) {
+                onResult(false, null)
+                return@createCampsite
+            }
+            savePhoto(campsiteId, photo, removePhoto = false) { photoError ->
+                onResult(true, photoError?.let { "Campsite registered but $it" })
                 navController.popBackStack()
             }
         }
+    }
+
+    // see [32] in Citation.md
+    // uploads or removes the photo if the owner changed it, then says what went wrong or null if it worked
+    private fun savePhoto(campsiteId: String, newPhoto: Uri?, removePhoto: Boolean, onDone: (String?) -> Unit) {
+        when {
+            newPhoto != null -> model.setCampsiteImage(campsiteId, newPhoto) { result ->
+                onDone(if (result.isSuccess) null else "the photo couldn't be uploaded")
+            }
+            removePhoto -> model.removeCampsiteImage(campsiteId) { result ->
+                onDone(if (result.isSuccess) null else "the photo couldn't be removed")
+            }
+            else -> onDone(null)
+        }
+    }
+
+    // see [32] in Citation.md
+    /**
+     * what photo the add or edit screen should show
+     *
+     * @param picked a photo the owner just picked that isnt saved yet
+     * @param removed true if they took the photo off
+     * @param saved the link to the campsites saved photo
+     * @return the picked photo, or the saved link, or null if there shouldnt be one
+     */
+    fun photoToShow(picked: Any?, removed: Boolean, saved: String?): Any? = when {
+        picked != null -> picked
+        removed -> null
+        else -> saved?.takeIf { it.isNotBlank() }
     }
 
     private val dateInput = DateInput()
