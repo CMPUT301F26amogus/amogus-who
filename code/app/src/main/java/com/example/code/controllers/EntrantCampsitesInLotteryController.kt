@@ -2,6 +2,7 @@ package com.example.code.controllers
 
 import Model
 import androidx.navigation.NavController
+import com.example.code.Routes
 
 class EntrantCampsitesInLotteryController(
     private val model: Model
@@ -25,5 +26,6 @@ class EntrantCampsitesInLotteryController(
                 )
             }
         }
+        navController.navigate((Routes.RESERVE_CAMPSITE))
     }
 }
