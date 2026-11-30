@@ -46,6 +46,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.code.controllers.EntrantReservationsController
+import com.example.code.controllers.MapController
+import com.example.code.model.Location
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import com.example.code.controllers.MessagesController
 import com.example.code.model.EntrantReservation
 import com.example.code.ui.theme.CodeTheme
@@ -59,6 +67,9 @@ class ReservationsView(model: Model): View() {
     var controller = EntrantReservationsController(model)
     // opens the chat with the campsite owner about a reservation (US 01.14.01)
     private val messagesController = MessagesController(model)
+
+    // see [35.a] in Citation.md
+    private val mapController = MapController(model)
 
     // swaps a lists contents with what firestore sent back
     private fun replaceWith(list: MutableList<EntrantReservation>, result: List<EntrantReservation>) {
@@ -110,6 +121,11 @@ class ReservationsView(model: Model): View() {
                 name = "Previous",
                 color = secondaryGreenColor,
                 option = {state = "Previous"}),
+            // see [35.a] in Citation.md
+            Tab(
+                name = "Map",
+                color = cardPrimary,
+                option = {state = "Map"}),
         )
         Column() {
             Row() {
@@ -131,7 +147,12 @@ class ReservationsView(model: Model): View() {
                     Text(it, fontWeight = FontWeight.Bold, color = primaryGreenTextColor)
                 }
             }
-            if (state=="Current") {
+            if (state == "Map") {
+                // see [35.a] in Citation.md
+                Row(modifier = Modifier.weight(1f).background(cardPrimary)) {
+                    ReservationMap(navController)
+                }
+            } else if (state=="Current") {
                 Row(modifier = Modifier.weight(1f).background(primaryGreenColor)) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -240,6 +261,125 @@ class ReservationsView(model: Model): View() {
         }
     }
 
+    // see [35.a] in Citation.md
+    // a map of every campsite the camper has a current or past stay at (wow factor reservation map)
+    // green dots are campsites with a stay coming up, grey ones only have past stays
+    // campsites whose owner never dropped a pin are still listed under it so no stay goes missing
+    @Composable
+    private fun ReservationMap(navController: NavController) {
+        val groups = controller.staysByCampsite(currentReservations, previousReservations)
+        val onMap = groups.filter { it.location() != null }
+        var selectedId by remember { mutableStateOf<String?>(null) }
+        val selected = onMap.firstOrNull { it.campsite.id == selectedId }
+        val center: Location = selected?.location() ?: mapController.centerOf(onMap.map { it.campsite })
+        val zoom = when {
+            selected != null || onMap.size == 1 -> MapController.CLOSE_ZOOM - 3
+            else -> MapController.WIDE_ZOOM
+        }
+
+        Column(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                OsmMap(
+                    pins = onMap.map { group ->
+                        MapPin(
+                            id = group.campsite.id,
+                            location = group.location()!!,
+                            subtitle = group.stays.joinToString("\n") { controller.stayText(it) },
+                            color = if (group.upcoming) UPCOMING_COLOR else PAST_COLOR,
+                        )
+                    },
+                    center = center,
+                    zoom = zoom,
+                    modifier = Modifier.fillMaxSize().testTag("reservationMap"),
+                    onPinClick = { selectedId = it.id },
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().background(light).padding(horizontal = 16.dp, vertical = 6.dp)
+                    .testTag("reservationMapLegend"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LegendDot(Color(UPCOMING_COLOR), "Upcoming")
+                Spacer(Modifier.width(16.dp))
+                LegendDot(Color(PAST_COLOR), "Past")
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = controller.mapCountText(onMap.size, groups.size - onMap.size),
+                    fontSize = 12.sp,
+                    color = primaryGreenTextColor,
+                    modifier = Modifier.testTag("reservationMapCount"),
+                )
+            }
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth().background(cardPrimary).testTag("reservationMapList"),
+            ) {
+                items(groups, key = { it.campsite.id }) { group ->
+                    StayCard(
+                        group = group,
+                        selected = group.campsite.id == selectedId,
+                        onPick = { if (group.location() != null) selectedId = group.campsite.id },
+                        onDetails = { controller.viewCampsite(group.campsite.id, navController) },
+                    )
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun LegendDot(color: Color, label: String) {
+        Box(Modifier.size(12.dp).clip(CircleShape).background(color))
+        Spacer(Modifier.width(6.dp))
+        Text(label, fontSize = 12.sp, color = primaryGreenTextColor)
+    }
+
+    // one campsite under the reservation map with the stays there, tapping it shows it on the map
+    @Composable
+    private fun StayCard(
+        group: EntrantReservationsController.CampsiteStays,
+        selected: Boolean,
+        onPick: () -> Unit,
+        onDetails: () -> Unit,
+    ) {
+        val shape = RoundedCornerShape(8.dp)
+        Column(
+            modifier = Modifier
+                .width(230.dp)
+                .clip(shape)
+                .background(light)
+                .border(width = if (selected) 2.dp else 0.dp, color = primaryGreenTextColor, shape = shape)
+                .clickable(onClick = onPick)
+                .padding(10.dp)
+                .testTag("stayCard-${group.campsite.id}"),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(10.dp).clip(CircleShape)
+                    .background(Color(if (group.upcoming) UPCOMING_COLOR else PAST_COLOR)))
+                Spacer(Modifier.width(6.dp))
+                Text(group.campsite.name, fontWeight = FontWeight.SemiBold, color = primaryGreenTextColor,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            group.stays.take(2).forEach { stay ->
+                Text(controller.stayText(stay), fontSize = 12.sp, color = primaryGreenTextColor)
+            }
+            if (group.stays.size > 2) {
+                Text("and ${group.stays.size - 2} more", fontSize = 12.sp, color = primaryGreenTextColor)
+            }
+            if (group.location() == null) {
+                Text("Not on the map yet", fontSize = 12.sp, color = Color.Gray,
+                    modifier = Modifier.testTag("notOnMap-${group.campsite.id}"))
+            }
+            TextButton(
+                onClick = onDetails,
+                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
+                modifier = Modifier.height(32.dp).testTag("stayDetails-${group.campsite.id}"),
+            ) {
+                Text("> Details", color = secondaryPurple, fontSize = 14.sp)
+            }
+        }
+    }
+
     // one reservation drawn like the mockup, name and park with the rating pill, then the dates and guests
     // the bottom bar has cancel only for current stays, csv for both (US 01.05.02) and details
     // see [16.a] in Citation.md
@@ -320,3 +460,8 @@ fun ReservationsViewPreview() {
         )
     }
 }
+
+// see [35.a] in Citation.md
+// the pin colours on the reservation map
+private const val UPCOMING_COLOR = 0xFF2E7D32.toInt()
+private const val PAST_COLOR = 0xFF8D8D8D.toInt()

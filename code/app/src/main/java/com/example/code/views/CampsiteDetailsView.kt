@@ -3,6 +3,8 @@ package com.example.code.views
 import Model
 import View
 import androidx.compose.foundation.background
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,6 +50,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.code.controllers.CampsiteDetailsController
+import com.example.code.controllers.MapController
 import com.example.code.ui.theme.CodeTheme
 import com.example.code.model.Campsite
 import com.example.code.model.Lottery
@@ -60,6 +63,7 @@ class CampsiteDetailsView(M:Model): View() {
     // the campsite's lotteries that can be joined, plus any the user is waiting in (see lotteriesToShow)
     var lotteryList by mutableStateOf<List<Lottery>>(emptyList())
     val controller = CampsiteDetailsController(M)
+    private val mapController = MapController(M) // see [33.a] in Citation.md
     var ownerName by mutableStateOf(DEFAULT_OWNER_NAME)
     var myDeviceId by mutableStateOf("")
     var lotteryImIn by mutableStateOf("")
@@ -255,12 +259,38 @@ class CampsiteDetailsView(M:Model): View() {
                                 Text(text = "Address: ${campsite.location}", fontSize = 15.sp, color = textColor)
                             }
                         }
-                        Column(Modifier
+                        // see [33.a] in Citation.md
+                        // a small map of where the campsite is, View on map opens the whole map looking at it
+                        Box(Modifier
                             .size(200.dp)
                             .background(light)
                         ) {
-                            //map widget
-                            Spacer(modifier = Modifier.fillMaxHeight())
+                            val spot = runCatching { campsite.mapLocation() }.getOrNull()
+                            if (spot != null) {
+                                OsmMap(
+                                    pins = listOf(MapPin(campsite.id, spot, campsite.location)),
+                                    center = spot,
+                                    zoom = MapController.CLOSE_ZOOM,
+                                    modifier = Modifier.fillMaxSize().testTag("campsiteMiniMap"),
+                                )
+                                TextButton(
+                                    onClick = { mapController.viewOnMap(campsite, navController) },
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .padding(4.dp)
+                                        .background(light, RoundedCornerShape(8.dp))
+                                        .testTag("viewOnMap"),
+                                ) {
+                                    Text("View on map", color = Color(0xFF6750A4), fontSize = 12.sp)
+                                }
+                            } else {
+                                Text(
+                                    text = "No map location yet",
+                                    fontSize = 13.sp,
+                                    color = textColor,
+                                    modifier = Modifier.align(Alignment.Center).testTag("noMiniMap"),
+                                )
+                            }
                         }
                     }
                     Row(

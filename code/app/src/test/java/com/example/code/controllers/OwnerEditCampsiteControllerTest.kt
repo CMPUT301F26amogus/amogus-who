@@ -89,4 +89,15 @@ class OwnerEditCampsiteControllerTest {
         assertNull(controller.photoToShow(null, removed = false, saved = null))
         assertNull(controller.photoToShow(null, removed = false, saved = " "))
     }
+
+    // see [33.a] in Citation.md
+    @Test
+    fun movedPinIsSavedAsCoordinates() {
+        assertEquals(mapOf("latitude" to 52.87, "longitude" to -118.08), controller.pinUpdates(52.87 to -118.08))
+    }
+
+    @Test
+    fun noPinLeavesTheMapLocationAlone() {
+        assertEquals(emptyMap<String, Any>(), controller.pinUpdates(null))
+    }
 }

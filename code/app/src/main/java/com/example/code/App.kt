@@ -220,7 +220,7 @@ fun App(id: String, model: Model) {
     val notificationsView = remember { NotificationsView(model) }
     val messagesView = remember { MessagesView(model) }
     val campsiteDetailsView = remember { CampsiteDetailsView(model) }
-    val mapView = remember { MapView() }
+    val mapView = remember { MapView(model) } // see [33.a] in Citation.md
     val reservationsView = remember { ReservationsView(model) }
     val reserveCampsiteView = remember { ReserveCampsite(model) }
     val lotteriesView = remember { LotteriesView(model) }
@@ -286,6 +286,7 @@ fun App(id: String, model: Model) {
         composable(Routes.CAMPSITE_DETAILS) { campsiteDetailsView.ShowScreen(navController) }
 
         model.addView(mapView)
+        // loads its campsites itself when it opens (US 02.01.02)
         composable(Routes.MAP) { mapView.ShowScreen(navController) }
 
         model.addView(reservationsView)

@@ -773,6 +773,8 @@ open class Model: ModelUpdater<View>{
         availability: AvailabilitySchedule,
         rules: String = "",
         campsiteId: String = newCampsiteId(), // see [32.a] in Citation.md
+        latitude: Double? = null, // see [33.a] in Citation.md
+        longitude: Double? = null,
         onResult: (Boolean) -> Unit
     ) {
         if (currentDeviceId.isBlank()) {
@@ -789,7 +791,9 @@ open class Model: ModelUpdater<View>{
                 maxOccupancy = maxOcc,
                 pricePerNight = price,
                 rulesAndPolicy = rules.trim(),
-                availability = availability
+                availability = availability,
+                latitude = latitude, // see [33.a] in Citation.md
+                longitude = longitude,
             )
         } catch (e: IllegalArgumentException) {
             Log.e("Model", "Invalid campsite: ${e.message}")
@@ -821,6 +825,7 @@ open class Model: ModelUpdater<View>{
             "name", "location", "description", "rulesAndPolicy",
             "maxOccupancy", "pricePerNight", "imageUrl", "amenities", "tags",
             "availability.openNights", // see [28.a] in Citation.md
+            "latitude", "longitude", // see [33.a] in Citation.md
         )
 
         for (value in updates.keys) {
@@ -909,6 +914,19 @@ open class Model: ModelUpdater<View>{
             }
         }
 
+        // see [33.a] in Citation.md
+        // the map pin is moved as a pair and both have to be in range
+        if (updates.containsKey("latitude") || updates.containsKey("longitude")) {
+            val lat = (updates["latitude"] as? Number)?.toDouble()
+            val lng = (updates["longitude"] as? Number)?.toDouble()
+            if (lat == null || lng == null) {
+                return "A map location needs both a latitude and a longitude"
+            }
+            if (lat !in -90.0..90.0 || lng !in -180.0..180.0) {
+                return "That map location is off the map"
+            }
+        }
+
         return null
     }
 
@@ -979,6 +997,11 @@ open class Model: ModelUpdater<View>{
                 .map { (it as String).trim().lowercase() }
                 .filter { it.isNotEmpty() }
                 .distinct()
+        }
+
+        // coordinates are saved as doubles even if they were typed as whole numbers, see [33.a] in Citation.md
+        listOf("latitude", "longitude").forEach { key ->
+            if (firestoreUpdates.containsKey(key)) firestoreUpdates[key] = (firestoreUpdates[key] as Number).toDouble()
         }
 
         // Convert price to Double
@@ -3161,6 +3184,11 @@ open class Model: ModelUpdater<View>{
     // what the admin Message Logs screen opens already searched for, eg a users name from their profile details
     // the screen takes it once when it opens so opening the logs from the admin home starts blank again
     var messageLogsSearch: String = ""
+
+    // see [33.a] in Citation.md
+    // the campsite the Map screen opens on, eg from View on map on its details, blank for all of them
+    // the screen takes it once when it opens so opening the map from the home screen shows everything
+    var mapFocusCampsiteId: String = ""
 
     /**
      * picks the conversation the Messages screen shows, like settTempCampsite does for campsites
