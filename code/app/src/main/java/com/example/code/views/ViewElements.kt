@@ -106,7 +106,7 @@ abstract class ViewCard(
 
     /**Draws Title and optional SubTitle and TopRightIcon elements in format*/
     @Composable
-    protected fun HeaderRow() {
+    open fun HeaderRow() {
         Row(
             modifier = Modifier
                 .padding(start = 12.dp, end = 12.dp, top = 12.dp),
@@ -146,7 +146,7 @@ abstract class ViewCard(
 
     /**Draws optional ActionButton elements in format*/
     @Composable
-    protected fun ActionButtonRow() {
+    protected open fun ActionButtonRow() {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -200,7 +200,7 @@ abstract class ViewCard(
 /**ProfileCard
  *
  * subclass of CampsiteCard
- * @param title         name of the user
+ * @param name         name of the user
  * @param email         email of the user
  * @param phoneNumber   phone number of the user
  *
@@ -220,13 +220,13 @@ open class ProfileCard(
     showButtons: Boolean = false
 ) : CampsiteCard(
     title = name,
-    subtitle = "Phone Number: $email",
+    subtitle = email,
     rating = "",
     quickDetails = List<LongDetail>(
         size = 1,
         init= {
             LongDetail(
-                text = phoneNumber,
+                text = "phoneNumber : $phoneNumber",
                 color = colourSecondary,
                 tag = "PhoneNumberBox"
             )
@@ -288,6 +288,61 @@ open class ProfileCard(
         ) {
             profilePic()
         }
+    }
+
+    @Composable
+    override fun HeaderRow() {
+        Row(
+            modifier = Modifier
+                .padding(start = 12.dp, end = 12.dp, top = 12.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f),
+                horizontalAlignment = Alignment.Start,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                /**title text*/
+                DrawTitle()
+                /**subtitle*/
+                DrawSubtitle()
+                quickDetails.first().Draw()
+            }
+            Spacer(modifier = Modifier.padding(horizontal = 10.dp))
+            DrawTopRightIcon()
+
+        }
+    }
+
+    @Composable
+    override fun ActionButtonRow() {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp),
+            verticalArrangement = Arrangement.Bottom,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        color = colourSecondary,
+                        shape = RoundedCornerShape(bottomStart = 8.dp, bottomEnd = 8.dp)
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+            ){
+                DrawActionButtons()
+            }
+        }
+    }
+
+
+    @Composable
+    override fun DrawQuickDetails() {
+
     }
 }
 
@@ -689,7 +744,7 @@ open class ActionButton(
                 modifier = Modifier
                     .height(35.dp)
                     .testTag(tag),
-                onClick = { onPress },
+                onClick = onPress,
                 shape = CircleShape,
                 containerColor = fillColour ?: PurpleGrey80,
                 contentColor = textColor,
@@ -775,7 +830,7 @@ class DeleteButton(
         val areYouSure = ActionButton(
             onPress = {
                 showConfirm = false
-                onPress
+                onPress()
             },
             fillColour = fillColour,
             label = "Are You Sure ?",
@@ -789,18 +844,12 @@ class DeleteButton(
             tag = "$tag cancellation"
         )
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(20.dp)
-        ){
-            if (!showConfirm) {
-                delete.Draw()
-            }
-            else {
-                areYouSure.Draw()
-                no.Draw()
-            }
+        if (!showConfirm) {
+            delete.Draw()
+        }
+        else {
+            areYouSure.Draw()
+            no.Draw()
         }
     }
 }
