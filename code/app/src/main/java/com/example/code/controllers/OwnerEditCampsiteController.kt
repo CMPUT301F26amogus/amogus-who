@@ -55,15 +55,18 @@ class OwnerEditCampsiteController (
      * @param rules rules and policies entrants have to agree to before reserving or blank for none (US 02.11.01)
      * @param photo the campsites photo or null for none, uploaded once the campsite saves (US 02.01.02)
      * @param tags search tags for the campsite, from [tagsFromField]
+     * @param pin where the owner dropped the pin on the map as latitude to longitude, or null for none, see [33.a] in Citation.md
      * @param onResult true if it was saved, with a message if the photo didnt upload
      */
     fun onAddCampsite (navController: NavController,campName: String, location: String, desc: String, maxOcc: Int,
                        price: Double, availability: AvailabilitySchedule, rules: String = "", photo: Uri? = null,
                        tags: List<String> = emptyList(), // [12.h]
+                       pin: Pair<Double, Double>? = null,
                        onResult: (Boolean, String?) -> Unit) {
         // the id is picked first so the photo can go with the campsite once its saved, see [32.a] in Citation.md
         val campsiteId = model.newCampsiteId()
-        model.createCampsite(campName, location, desc, maxOcc, price, availability, rules, campsiteId, tags) { success ->
+        model.createCampsite(campName, location, desc, maxOcc, price, availability, rules, campsiteId,
+            tags = tags, latitude = pin?.first, longitude = pin?.second) { success ->
             if (!success) {
                 onResult(false, null)
                 return@createCampsite
@@ -88,6 +91,16 @@ class OwnerEditCampsiteController (
             else -> onDone(null)
         }
     }
+
+    // see [33.a] in Citation.md
+    /**
+     * the map pin as campsite changes so editing saves where it moved to
+     *
+     * @param pin latitude to longitude, or null if the owner never set one
+     * @return the latitude and longitude to save, or nothing to leave the map location alone
+     */
+    fun pinUpdates(pin: Pair<Double, Double>?): Map<String, Any> =
+        if (pin == null) emptyMap() else mapOf("latitude" to pin.first, "longitude" to pin.second)
 
     // see [32.a] in Citation.md
     /**

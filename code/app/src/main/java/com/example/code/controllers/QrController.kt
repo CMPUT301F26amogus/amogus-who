@@ -13,6 +13,7 @@ import com.example.code.Routes
 import java.io.File
 import java.io.FileOutputStream
 
+//See [18] in nat_citation.md
 /**
  * Handles QR code operations for campsite owners and users.
  *

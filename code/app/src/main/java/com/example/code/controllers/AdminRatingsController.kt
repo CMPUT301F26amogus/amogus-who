@@ -2,6 +2,7 @@ package com.example.code.controllers
 
 import Model
 
+//See [20] in nat_citation.md
 /**
  * Represents a single rating displayed on the administrator's ratings screen.
  *

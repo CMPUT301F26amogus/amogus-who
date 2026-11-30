@@ -15,13 +15,15 @@ import java.util.Locale
  * @property rulesAndPolicy rules and cancellation policy entrants agree to
  * @property imageUrl link to the promo image or null if there isnt one
  * @property availability which nights are open and booked
+ * @property latitude where the owner dropped the pin on the map, null if they havent, see [33.a] in Citation.md
+ * @property longitude where the owner dropped the pin on the map, null if they havent
  * @param name cant be blank
  * @param maxOccupancy most guests allowed and must be more than 0
  * @param pricePerNight cost per night and must be 0 or more
  * @param amenities things like cookhouse or tennis court
  * @param tags search tags
  * @param ratings saved ratings to load
- * @throws IllegalArgumentException if any field is invalid
+ * @throws IllegalArgumentException if any field is invalid, including only one coordinate or one out of range
  */
 class Campsite(
     var id: String="site-1",
@@ -39,6 +41,8 @@ class Campsite(
     val availability: AvailabilitySchedule = AvailabilitySchedule(),
     ratings: List<Rating> = emptyList(),
     var pendingLotteryId: String = "",  // nat[17]
+    var latitude: Double? = null, // see [33.a] in Citation.md
+    var longitude: Double? = null,
 ) {
     /* Gemini 3.6 Flash
      * "There seem to be a ton of files in the test suite that also have build errors, please go through them and apply a fix."
@@ -49,6 +53,26 @@ class Campsite(
             require(id.isNotBlank()) { "Campsite ID must not be blank" }
             require(ownerId.isNotBlank()) { "Owner ID must not be blank" }
         }
+        // see [33.a] in Citation.md
+        // a pin needs both coordinates, Location checks theyre in range
+        require((latitude == null) == (longitude == null)) { "A map location needs both a latitude and a longitude" }
+        // the name isnt set yet this early so the range check uses a stand in name
+        if (latitude != null && longitude != null) Location(latitude!!, longitude!!, "pin")
+    }
+
+    // see [33.a] in Citation.md
+    /**
+     * where the campsite is on the map
+     *
+     * not a getter so firestore doesnt save it, the coordinates are already saved
+     *
+     * @return the pin named after the campsite, or null if the owner hasnt set one
+     * @throws IllegalArgumentException if a coordinate is out of range
+     */
+    fun mapLocation(): Location? {
+        val lat = latitude ?: return null
+        val lng = longitude ?: return null
+        return Location(lat, lng, name.ifBlank { "Campsite" })
     }
 
     /**

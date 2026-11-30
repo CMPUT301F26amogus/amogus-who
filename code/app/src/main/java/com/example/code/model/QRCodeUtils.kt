@@ -7,6 +7,7 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 
+//See [18] in nat_citation.md
 /**
  * Provides utility functions for generating and parsing campsite QR codes.
  *

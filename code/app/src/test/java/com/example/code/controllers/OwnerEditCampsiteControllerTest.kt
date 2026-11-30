@@ -127,4 +127,15 @@ class OwnerEditCampsiteControllerTest {
         val campsite = Campsite(name = "Pine Lake", tags = controller.tagsFromField("Lake, Pets"))
         assertTrue(SearchController(Model()).matchesTags(campsite, "pets, LAKE"))
     }
+
+    // see [33.a] in Citation.md
+    @Test
+    fun movedPinIsSavedAsCoordinates() {
+        assertEquals(mapOf("latitude" to 52.87, "longitude" to -118.08), controller.pinUpdates(52.87 to -118.08))
+    }
+
+    @Test
+    fun noPinLeavesTheMapLocationAlone() {
+        assertEquals(emptyMap<String, Any>(), controller.pinUpdates(null))
+    }
 }

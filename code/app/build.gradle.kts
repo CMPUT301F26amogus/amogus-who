@@ -75,4 +75,6 @@ dependencies {
     val coilVersion = "3.3.0"
     implementation("io.coil-kt.coil3:coil-compose:$coilVersion")
     implementation("io.coil-kt.coil3:coil-network-okhttp:$coilVersion")
+    // openstreetmap maps for campsite locations, no api key needed, see [33.a] in Citation.md
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
 }

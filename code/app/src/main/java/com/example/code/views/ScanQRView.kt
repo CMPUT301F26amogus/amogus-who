@@ -40,6 +40,7 @@ import com.example.code.controllers.QrController
 import kotlinx.coroutines.delay
 import java.util.concurrent.atomic.AtomicBoolean
 
+//See [18] in nat_citation.md
 /**
  * Provides the QR code scanning screen for campsite entrants.
  *

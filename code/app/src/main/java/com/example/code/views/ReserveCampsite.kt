@@ -69,6 +69,7 @@ import java.time.ZoneOffset
 import java.util.Locale
 import java.time.format.DateTimeFormatter
 import com.example.code.Routes
+import com.example.code.controllers.MapController
 import com.example.code.controllers.ReserveCampsiteController
 import com.example.code.model.Campsite
 import com.example.code.model.DateRange
@@ -407,16 +408,32 @@ class ReserveCampsite(model: Model) : View(), InputFieldFunctions {
                             amenities.forEach { Text("• $it", fontSize = 14.sp) }
                         }
                     }
-                    // campsites dont save map coordinates yet so this just shows where it is
+                    // see [33.a] in Citation.md
+                    // a small map when the owner dropped a pin, otherwise just the park name
                     Section(modifier = Modifier.weight(1f).fillMaxHeight().testTag("mapBox")) {
-                        Column(
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            Icon(Icons.Outlined.Place, contentDescription = null, tint = primaryGreenTextColor)
-                            Text("Map", fontWeight = FontWeight.Bold, color = primaryGreenTextColor)
-                            Text(park, fontSize = 12.sp, textAlign = TextAlign.Center)
+                        val spot = runCatching { campsite?.mapLocation() }.getOrNull()
+                        if (spot != null) {
+                            OsmMap(
+                                pins = listOf(MapPin(campsite?.id ?: "", spot, park)),
+                                center = spot,
+                                zoom = MapController.CLOSE_ZOOM,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(140.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .testTag("reserveMiniMap"),
+                            )
+                            Text(park, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                        } else {
+                            Column(
+                                modifier = Modifier.fillMaxSize(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
+                            ) {
+                                Icon(Icons.Outlined.Place, contentDescription = null, tint = primaryGreenTextColor)
+                                Text("Map", fontWeight = FontWeight.Bold, color = primaryGreenTextColor)
+                                Text(park, fontSize = 12.sp, textAlign = TextAlign.Center)
+                            }
                         }
                     }
                 }

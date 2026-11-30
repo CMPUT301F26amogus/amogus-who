@@ -50,6 +50,7 @@ import com.example.code.controllers.ProfileSettingsController
 
 class ProfileSettingsView(M: Model): View() {
 
+    private var screenColors by mutableStateOf(roleColorsFor(null))                                           // nat[18]
     var oldName: String =""
     var oldEmail: String = ""
     var oldNumber: String = ""
@@ -59,6 +60,7 @@ class ProfileSettingsView(M: Model): View() {
 
     override fun update(model: Model) {
         model.getUserObj { result ->
+            screenColors = roleColorsFor(result)                                                              // nat[18]
             if (result != null) {
                 oldName = result.name
                 oldEmail = result.email.toString()
@@ -92,12 +94,12 @@ class ProfileSettingsView(M: Model): View() {
             Row() {
                 Header(
                     headerText = "Profile Settings",
-                    backgroundColor = entrantHeaderBackgroundColor,
-                    textColor = entrantHeaderTextColor,
+                    backgroundColor = screenColors.headerBackground,                                          // nat[18]
+                    textColor = screenColors.headerText,                                                      // nat[18]
                 )
             }
             // scrolls so Delete Profile stays reachable on short screens, the picture buttons and message take room
-            Column(modifier = Modifier.fillMaxWidth().weight(1f).background(secondaryGreenColor)
+            Column(modifier = Modifier.fillMaxWidth().weight(1f).background(screenColors.bodyBackground)      // nat[18]
                 .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally){
                 Spacer(modifier = Modifier.height(10.dp))
@@ -276,9 +278,9 @@ class ProfileSettingsView(M: Model): View() {
             Row() {
                 Footer(
                     navController = navController,
-                    textColor = entrantFooterTextColor,
-                    backgroundColor = entrantFooterBackgroundColor,
-                    buttonColor = entrantFooterButtonColor,
+                    textColor = screenColors.footerText,                                                      // nat[18]
+                    backgroundColor = screenColors.footerBackground,                                          // nat[18]
+                    buttonColor = screenColors.footerButton,                                                  // nat[18]
                 )
             }
         }

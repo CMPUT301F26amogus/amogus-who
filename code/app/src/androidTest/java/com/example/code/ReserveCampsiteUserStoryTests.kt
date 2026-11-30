@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -325,5 +326,30 @@ class ReserveCampsiteUserStoryTests {
         val saved = newReservations().single()
         assertEquals(noRulesCampsite.id, saved.campsiteId)
         assertFalse(saved.rulesAccepted)
+    }
+
+    // see [33.a] in Citation.md
+    // US 01.05.01 02.01.02
+    // the reserve screen shows where the campsite is on a small map once its owner dropped a pin
+    @Test
+    fun us_01_05_01_reserve_screen_shows_campsite_on_map() {
+        // this campsite has no pin so the box just names the park
+        composeTestRule.onNodeWithTag("mapBox").performScrollTo()
+        assertTrue(composeTestRule.onAllNodesWithTag("reserveMiniMap").fetchSemanticsNodes().isEmpty())
+
+        val pinned = Campsite(
+            id = "us-01-05-01-pinned-site-$deviceId",
+            ownerId = "us-01-owner-$deviceId",
+            name = "US 01.05.01 Pinned Campsite",
+            location = "Jasper National Park",
+            maxOccupancy = 4,
+            latitude = 52.87,
+            longitude = -118.08,
+        )
+        composeTestRule.runOnUiThread { model.settTempCampsite(pinned) }
+        composeTestRule.waitUntil(10_000) {
+            composeTestRule.onAllNodesWithTag("reserveMiniMap").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeTestRule.onNodeWithTag("reserveMiniMap").performScrollTo().assertIsDisplayed()
     }
 }

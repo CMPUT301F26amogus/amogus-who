@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.width
 
+//See [18] in nat_citation.md
 /**
  * Displays QR codes for campsites owned by the current user.
  *
