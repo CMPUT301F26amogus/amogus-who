@@ -662,7 +662,7 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
                             contentColor = primaryGreenTextColor,
                             shape = CircleShape,
                             onClick = {
-                                errorMessage.value = controller.onSave(
+                                controller.onSave(
                                     navController = navController,
                                     campsites = selectedCampsites,
                                     numWinners = maxWinners.value,
@@ -672,7 +672,12 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
                                     bookingStart = bookingStart.value,
                                     bookingEnd = bookingEnd.value,
                                     name = lotteryName.value,
-                                )
+                                ) {
+                                    result ->
+                                    result.onFailure {
+                                        errorMessage.value = it.message ?: "Couldn't save the lottery"
+                                    }
+                                }
                             },
                             icon = {
                                 Icon(
@@ -692,103 +697,6 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
                     }
                     Spacer(modifier = Modifier.height(20.dp))                      // nat[13]
                 }                                                                  // nat[13]
-                // place the buttons at the bottom of the screen
-                Spacer(modifier = Modifier.height(10.dp))
-
-                ErrorMessage(errorMessage.value)
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-
-                ) {
-                    ExtendedFloatingActionButton(
-                        containerColor = light,
-                        contentColor = primaryTextColor,
-                        shape = CircleShape,
-                        onClick = {
-                            reset()
-                            controller.onCancel(navController)
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = Icons.Filled.Clear,
-                                contentDescription = "Cancel"
-                            )
-                        },
-                        text = {
-                            Text("Cancel")
-                        },
-                        modifier = Modifier
-                            .testTag("onCancel")
-                    )
-
-                    Spacer(modifier = Modifier.weight(1f))
-
-                    if (oldLottery != null) {
-                        FloatingActionButton(
-                            containerColor = dangerousActionColor,
-                            contentColor = primaryTextColor,
-                            shape = CircleShape,
-                            onClick = {
-                                controller.onDelete(
-                                    lottery = oldLottery!!,
-                                    navController = navController
-                                )
-                            },
-                            content = {
-                                Icon(
-                                    imageVector = Icons.Filled.Delete,
-                                    contentDescription = "Delete Lottery",
-                                )
-                            },
-                            modifier = Modifier
-                                .testTag("onDelete")
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.weight(1f))
-
-                    ExtendedFloatingActionButton(
-                        containerColor = secondaryGreenColor,
-                        contentColor = primaryGreenTextColor,
-                        shape = CircleShape,
-                        onClick = {
-                             errorMessage.value = ""
-                             controller.onSave(
-                                 navController = navController,
-                                 campsites = selectedCampsites,
-                                 numWinners = maxWinners.value,
-                                 waitlistCapacity = maxWaitlist.value,
-                                 registrationStart = registrationStart.value,
-                                 registrationEnd = registrationEnd.value,
-                                 bookingStart = bookingStart.value,
-                                 bookingEnd = bookingEnd.value,
-                                 name = lotteryName.value,
-                             ) { result ->
-                                 result.onFailure {
-                                     errorMessage.value = it.message ?: "Couldn't save the lottery"
-                                 }
-                             }
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = Icons.Filled.Check,
-                                contentDescription = "Save Lottery",
-                            )
-                        },
-                        text = {
-                            Text(
-                                text = "Save",
-                                fontWeight = FontWeight.Bold
-                            )
-                        },
-                        modifier = Modifier
-                            .testTag("onSave")
-                    )
-                }
             }
 
             Footer(
