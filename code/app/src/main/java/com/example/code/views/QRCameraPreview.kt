@@ -22,6 +22,7 @@ import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 
+//See [18] in nat_citation.md
 /**
  * Displays a live camera preview and continuously analyzes camera frames
  * to detect QR codes using CameraX and Google's ML Kit Barcode Scanning API.

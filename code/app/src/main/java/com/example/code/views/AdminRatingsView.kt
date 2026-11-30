@@ -37,6 +37,7 @@ import androidx.navigation.NavController
 import com.example.code.controllers.AdminRatingsController
 import com.example.code.controllers.RatingRow
 
+//See [20] in nat_citation.md
 /**
  * Displays the administrator's rating and review management screen.
  *
