@@ -317,7 +317,7 @@ class UserStoryTests {
                 val reservationsBefore = myDocIds(reservationRef)
                 val notificationsBefore = myDocIds(notificationRef)
                 // ownerId is a list now so the cleanup looks inside it, see [30.a] in Citation.md
-                val lotteriesBefore = await(lotteryRef.whereArrayContains("ownerId", deviceId).get())   // [2]
+                val lotteriesBefore = await(lotteryRef.whereArrayContains("ownerId", deviceId).get())   // nat[2]
                     .documents.map { it.id }.toSet()
                 try {
                     await(userDoc.set(User(
@@ -328,9 +328,9 @@ class UserStoryTests {
                         // the profile settings picture test needs one before the app loads the profile, see [31.a] in Citation.md
                         profileImageUrl = if (description.methodName.contains("shows_picture")) myPictureUrl else null,
                     )))
-                    await(campsiteRef.document(testCampsite.id).set(testCampsite))                      // [2]
-                    await(campsiteRef.document(firstLotteryCampsite.id).set(firstLotteryCampsite))      // [2]
-                    await(campsiteRef.document(secondLotteryCampsite.id).set(secondLotteryCampsite))    // [2]
+                    await(campsiteRef.document(testCampsite.id).set(testCampsite))                      // nat[2]
+                    await(campsiteRef.document(firstLotteryCampsite.id).set(firstLotteryCampsite))      // nat[2]
+                    await(campsiteRef.document(secondLotteryCampsite.id).set(secondLotteryCampsite))    // nat[2]
                     entrantCampsites.forEach { await(campsiteRef.document(it.id).set(it)) }
                     // see [32.a] in Citation.md
                     if (description.methodName.contains("campsite_photo")) {
@@ -353,11 +353,11 @@ class UserStoryTests {
                     entrantCampsites.forEach { await(campsiteRef.document(it.id).delete()) }
                     await(campsiteRef.document(photoCampsite.id).delete()) // see [32.a] in Citation.md
                     await(campsiteRef.document(testCampsite.id).delete())
-                    await(campsiteRef.document(firstLotteryCampsite.id).delete())                // [2]
-                    await(campsiteRef.document(secondLotteryCampsite.id).delete())               // [2]
-                    await(lotteryRef.whereArrayContains("ownerId", deviceId).get()).documents    // [2] [30.a]
-                        .filter { it.id !in lotteriesBefore }                                                         // [2]
-                        .forEach { await(it.reference.delete()) }                                              // [2]
+                    await(campsiteRef.document(firstLotteryCampsite.id).delete())                // nat[2]
+                    await(campsiteRef.document(secondLotteryCampsite.id).delete())               // nat[2]
+                    await(lotteryRef.whereEqualTo("ownerId", deviceId).get()).documents          // nat[2] [30.a]
+                        .filter { it.id !in lotteriesBefore }                                                         // nat[2]
+                        .forEach { await(it.reference.delete()) }                                              // nat[2]
                     deleteNewDocs(reservationRef, reservationsBefore)
                     deleteNewDocs(notificationRef, notificationsBefore)
                     if (savedUser != null) await(userDoc.set(savedUser)) else await(userDoc.delete())
