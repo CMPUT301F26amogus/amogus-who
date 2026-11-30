@@ -140,3 +140,21 @@
    > then come up with a plan. I'll let you know once I approve of you to implement.
 
    2026-11-29
+
+18. Claude Sonnet 5.5, QR Code feature implementation:
+    
+   > Prompt: In this code show me how to implement the QRCode generation and scanning
+   
+2026-11-29
+
+19. GPT-6 Luna, few campsite implementations:
+
+   > Prompt: Show me how to implement the functions and user stories for campsite functionalities
+
+2026-11-27
+
+17. Claude Sonnet 5.5, Hail Mary feature implementation:
+
+   > Prompt: Implement the ratings functionality like entrants posting ratings and admin able to delete ratings
+
+   2026-11-29
