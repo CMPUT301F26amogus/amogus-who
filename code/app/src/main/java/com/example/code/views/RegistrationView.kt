@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable // modified with [9.h]
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -96,9 +97,15 @@ import androidx.compose.ui.unit.sp
     """.trimIndent()
 
     @Composable
-    public fun ShowScreen(navController: NavController) {
-        var showInputs by remember { mutableStateOf(true) }
-        var acceptPolicy by remember {mutableStateOf(false)}
+    public fun ShowScreen(navController: NavController) { // modified using [9.h]
+        // kept here instead of in InputBody, InputBody isnt drawn while the terms show
+        // so anything remembered inside it would be lost when the user comes back from the terms
+        // saveable so turning the phone doesnt clear them either
+        var showInputs by rememberSaveable { mutableStateOf(true) }
+        var acceptPolicy by rememberSaveable { mutableStateOf(false) }
+        var name by rememberSaveable { mutableStateOf("") }
+        var email by rememberSaveable { mutableStateOf("") }
+        var number by rememberSaveable { mutableStateOf("") }
         Column() {
             Row() {  //  Header Row
                 Header(
@@ -111,6 +118,12 @@ import androidx.compose.ui.unit.sp
                 if (showInputs) {
                     InputBody(
                         acceptPolicy = acceptPolicy,
+                        name = name,
+                        email = email,
+                        number = number,
+                        onNameChange = { name = it },
+                        onEmailChange = { email = it },
+                        onNumberChange = { number = it },
                         // each register button says which home it goes to
                         onSuccess = { homeRoute ->
                             goToHome(navController, homeRoute)
@@ -219,17 +232,19 @@ import androidx.compose.ui.unit.sp
         }
     }
 
+    // modified with [9.h], the fields are passed in from ShowScreen instead of remembered here
     @Composable
-    fun InputBody(acceptPolicy: Boolean, onSuccess: (homeRoute: String) -> Unit, onTos: () -> Unit) {
-        var name by remember {
-            mutableStateOf("")
-        }
-        var number by remember {
-            mutableStateOf("")
-        }
-        var email by remember {
-            mutableStateOf("")
-        }
+    fun InputBody(
+        acceptPolicy: Boolean,
+        name: String,
+        email: String,
+        number: String,
+        onNameChange: (String) -> Unit,
+        onEmailChange: (String) -> Unit,
+        onNumberChange: (String) -> Unit,
+        onSuccess: (homeRoute: String) -> Unit,
+        onTos: () -> Unit,
+    ) {
         // what's wrong with the form, shown under the buttons
         var errorMessage by remember {
             mutableStateOf<String?>(null)
@@ -249,9 +264,7 @@ import androidx.compose.ui.unit.sp
                 )
                 TextField(
                     value = name,
-                    onValueChange = {
-                        name = it
-                    },
+                    onValueChange = onNameChange, // modified with [9.h]
                     label = {
                         Text("Enter your full name")
                     },
@@ -268,9 +281,7 @@ import androidx.compose.ui.unit.sp
                 )
                 TextField(
                     value = email,
-                    onValueChange = {
-                        email = it
-                    },
+                    onValueChange = onEmailChange, // modified with [9.h]
                     label = {
                         Text("Enter your email")
                     },
@@ -287,9 +298,7 @@ import androidx.compose.ui.unit.sp
                 )
                 TextField(
                     value = number,
-                    onValueChange = {
-                        number = it
-                    },
+                    onValueChange = onNumberChange, // modified with [9.h]
                     label = {
                         Text("Enter your phone number")
                     },
