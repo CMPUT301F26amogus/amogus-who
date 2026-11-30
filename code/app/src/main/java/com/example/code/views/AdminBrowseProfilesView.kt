@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.code.controllers.ProfileDetailsController
+import com.example.code.model.Campsite
 import com.example.code.model.Role
 import com.example.code.model.User
 import com.google.apps.card.v1.Columns
@@ -60,6 +61,7 @@ class AdminBrowseProfilesView (model : Model) : View(){
 
         var showList by remember {mutableStateOf(true)}
         var profileToDisplay = User()
+        var message by remember {mutableStateOf("")}
 
         Column (
             modifier = Modifier
@@ -78,10 +80,56 @@ class AdminBrowseProfilesView (model : Model) : View(){
                     .weight(1f)
             ) {
                 if (showList) {
-                    ListContents()
+                    ListContents(
+                        tabs = tabs,
+                        state = state,
+                        onDetails = { user: User ->
+                            profileToDisplay = user
+                            showList = false
+                        },
+                        onRemove = { user: User->
+                            controller.deleteProfile(
+                                user = user,
+                                onResult = { result ->
+                                    message = result
+                                }
+                            )
+                        }
+                    )
                 }
                 else {
-                    ProfileContents()
+                    ProfileContents(
+                        user = profileToDisplay,
+                        onRemoveUser = {
+                            controller.deleteProfile(
+                                user = profileToDisplay,
+                                onResult = { result ->
+                                    message = result
+                                    showList = true
+                                }
+                            )
+                        },
+                        onRemovePfp = {
+                            controller.removeProfilePicture(
+                                user = profileToDisplay,
+                                onResult = { result ->
+                                    message = result
+                                }
+                            )
+                        },
+                        onViewMessages = {
+                            controller.viewMessageLogs(
+                                user = profileToDisplay,
+                                navController = navController
+                            )
+                        },
+                        onCampsiteDetail = { campsite: Campsite ->
+                            controller.viewCampsite(
+                                campsite = campsite,
+                                navController = navController
+                            )
+                        }
+                    )
                 }
             }
         }
@@ -91,7 +139,7 @@ class AdminBrowseProfilesView (model : Model) : View(){
     fun ListContents(
         tabs: List<Tab>,
         state: String,
-        onDetails: () -> Unit,
+        onDetails: (user:User) -> Unit,
         onRemove: (user: User) -> Unit
     ) {
         Row(modifier = Modifier.height(50.dp)){
@@ -102,7 +150,18 @@ class AdminBrowseProfilesView (model : Model) : View(){
                 .background( color = if (state == "Campers") {bodyBackgroundColor} else {secondaryGreenColor})
         ) {
             items( if (state == "Campers") {entrantProfiles} else {ownerProfiles}) { profile ->
-
+                ProfileCard(
+                    name = profile.name,
+                    email = profile.email?:"",
+                    phoneNumber = profile.phone?:"",
+                    profilePic = {
+                    //TODO()): ADD PHOTOS
+                    },
+                    tag = "ProfileCard",
+                    onRemove = {onRemove(profile)},
+                    onDetails = {onDetails(profile)},
+                    showButtons = true
+                ).Draw()
             }
         }
     }
@@ -113,7 +172,7 @@ class AdminBrowseProfilesView (model : Model) : View(){
         onRemoveUser: () -> Unit,
         onRemovePfp: () -> Unit,
         onViewMessages: () -> Unit,
-        onCampsiteDetail: () -> Unit
+        onCampsiteDetail: (campsite: Campsite) -> Unit
     ) {
 
     }

@@ -204,7 +204,7 @@ abstract class ViewCard(
  *
  * */
 open class ProfileCard(
-    title: String,
+    name: String,
     email: String,
     phoneNumber: String,
     val profilePic: @Composable () -> Unit,
@@ -217,8 +217,8 @@ open class ProfileCard(
     onDetails: () -> Unit = {},
     showButtons: Boolean = false
 ) : CampsiteCard(
-    title = title,
-    subtitle = email,
+    title = name,
+    subtitle = "Phone Number: $email",
     rating = "",
     quickDetails = List<LongDetail>(
         size = 1,
