@@ -148,8 +148,17 @@
    
    2026-11-30
 
+19. Copilot Fusion, GPT-6 Luna, quick fixes to AddEditLottery:
+
+   > Two constraints for AddEditLotteries: delete button should have a confirmation pop-up before 
+   > deleting; name, campsites, registration period, winners and waitlist caps should not be 
+   > editable when lottery is drawn, only have booking period and ability to delete. Ask questions, 
+   > formulate plan before continuing.
+   
+   2026-11-30
+   
 20. Copilot Fusion, GPT-6 Luna, quick user story clutch:
 
    > for owner's campsite list view, add a button for a calendar using just a calendar logo. when pressed, the calendar compose used to reserve a site should show up to display the available dates to the owner, but of course remove the ability to select dates for this view only.
 
-   2026-11-30
+  2026-11-30

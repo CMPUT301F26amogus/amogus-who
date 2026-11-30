@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -70,23 +71,32 @@ open class ReviewsView (model: Model) : View(){
     var footerButtonColor = entrantFooterButtonColor
     var headerText = "Reviews"
 
-    var campName = "Camp Sigma"
-    var location = "Jasper"
-    var aveRating = "X.x"
-    var reviewList : List<Rating> = emptyList()
-    var myCampsite : Campsite? = null
+    // see [38.a] in Citation.md
+    // state so the screen redraws when the campsite and its ratings come back from firestore
+    var campName by mutableStateOf("Camp Sigma")
+    var location by mutableStateOf("Jasper")
+    var aveRating by mutableStateOf("X.x")
+    var reviewList : List<Rating> by mutableStateOf(emptyList())
+    // never equal since campsites with the same id count as equal and the reloaded one has the new ratings
+    var myCampsite : Campsite? by mutableStateOf(null, neverEqualPolicy())
     var myCampsiteId : String = ""
     var myUserId = ""
+    // who wrote each review so it shows their name instead of their device id
+    var reviewerNames : Map<String, String> by mutableStateOf(emptyMap())
 
     override fun update(model: Model) {
         model.getUserObj { myUserId = it?.deviceId?: "" }
-        myCampsite = model.gettTempCampsite()
-        if (myCampsite != null){
-            reviewList = myCampsite!!.ratings
-            aveRating = myCampsite!!.ratingText
-            campName = myCampsite!!.name
-            myCampsiteId = myCampsite!!.id
-            location = myCampsite!!.location
+        val site = model.gettTempCampsite()
+        myCampsite = site
+        if (site != null){
+            reviewList = site.ratings
+            aveRating = site.ratingText
+            campName = site.name
+            myCampsiteId = site.id
+            location = site.location
+            // see [38.a] in Citation.md
+            val ids = reviewList.map { it.userId }.toSet()
+            model.getUserNames(ids) { names -> reviewerNames = names }
         }
         else {
             reviewList = emptyList()
@@ -99,10 +109,14 @@ open class ReviewsView (model: Model) : View(){
         var showReviews by remember { mutableStateOf(true) }
         var reviewRating by remember { mutableIntStateOf(0) }
         var resultMessage by remember { mutableStateOf("") }
+        // see [38.a] in Citation.md
+        // what they typed, filled in with their old review if theyre changing it
+        var reviewTitle by remember { mutableStateOf("") }
+        var reviewText by remember { mutableStateOf("") }
         Column() {
             Row() {
                 Header(
-                    headerText = "Search Results",
+                    headerText = headerText, // see [38.a] in Citation.md
                     backgroundColor = headerBackgroundColor,
                     textColor = headerTextColor,
                 )
@@ -124,16 +138,43 @@ open class ReviewsView (model: Model) : View(){
                     textColor = primaryGreenTextColor
                 )
                 if (showReviews){
-                    ReviewBody { showReviews = !showReviews }
+                    // see [38.a] in Citation.md
+                    // owners cant rate their own campsite so they dont get the button
+                    val canWrite = myCampsite?.let { controller.canRate(it) } ?: false
+                    ReviewBody(canWrite = canWrite) {
+                        resultMessage = ""
+                        reviewRating = 0
+                        reviewTitle = ""
+                        reviewText = ""
+                        // rating again replaces their old one so start from it
+                        // unless they already started typing before it came back
+                        controller.loadMyRating(myCampsiteId) { mine ->
+                            if (mine != null && reviewRating == 0 && reviewTitle.isEmpty() && reviewText.isEmpty()) {
+                                reviewRating = mine.score
+                                reviewTitle = mine.title
+                                reviewText = mine.review
+                            }
+                        }
+                        showReviews = false
+                    }
                 }
                 else {
                     CreateBody(
                         rating = reviewRating,
+                        title = reviewTitle,
+                        text = reviewText,
+                        onTitleChanged = { reviewTitle = it },
+                        onTextChanged = { reviewText = it },
                         onRatingChanged = { new ->
                             reviewRating = new
                         },
-                        onCancel = {showReviews = !showReviews},
+                        onCancel = {
+                            resultMessage = ""
+                            showReviews = true
+                        },
                         onCreate = { title, text ->
+                            // see [38.a] in Citation.md
+                            // stays on the form until its saved so a mistake can be fixed
                             controller.submit(
                                 campId = myCampsiteId,
                                 score = reviewRating,
@@ -141,10 +182,9 @@ open class ReviewsView (model: Model) : View(){
                                 review = text,
                                 onResult = { pass, result ->
                                     resultMessage = result
-                                    if (pass){ showReviews = !showReviews }
+                                    if (pass){ showReviews = true }
                                 }
                             )
-                            showReviews = !showReviews
                         }
                     )
                 }
@@ -222,7 +262,7 @@ open class ReviewsView (model: Model) : View(){
     }
 
     @Composable
-    fun ReviewBody(onWrite: () -> Unit) {
+    fun ReviewBody(canWrite: Boolean = true, onWrite: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -238,32 +278,47 @@ open class ReviewsView (model: Model) : View(){
                     .background(
                         color = cardAccent,
                         shape = RoundedCornerShape(8.dp)
-                    ),
+                    )
+                    .testTag("reviewList"),
                 verticalArrangement = Arrangement.spacedBy(25.dp)
             ){
+                // see [38.a] in Citation.md
+                if (reviewList.isEmpty()) {
+                    item {
+                        Text(
+                            text = "No reviews yet",
+                            fontSize = 16.sp,
+                            color = primaryTextColor,
+                            modifier = Modifier.padding(16.dp).testTag("noReviews"),
+                        )
+                    }
+                }
                 items(reviewList){ review ->
                     ReviewItem(
-                        entrantName = review.userId,
+                        // see [38.a] in Citation.md
+                        entrantName = controller.reviewerName(review, reviewerNames),
                         ratingValue = review.score,
                         title = review.title,
                         text = review.review
                     )
                 }
             }
-            IconButton(
-                onPress = onWrite,
-                fillColour = light,
-                textColor = secondaryPurple,
-                label = "Write Review",
-                icon = {
-                    Icon(
-                        imageVector = Icons.Outlined.Create,
-                        contentDescription = "Pencil",
-                        tint = secondaryPurple
-                    )
-                },
-                tag = "WriteReviewButton"
-            ).Draw()
+            if (canWrite) {
+                IconButton(
+                    onPress = onWrite,
+                    fillColour = light,
+                    textColor = secondaryPurple,
+                    label = "Write Review",
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Create,
+                            contentDescription = "Pencil",
+                            tint = secondaryPurple
+                        )
+                    },
+                    tag = "WriteReviewButton"
+                ).Draw()
+            }
         }
     }
 
@@ -344,9 +399,16 @@ open class ReviewsView (model: Model) : View(){
     }
 
     @Composable
-    fun CreateBody(rating: Int, onRatingChanged: (Int) -> Unit, onCancel: () -> Unit, onCreate: (String, String) -> Unit) {
-        var title by remember { mutableStateOf("") }
-        var text by remember { mutableStateOf("") }
+    fun CreateBody(
+        rating: Int,
+        title: String,
+        text: String,
+        onTitleChanged: (String) -> Unit,
+        onTextChanged: (String) -> Unit,
+        onRatingChanged: (Int) -> Unit,
+        onCancel: () -> Unit,
+        onCreate: (String, String) -> Unit,
+    ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(space = 15.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -381,7 +443,8 @@ open class ReviewsView (model: Model) : View(){
                                             onRatingChanged(i)
                                         }
                                     )
-                                    .size(48.dp),
+                                    .size(48.dp)
+                                    .testTag("star-$i"), // see [38.a] in Citation.md
                                 imageVector = if (rating < i) {Icons.TwoTone.Star} else {Icons.Filled.Star},
                                 contentDescription = "SelectableStars"
                             )
@@ -423,20 +486,18 @@ open class ReviewsView (model: Model) : View(){
                     ) {
                         TextField(
                             modifier = Modifier
-                                .fillMaxWidth(),
+                                .fillMaxWidth()
+                                .testTag("reviewTitleInput"),
                             value = title,
-                            onValueChange = {
-                                title = it
-                            },
+                            onValueChange = onTitleChanged,
                             label = {Text("Title")},
                         )
                         TextField(
                             modifier = Modifier
-                                .fillMaxWidth(),
+                                .fillMaxWidth()
+                                .testTag("reviewTextInput"),
                             value = text,
-                            onValueChange = {
-                                text = it
-                            },
+                            onValueChange = onTextChanged,
                             label = {Text("Review")},
                         )
                     }
@@ -467,7 +528,7 @@ open class ReviewsView (model: Model) : View(){
                     onPress = {onCreate(title, text)},
                     fillColour = cardAccent,
                     textColor = secondaryPurple,
-                    label = "Write Review",
+                    label = "Post Review", // see [38.a] in Citation.md
                     icon = {
                         Icon(
                             imageVector = Icons.Outlined.Create,
