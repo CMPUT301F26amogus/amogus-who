@@ -2,6 +2,7 @@ package com.example.code.views
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -23,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import com.example.code.ui.theme.Purple80
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -424,6 +427,26 @@ open class CampsiteCard(
     }
 
 }
+//
+//class OwnerCampsiteCard(
+//    title: String,
+//    val subtitle: String? = null,
+////    val quickDetails: List<QuickDetail>? = null,
+//    val onEdit : () -> Unit,
+//    val onDetails : () -> Unit,
+//    colourPrimary: Color = PurpleGrey40,
+//    colourSecondary: Color = Purple80,
+//    tag: String
+//): ViewCard(
+//    title = title,
+//    colourPrimary = colourPrimary,
+//    colourSecondary = colourSecondary,
+//    tag = tag
+//) {
+//
+//}
+
+
 
 
 /**ActionButton
