@@ -147,3 +147,12 @@
    > ProfileSettingsView to be consistent with other pages and change based on the role of the user.
    
    2026-11-30
+
+19. Copilot Fusion, GPT-6 Luna, quick fixes to AddEditLottery:
+
+   > Two constraints for AddEditLotteries: delete button should have a confirmation pop-up before 
+   > deleting; name, campsites, registration period, winners and waitlist caps should not be 
+   > editable when lottery is drawn, only have booking period and ability to delete. Ask questions, 
+   > formulate plan before continuing.
+   
+   2026-11-30
