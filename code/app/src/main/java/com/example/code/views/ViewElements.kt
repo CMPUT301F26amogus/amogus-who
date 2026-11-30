@@ -369,7 +369,7 @@ open class EntrantCampsiteCard(
     colourActionText: Color,
     tag: String,
     imageUrl: String? = null, // see [32.a] in Citation.md
-    private val extraCompose: @Composable () -> Unit = {}                                               // nat[14]
+    private val extraCompose: @Composable () -> Unit = {}                                               // [14.n]
 ) : CampsiteCard(
     title = title,
     subtitle = subtitle,
@@ -408,23 +408,23 @@ open class EntrantCampsiteCard(
     colourActionText = colourActionText,
     tag = tag,
     imageUrl = imageUrl, // see [32.a] in Citation.md
-) {                                                                                                     // nat[14]
-    @Composable                                                                                         // nat[14]
-    override fun DrawActionButtons() {                                                                  // nat[14]
-        Row(                                                                                            // nat[14]
-            modifier = Modifier                                                                         // nat[14]
-                .fillMaxWidth()                                                                         // nat[14]
-                .padding(horizontal = 12.dp),                                                           // nat[14]
-            verticalAlignment = Alignment.CenterVertically,                                             // nat[14]
-            horizontalArrangement = Arrangement.SpaceBetween,                                           // nat[14]
-        ) {                                                                                             // nat[14]
-            for (button in actionButtons) {                                                             // nat[14]
-                button.textColor = colourActionText                                                     // nat[14]
-                button.Draw()                                                                           // nat[14]
-            }                                                                                           // nat[14]
-            extraCompose()                                                                              // nat[14]
-        }                                                                                               // nat[14]
-    }                                                                                                   // nat[14]
+) {                                                                                                     // [14.n]
+    @Composable                                                                                         // [14.n]
+    override fun DrawActionButtons() {                                                                  // [14.n]
+        Row(                                                                                            // [14.n]
+            modifier = Modifier                                                                         // [14.n]
+                .fillMaxWidth()                                                                         // [14.n]
+                .padding(horizontal = 12.dp),                                                           // [14.n]
+            verticalAlignment = Alignment.CenterVertically,                                             // [14.n]
+            horizontalArrangement = Arrangement.SpaceBetween,                                           // [14.n]
+        ) {                                                                                             // [14.n]
+            for (button in actionButtons) {                                                             // [14.n]
+                button.textColor = colourActionText                                                     // [14.n]
+                button.Draw()                                                                           // [14.n]
+            }                                                                                           // [14.n]
+            extraCompose()                                                                              // [14.n]
+        }                                                                                               // [14.n]
+    }                                                                                                   // [14.n]
 }  //  end of entrant campsite card
 
 /**OwnerCampsiteCard

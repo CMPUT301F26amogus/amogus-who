@@ -1,7 +1,7 @@
 package com.example.code
 
 import Model
-import androidx.compose.runtime.DisposableEffect                                          // nat[8]
+import androidx.compose.runtime.DisposableEffect                                          // [8.n]
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -14,13 +14,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.Lifecycle                                                       // nat[8]
-import androidx.lifecycle.LifecycleEventObserver                                          // nat[8]
-import androidx.lifecycle.compose.LocalLifecycleOwner                                     // nat[8]
+import androidx.lifecycle.Lifecycle                                                       // [8.n]
+import androidx.lifecycle.LifecycleEventObserver                                          // [8.n]
+import androidx.lifecycle.compose.LocalLifecycleOwner                                     // [8.n]
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState                           // nat[8]
+import androidx.navigation.compose.currentBackStackEntryAsState                           // [8.n]
 import androidx.navigation.compose.rememberNavController
 import com.example.code.model.Role
 import com.example.code.model.User
@@ -35,7 +35,7 @@ import com.example.code.views.CampsiteDetailsView
 import com.example.code.views.CampsiteOwnerHomeView
 import com.example.code.views.EntrantHomeView
 import com.example.code.views.LotteriesView
-import com.example.code.views.LotteryWaitlistView                                         // nat[5]
+import com.example.code.views.LotteryWaitlistView                                         // [5.n]
 import com.example.code.views.MapView
 import com.example.code.views.NotificationsView
 import com.example.code.views.NotificationLogsView
@@ -54,11 +54,11 @@ import com.example.code.views.SearchView
 import com.example.code.views.OwnerQRView
 import com.example.code.views.ReviewsView
 import com.example.code.views.ScanQRView
-import java.time.Duration                                                                 // nat[8]
-import java.time.Instant                                                                  // nat[8]
-import java.time.LocalDate                                                                // nat[8]
-import java.time.ZoneId                                                                   // nat[8]
-import kotlinx.coroutines.delay                                                           // nat[8]
+import java.time.Duration                                                                 // [8.n]
+import java.time.Instant                                                                  // [8.n]
+import java.time.LocalDate                                                                // [8.n]
+import java.time.ZoneId                                                                   // [8.n]
+import kotlinx.coroutines.delay                                                           // [8.n]
 
 /**
  * Contains the navigation route identifiers used throughout the application.
@@ -98,7 +98,7 @@ object Routes {
     const val OWNER_CAMPSITES = "owner_campsites"
     const val OWNER_RESERVATIONS = "owner_reservations"
     const val OWNER_LOTTERIES = "owner_lotteries"
-    const val LOTTERY_WAITLIST = "lottery_waitlist" // nat[5]
+    const val LOTTERY_WAITLIST = "lottery_waitlist" // [5.n]
     const val OWNER_SENT_NOTIFICATIONS = "owner_sent_notifications"
     const val ADD_EDIT_CAMPSITE = "add_edit_campsite"
     const val ADD_EDIT_LOTTERY = "add_edit_lottery"
@@ -174,41 +174,41 @@ fun NavController.goHome() {
 @Composable
 fun App(id: String, model: Model) {
     val navController = rememberNavController()
-    val currentRoute = navController.currentBackStackEntryAsState()                       // nat[8]
-        .value?.destination?.route                                                        // nat[8]
-    val lifecycleOwner = LocalLifecycleOwner.current                                      // nat[8]
-    var localDate by remember { mutableStateOf(LocalDate.now()) }                 // nat[8]
-    var refreshOnResume by remember { mutableIntStateOf(0) }                      // nat[8]
+    val currentRoute = navController.currentBackStackEntryAsState()                       // [8.n]
+        .value?.destination?.route                                                        // [8.n]
+    val lifecycleOwner = LocalLifecycleOwner.current                                      // [8.n]
+    var localDate by remember { mutableStateOf(LocalDate.now()) }                 // [8.n]
+    var refreshOnResume by remember { mutableIntStateOf(0) }                      // [8.n]
     var startDestination by remember { mutableStateOf<String?>(null) }
 
-    DisposableEffect(lifecycleOwner) {                                             // nat[8]
-        val observer = LifecycleEventObserver { _, event ->                               // nat[8]
-            if (event == Lifecycle.Event.ON_RESUME) {                                     // nat[8]
-                localDate = LocalDate.now()                                               // nat[8]
-                refreshOnResume++                                                         // nat[8]
-            }                                                                             // nat[8]
-        }                                                                                 // nat[8]
-        lifecycleOwner.lifecycle.addObserver(observer)                                    // nat[8]
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }                   // nat[8]
-    }                                                                                     // nat[8]
+    DisposableEffect(lifecycleOwner) {                                             // [8.n]
+        val observer = LifecycleEventObserver { _, event ->                               // [8.n]
+            if (event == Lifecycle.Event.ON_RESUME) {                                     // [8.n]
+                localDate = LocalDate.now()                                               // [8.n]
+                refreshOnResume++                                                         // [8.n]
+            }                                                                             // [8.n]
+        }                                                                                 // [8.n]
+        lifecycleOwner.lifecycle.addObserver(observer)                                    // [8.n]
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }                   // [8.n]
+    }                                                                                     // [8.n]
 
-    DisposableEffect(model) {             // nat[9]
-        model.startLotteryStatusListener() // nat[9]
-        onDispose { model.stopLotteryStatusListener() } // nat[9]
-    }                                     // nat[9]
+    DisposableEffect(model) {             // [9.n]
+        model.startLotteryStatusListener() // [9.n]
+        onDispose { model.stopLotteryStatusListener() } // [9.n]
+    }                                     // [9.n]
 
-    LaunchedEffect(Unit) {                                                         // nat[8]
-        while (true) {                                                                    // nat[8]
-            localDate = LocalDate.now()                                                   // nat[8]
-            val nextMidnight = LocalDate.now().plusDays(1)                    // nat[8]
-                .atStartOfDay(ZoneId.systemDefault()).toInstant()                         // nat[8]
-            val millisUntilMidnight = Duration.between(                                   // nat[8]
-                Instant.now(),                                                            // nat[8]
-                nextMidnight,                                                             // nat[8]
-            ).toMillis()                                                                  // nat[8]
-            delay(millisUntilMidnight.coerceAtLeast(1L))         // nat[8]
-        }                                                                                 // nat[8]
-    }                                                                                     // nat[8]
+    LaunchedEffect(Unit) {                                                         // [8.n]
+        while (true) {                                                                    // [8.n]
+            localDate = LocalDate.now()                                                   // [8.n]
+            val nextMidnight = LocalDate.now().plusDays(1)                    // [8.n]
+                .atStartOfDay(ZoneId.systemDefault()).toInstant()                         // [8.n]
+            val millisUntilMidnight = Duration.between(                                   // [8.n]
+                Instant.now(),                                                            // [8.n]
+                nextMidnight,                                                             // [8.n]
+            ).toMillis()                                                                  // [8.n]
+            delay(millisUntilMidnight.coerceAtLeast(1L))         // [8.n]
+        }                                                                                 // [8.n]
+    }                                                                                     // [8.n]
 
     // Create each view once so the model and navigation graph share
     // the same view instance.
@@ -229,7 +229,7 @@ fun App(id: String, model: Model) {
     val ownerCampsitesView = remember { OwnerCampsiteListView(model) }
     val ownerReservationsView = remember { OwnerReservationsView(model) }
     val ownerLotteriesView = remember { OwnerLotteriesView(model) }
-    val lotteryWaitlistView = remember { LotteryWaitlistView() } // nat[5]
+    val lotteryWaitlistView = remember { LotteryWaitlistView() } // [5.n]
     val ownerSentNotificationsView = remember { OwnerSentNotificationsView(model) }
     val addEditCampsiteView = remember { AddEditCampsite(model) }
     val addEditLotteryView = remember { AddEditLottery(model) }
@@ -313,8 +313,8 @@ fun App(id: String, model: Model) {
         model.addView(ownerLotteriesView)
         composable(Routes.OWNER_LOTTERIES) { ownerLotteriesView.ShowScreen(navController) }
 
-        model.addView(lotteryWaitlistView)                                                // nat[5]
-        composable(Routes.LOTTERY_WAITLIST) { lotteryWaitlistView.ShowScreen(navController) } // nat[5]
+        model.addView(lotteryWaitlistView)                                                // [5.n]
+        composable(Routes.LOTTERY_WAITLIST) { lotteryWaitlistView.ShowScreen(navController) } // [5.n]
 
         model.addView(ownerSentNotificationsView)
         composable(Routes.OWNER_SENT_NOTIFICATIONS) { ownerSentNotificationsView.ShowScreen(navController) }
@@ -350,8 +350,8 @@ fun App(id: String, model: Model) {
     // The views have been registered, so load their initial data.
     LaunchedEffect(start) {
         model.loadViews()
-    }                                                                                     // nat[8]
-    LaunchedEffect(currentRoute, localDate, refreshOnResume) {       // nat[8]
-        if (currentRoute != null) model.refreshLotteryStatuses()                          // nat[8]
+    }                                                                                     // [8.n]
+    LaunchedEffect(currentRoute, localDate, refreshOnResume) {       // [8.n]
+        if (currentRoute != null) model.refreshLotteryStatuses()                          // [8.n]
     }
 }

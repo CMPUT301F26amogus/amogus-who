@@ -38,7 +38,7 @@ class Campsite(
     amenities: List<String> = emptyList(),
     tags: List<String> = emptyList(),
     ratings: List<Rating> = emptyList(),
-    var pendingLotteryId: String = "",  // nat[17]
+    var pendingLotteryId: String = "",  // [17.n]
     var latitude: Double? = null, // see [33.a] in Citation.md
     var longitude: Double? = null,
 ) {

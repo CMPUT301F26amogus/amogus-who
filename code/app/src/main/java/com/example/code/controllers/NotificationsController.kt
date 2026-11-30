@@ -52,12 +52,12 @@ class NotificationsController(
             onResult("This notification isn't an invite")
             return
         }
-        if (notification.lotteryId.isBlank() || notification.campsiteId.isBlank()) {  // nat[17]
-            onResult("This invite is missing its lottery or campsite")                // nat[17]
+        if (notification.lotteryId.isBlank() || notification.campsiteId.isBlank()) {  // [17.n]
+            onResult("This invite is missing its lottery or campsite")                // [17.n]
             return
         }
         // rejecting deletes the invite notification itself
-        model.rejectLotteryInvite(notification.lotteryId, notification.campsiteId) { result ->  // nat[17]
+        model.rejectLotteryInvite(notification.lotteryId, notification.campsiteId) { result ->  // [17.n]
             result.onSuccess { onResult(null) }
             result.onFailure { onResult(it.message ?: "Couldn't decline the invite") }
         }
