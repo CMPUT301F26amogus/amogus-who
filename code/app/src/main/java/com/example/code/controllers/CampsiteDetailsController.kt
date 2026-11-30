@@ -76,6 +76,6 @@ class CampsiteDetailsController(
         model.getCampsite(campID){
             model.settTempCampsite(it)
         }
-        navController.navigate((Routes.REVIEWS))
+        navController.navigate(Routes.REVIEWS)
     }
 }
