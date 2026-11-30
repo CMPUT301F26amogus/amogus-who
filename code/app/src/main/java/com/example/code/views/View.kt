@@ -213,8 +213,8 @@ abstract class View: ViewObserver<Model>{
     protected fun DuotoneCard(
         primaryColor: Color = cardPrimary,
         accentColor: Color = cardAccent,
-        primaryContent: () -> Unit = {},
-        secondaryContent: () -> Unit = {},
+        primaryContent: @Composable () -> Unit = {},
+        secondaryContent: @Composable () -> Unit = {},
     ) {
         Column(
             modifier = Modifier

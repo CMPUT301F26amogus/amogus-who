@@ -111,8 +111,9 @@ import androidx.compose.ui.unit.sp
                 if (showInputs) {
                     InputBody(
                         acceptPolicy = acceptPolicy,
-                        onSuccess = {
-                            goToHome(navController, Routes.OWNER_HOME)
+                        // each register button says which home it goes to
+                        onSuccess = { homeRoute ->
+                            goToHome(navController, homeRoute)
                         },
                         onTos = {
                             showInputs = !showInputs
@@ -219,7 +220,7 @@ import androidx.compose.ui.unit.sp
     }
 
     @Composable
-    fun InputBody(acceptPolicy: Boolean, onSuccess: () -> Unit, onTos: () -> Unit) {
+    fun InputBody(acceptPolicy: Boolean, onSuccess: (homeRoute: String) -> Unit, onTos: () -> Unit) {
         var name by remember {
             mutableStateOf("")
         }
@@ -330,14 +331,12 @@ import androidx.compose.ui.unit.sp
             ) {
                 ElevatedButton(
                     onClick = {
-                        errorMessage = controller.register(name = name, email = email, phoneNumber = number)
-                        if (errorMessage == null) {
-                            if (!acceptPolicy) {
-                                errorMessage = "Please Read and Accept TOS"
-                            }
-                            else {
-                                onSuccess()
-                            }
+                        // check the terms first so the profile isnt saved without accepting them
+                        if (!acceptPolicy) {
+                            errorMessage = "Please Read and Accept TOS"
+                        } else {
+                            errorMessage = controller.register(name = name, email = email, phoneNumber = number)
+                            if (errorMessage == null) onSuccess(Routes.ENTRANT_HOME)
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xffe8def8)),
@@ -350,14 +349,12 @@ import androidx.compose.ui.unit.sp
                 }
                 ElevatedButton(
                     onClick = {
-                        errorMessage = controller.register(name = name, email = email, phoneNumber = number, role = Role.OWNER)
-                        if (errorMessage == null) {
-                            if (!acceptPolicy) {
-                                errorMessage = "Please Read and Accept TOS"
-                            }
-                            else {
-                                onSuccess()
-                            }
+                        // check the terms first so the profile isnt saved without accepting them
+                        if (!acceptPolicy) {
+                            errorMessage = "Please Read and Accept TOS"
+                        } else {
+                            errorMessage = controller.register(name = name, email = email, phoneNumber = number, role = Role.OWNER)
+                            if (errorMessage == null) onSuccess(Routes.OWNER_HOME)
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xffe8def8)),
