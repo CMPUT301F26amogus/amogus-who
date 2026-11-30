@@ -98,4 +98,32 @@ class SearchControllerTest {
         assertEquals("2027-06-01", dates.toSaved("06/01/2027"))
         assertEquals("", dates.toSaved(""))
     }
+
+    // see [38] in Citation.md
+    // reservations live in their own collection so search gets them passed in
+    private val beforeJune = LocalDate.of(2027, 5, 1)
+
+    @Test
+    fun stayOverlappingAReservationIsNotOpen() {
+        val reserved = listOf(DateRange("2027-06-04", "2027-06-06"))
+        assertFalse(controller.isOpenFor(june, LocalDate.of(2027, 6, 3), LocalDate.of(2027, 6, 5), reserved, beforeJune))
+    }
+
+    @Test
+    fun reservationAtAnotherTimeStaysOpen() {
+        val reserved = listOf(DateRange("2027-06-20", "2027-06-22"))
+        assertTrue(controller.isOpenFor(june, LocalDate.of(2027, 6, 3), LocalDate.of(2027, 6, 5), reserved, beforeJune))
+    }
+
+    @Test
+    fun stayRightAfterAReservationIsOpen() {
+        val reserved = listOf(DateRange("2027-06-01", "2027-06-03"))
+        assertTrue(controller.isOpenFor(june, LocalDate.of(2027, 6, 3), LocalDate.of(2027, 6, 5), reserved, beforeJune))
+    }
+
+    @Test
+    fun pastNightsAreNotOpen() {
+        val today = LocalDate.of(2027, 6, 4)
+        assertFalse(controller.isOpenFor(june, LocalDate.of(2027, 6, 2), LocalDate.of(2027, 6, 5), emptyList(), today))
+    }
 }

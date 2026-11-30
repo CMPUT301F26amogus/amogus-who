@@ -638,7 +638,8 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
                         contentColor = primaryGreenTextColor,
                         shape = CircleShape,
                         onClick = {
-                             errorMessage.value = controller.onSave(
+                             errorMessage.value = ""
+                             controller.onSave(
                                  navController = navController,
                                  campsites = selectedCampsites,
                                  numWinners = maxWinners.value,
@@ -648,7 +649,11 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
                                  bookingStart = bookingStart.value,
                                  bookingEnd = bookingEnd.value,
                                  name = lotteryName.value,
-                             )
+                             ) { result ->
+                                 result.onFailure {
+                                     errorMessage.value = it.message ?: "Couldn't save the lottery"
+                                 }
+                             }
                         },
                         icon = {
                             Icon(

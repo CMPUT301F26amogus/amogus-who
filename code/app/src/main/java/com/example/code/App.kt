@@ -28,6 +28,7 @@ import com.example.code.views.AddEditCampsite
 import com.example.code.views.AddEditLottery
 import com.example.code.views.AdminCampsiteView
 import com.example.code.views.AdminHomeView
+import com.example.code.views.ImagesView
 import com.example.code.views.AdminRatingsView
 import com.example.code.views.CampsiteDetailsView
 import com.example.code.views.CampsiteOwnerHomeView
@@ -36,6 +37,8 @@ import com.example.code.views.LotteriesView
 import com.example.code.views.LotteryWaitlistView                                         // nat[5]
 import com.example.code.views.MapView
 import com.example.code.views.NotificationsView
+import com.example.code.views.NotificationLogsView
+import com.example.code.views.MessageLogsView
 import com.example.code.views.MessagesView
 import com.example.code.views.OwnerCampsiteListView
 import com.example.code.views.OwnerLotteriesView
@@ -96,8 +99,12 @@ object Routes {
     const val OWNER_QR = "owner_qr"
 
     // admin screens
+    const val NOTIFICATION_LOGS = "notification_logs"
+    const val MESSAGE_LOGS = "message_logs" // US 03.12.01
+    const val IMAGES = "images" // see [36] in Citation.md
     const val ADMIN_RATINGS = "admin_ratings"
     const val ADMIN_CAMPSITES = "admin_campsites"
+
 }
 
 /**
@@ -190,6 +197,9 @@ fun App(id: String, model: Model) {
     val addEditLotteryView = remember { AddEditLottery(model) }
     val scanQRView = remember { ScanQRView(model) }
     val ownerQRView = remember { OwnerQRView(model) }
+    val notificationLogsView = remember { NotificationLogsView(model) }
+    val messageLogsView = remember { MessageLogsView(model) }
+    val imagesView = remember { ImagesView(model) }
     val reviews = remember { ReviewsView(model) }
     val adminRatingsView = remember { AdminRatingsView(model) }
     val adminCampsiteView = remember { AdminCampsiteView(model) }
@@ -275,6 +285,13 @@ fun App(id: String, model: Model) {
         composable(Routes.SCAN_QR) { scanQRView.ShowScreen(navController) }
 
         composable(Routes.OWNER_QR) { ownerQRView.ShowScreen(navController) }
+
+        // the log loads itself when it opens so it doesnt need model updates (US 03.08.01)
+        composable(Routes.NOTIFICATION_LOGS) { notificationLogsView.ShowScreen(navController) }
+        composable(Routes.MESSAGE_LOGS) { messageLogsView.ShowScreen(navController) }
+
+        // the images screen also loads itself when it opens and after removing one (US 03.06.01 03.03.01)
+        composable(Routes.IMAGES) { imagesView.ShowScreen(navController) }
 
         model.addView(reviews)
         composable(Routes.REVIEWS) {reviews.ShowScreen(navController)}

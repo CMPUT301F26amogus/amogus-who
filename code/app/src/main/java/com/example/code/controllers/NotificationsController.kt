@@ -19,8 +19,8 @@ class NotificationsController(
     }
 
     /**
-     * accepts a lottery invite, which adds the owners campsite to the lottery,
-     * then deletes the notification since its been answered
+     * accepts a lottery invite, which adds the owners campsite to the lottery
+     * and deletes the notification since its been answered
      *
      * @param notification the LOTTERY_INVITE notification
      * @param onResult null if it worked, otherwise a message saying why not
@@ -34,17 +34,15 @@ class NotificationsController(
             onResult("This invite is missing its lottery or campsite")
             return
         }
+        // accepting deletes the invite notification itself
         model.acceptLotteryInvite(notification.lotteryId, notification.campsiteId) { result ->
-            result.onSuccess {
-                model.deleteNotification(notification)
-                onResult(null)
-            }
-            result.onFailure { onResult("Couldn't accept the invite") }
+            result.onSuccess { onResult(null) }
+            result.onFailure { onResult(it.message ?: "Couldn't accept the invite") }
         }
     }
 
     /**
-     * declines a lottery invite then deletes the notification since its been answered
+     * declines a lottery invite, which deletes the notification since its been answered
      *
      * @param notification the LOTTERY_INVITE notification
      * @param onResult null if it worked, otherwise a message saying why not
@@ -58,12 +56,10 @@ class NotificationsController(
             onResult("This invite is missing its lottery")
             return
         }
-        model.declineLotteryInvite(notification.lotteryId) { result ->
-            result.onSuccess {
-                model.deleteNotification(notification)
-                onResult(null)
-            }
-            result.onFailure { onResult("Couldn't decline the invite") }
+        // rejecting deletes the invite notification itself
+        model.rejectLotteryInvite(notification.lotteryId) { result ->
+            result.onSuccess { onResult(null) }
+            result.onFailure { onResult(it.message ?: "Couldn't decline the invite") }
         }
     }
 }
