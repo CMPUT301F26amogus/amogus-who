@@ -8,7 +8,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-// see [36] in Citation.md
+// see [26.a] in Citation.md
 /**
  * gets every uploaded picture for the admins images screen, does the tab and search filtering
  * and removes pictures (US 03.06.01 03.03.01)

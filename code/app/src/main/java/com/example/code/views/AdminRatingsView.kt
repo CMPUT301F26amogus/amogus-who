@@ -37,18 +37,63 @@ import androidx.navigation.NavController
 import com.example.code.controllers.AdminRatingsController
 import com.example.code.controllers.RatingRow
 
-/** the admin sees every rating and review and can delete the ones that break the app policy */
+/**
+ * Displays the administrator's rating and review management screen.
+ *
+ * This view retrieves all campsite ratings through [AdminRatingsController]
+ * and displays them in a scrollable list. Administrators can inspect the
+ * campsite name, rater, star score, review title, and review text.
+ *
+ * The view also allows administrators to delete ratings and their associated
+ * reviews after confirming the deletion.
+ *
+ * The displayed list, loading status, and pending deletion are maintained
+ * using Compose observable state.
+ *
+ * @param model The model used by [AdminRatingsController] to retrieve
+ * and delete campsite ratings.
+ */
 class AdminRatingsView(model: Model) : View() {
     private val controller = AdminRatingsController(model)
     private val rows = mutableStateListOf<RatingRow>()
     private var loading by mutableStateOf(true)
     private var pendingDelete by mutableStateOf<RatingRow?>(null)
 
+    /**
+     * Composes and displays the administrator's ratings management screen.
+     *
+     * When the screen enters composition, it loads the ratings through
+     * the controller. The existing list is cleared and replaced with the
+     * retrieved results, and the loading state is updated when retrieval
+     * completes.
+     *
+     * If an administrator selects a rating for deletion, an AlertDialog
+     * displays the rater's name, rating score, and campsite name before
+     * allowing the deletion to proceed.
+     *
+     * When deletion is confirmed, the controller attempts to delete the
+     * selected rating. If successful, the rating is removed from the
+     * displayed list and a success Toast is shown. If deletion fails,
+     * an error Toast displays the returned error message or a fallback
+     * message.
+     *
+     * The screen displays a loading message while ratings are being
+     * retrieved and a "No ratings yet" message when the list is empty.
+     * Otherwise, each rating is displayed with its campsite name, rater,
+     * star score, optional review title, and optional review text.
+     *
+     * Each rating has a Delete button that selects it for deletion
+     * confirmation. The screen also displays the shared admin header
+     * and footer.
+     *
+     * @param navController Navigation controller passed to the admin
+     * footer for handling navigation.
+     */
     @Composable
     fun ShowScreen(navController: NavController) {
         val context = LocalContext.current
 
-        // reload whenever the screen opens so new ratings show up
+        // Reload whenever the screen opens so new ratings show up
         LaunchedEffect(Unit) {
             loading = true
             controller.load { list ->
@@ -58,7 +103,7 @@ class AdminRatingsView(model: Model) : View() {
             }
         }
 
-        // ask before deleting, it can't be undone
+        // Ask before deleting, it can't be undone
         pendingDelete?.let { row ->
             AlertDialog(
                 onDismissRequest = { pendingDelete = null },

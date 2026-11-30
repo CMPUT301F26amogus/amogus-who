@@ -71,3 +71,90 @@
    > essentially.)
 
    2026-11-29
+10. GitHub Copilot selected GPT-6 Luna to implement the following for US 02.04.08:
+
+   > In AddEditLottery, I want to add an additional option at the bottom of the expanded campsites 
+   > list. It should navigate to the SearchResultsView page. It should be labelled "Add more 
+   > campsites" and have a plus icon instead of a checkbox.
+
+   2026-11-29
+11. GitHub Copilot selected GPT-6 Luna to visualize this page to make development easier 
+    for me:
+
+   > Generate a preview for SearchResultsView where the page it navigated from is AddEditLottery
+
+   2026-11-29
+12. GitHub Copilot selected GPT-6 Luna to implement the following change to give it some polish:
+
+   > In SearchResultsView, make the lazy column render all the way down until reaching the footer, 
+   > and have the Add Lotteries button render on top of it
+   
+   2026-11-29
+13. GitHub Copilot selected GPT-6 Luna to implement the same as above:
+
+   > now employ the same lazy column rendering but in AddEditLottery.
+
+   2026-11-29
+14. GitHub Copilot selected GPT-6 Luna to implement this function to get closer to finishing US 02.04.08:
+
+   > Given the extraCompose I added to EntrantCampsiteCard, make it so that when the previousPage is 
+   > AddEditLottery, a checkbox is placed in the card opposite the existing Details button. 
+   > Furthermore, the checkbox should be associated with the campsite by ID, where once the Add 
+   > lotteries button is pressed it is added to the selected campsites in AddEditLottery. This 
+   > function should be called onAddToSelection in SearchResultsController.
+
+   2026-11-29
+15. GitHub Copilot Fusion, GPT-6 Luna, bug fixing:
+
+   > It doesn't seem to be saving the campsites properly. They don't appear in the dropdown after 
+   > selection in SearchResultsView, and they don't preserve the checkbox either, regardless of 
+   > where you navigate to and from. Fix please?
+
+   2026-11-29
+
+16. GitHub Copilot Fusion, GPT-6 Luna, bug fixing:
+   
+   > I notice that these campsites, that don't belong to the user, are now showing up as available 
+   > to select in other lotteries. That shouldn't be allowed, because we should only select other 
+   > campsites for one specific lottery. It doesn't mean that they are allowed to be selected when 
+   > creating new lotteries. Furthermore, when foreign (not owned by the user) campsites are 
+   > deselected from a lottery, they shouldn't be selectable again until added from 
+   > SearchResultsView. Start by telling me why these campsites show up where they're not supposed 
+   > to, then lay out a plan before you go ahead and implement a new fix.
+
+   2026-11-29
+
+17. GitHub Copilot Fusion, GPT-6 Luna, Hail Mary feature implementation:
+
+   > Nice. Instead of adding foreign campsites directly upon creation or updating, it should notify 
+   > the owners of the foreign campsites, one notification per campsite, so that they can accept or 
+   > decline the invite. Upon accepting, the lottery should automatically update the campsite list 
+   > to show the newly accepted campsite, AND it should add the new owner to the lottery if it's not 
+   > already present. Upon declining, it should remove the campsite from the lottery altogether. But 
+   > when neither has yet to happen, it should be in a state of pending, so it should be labelled as 
+   > such when the user adds it to their list. In a state of pending, it also should not appear on 
+   > the list officially, so that entrants don't see it listed on their lottery screens until it is 
+   > accepted. There are functions in AddEditLotteryController (should they be there?) called 
+   > onAcceptInvite and onRejectInvite, which you should build off of. This is a bigger response 
+   > than normal, and this criteria has a bunch of implications. Think about it, ask some questions, 
+   > then come up with a plan. I'll let you know once I approve of you to implement.
+
+   2026-11-29
+
+18. Claude Sonnet 5.5, QR Code feature implementation:
+    
+   > Prompt: In this code show me how to implement the QRCode generation and scanning
+   
+2026-11-29
+
+19. GPT-6 Luna, few campsite implementations:
+
+   > Prompt: Show me how to implement the functions and user stories for campsite functionalities
+
+2026-11-27
+
+17. Claude Sonnet 5.5, Hail Mary feature implementation:
+
+   > Prompt: Implement the ratings functionality like entrants posting ratings and admin able to delete ratings
+
+   2026-11-29

@@ -41,7 +41,8 @@ class Lottery(
     var numWinners: Int = 0,
     var waitlistCapacity: Int = 0,
     var status: LotteryStatus = LotteryStatus.OPEN,
-    val waitlist: List<WaitlistEntry> = emptyList()
+    val waitlist: List<WaitlistEntry> = emptyList(),     // nat[17]
+    var pendingCampsiteIds: List<String> = emptyList(),  // nat[17]
 ) {
     // [10.h]
 
@@ -162,7 +163,7 @@ class Lottery(
     fun bookingOpenOn(date: LocalDate = LocalDate.now()): Boolean =
         isWithin(bookingStart, bookingEnd, date)
 
-    // see [19] in Citation.md
+    // see [14.a] in Citation.md
     /**
      * finds an entrants spot on the waitlist eg to see if they won
      *
@@ -173,7 +174,7 @@ class Lottery(
      */
     fun entryFor(deviceId: String): WaitlistEntry? = waitlist.firstOrNull { it.deviceId == deviceId }
 
-    // see [19] in Citation.md
+    // see [14.a] in Citation.md
     /**
      * checks if an entrant won and hasnt reserved or declined yet (US 01.04.03)
      *
@@ -189,7 +190,7 @@ class Lottery(
         else -> "Only lottery winners can do that"
     }
 
-    // see [19] in Citation.md
+    // see [14.a] in Citation.md
     /**
      * checks if a winner can reserve on a day (US 01.04.01 01.04.02)
      *

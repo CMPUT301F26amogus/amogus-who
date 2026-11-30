@@ -38,7 +38,7 @@ class AdminIntegrationTests {
 
     // signs this device in as an admin then puts its real profile back after
     // runs before the compose rule because the app picks which home to show as soon as it opens
-    // see [30] in Citation.md
+    // see [20.a] in Citation.md
     @get:Rule(order = 0)
     val signInAsAdmin = object : ExternalResource() {
         private var savedUser: Map<String, Any>? = null

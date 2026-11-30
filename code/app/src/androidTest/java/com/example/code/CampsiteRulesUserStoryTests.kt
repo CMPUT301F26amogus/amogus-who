@@ -8,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -28,8 +29,11 @@ import com.google.android.gms.tasks.Tasks
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.firestore
+import com.google.firebase.storage.storage
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -40,7 +44,7 @@ import java.util.concurrent.TimeUnit
  * user story tests for the owner side of US 02.11.01 and the booking period (US 02.04.04)
  *
  * the owner writes the rules entrants have to agree to on the add and edit campsite screen
- * and sets when the campsite can be booked, see [39] in Citation.md
+ * and sets when the campsite can be booked, see [28.a] in Citation.md
  * the entrant side where they tick the box is in ReserveCampsiteUserStoryTests
  * shows the screen on its own like ReserveCampsiteUserStoryTests and deletes what the test made when its done
  */
@@ -69,7 +73,7 @@ class CampsiteRulesUserStoryTests {
         availability = AvailabilitySchedule(listOf("2027-05-01", "2027-05-31")),
     )
 
-    // see [39] in Citation.md
+    // see [28.a] in Citation.md
     // an older campsite saved before the booking period was required, like most of the real ones
     private val noPeriodCampsite = Campsite(
         id = "us-02-04-04-no-period-$deviceId",
@@ -80,6 +84,20 @@ class CampsiteRulesUserStoryTests {
         pricePerNight = 25.0,
         availability = AvailabilitySchedule(listOf("", "")),
     )
+
+    // see [32.a] in Citation.md
+    // a campsite this device owns that already has a photo for the remove photo test
+    private val photoCampsite = Campsite(
+        id = "us-02-01-02-photo-site-$deviceId",
+        ownerId = deviceId,
+        name = "US 02.01.02 Photo Campsite",
+        location = "Test Park",
+        maxOccupancy = 4,
+        pricePerNight = 25.0,
+        availability = AvailabilitySchedule(listOf("2027-05-01", "2027-05-31")),
+    )
+
+    private val photosRef by lazy { Firebase.storage.reference.child("campsiteImages") }
 
     @get:Rule
     val composeTestRule = createComposeRule()
@@ -122,12 +140,36 @@ class CampsiteRulesUserStoryTests {
 
     @After
     fun cleanUp() {
+        // photos the tests uploaded go too, a campsite without one counts as already gone, see [32.a] in Citation.md
+        pickers.forEach { it.close() }
+        val photoIds = newCampsites().map { it.id } + existingCampsite.id + photoCampsite.id
+        photoIds.forEach { id -> runCatching { await(photosRef.child(id).delete()) } }
         newCampsites().forEach { await(it.reference.delete()) }
         await(campsiteRef.document(existingCampsite.id).delete())
         await(campsiteRef.document(noPeriodCampsite.id).delete())
+        await(campsiteRef.document(photoCampsite.id).delete())
     }
 
-    // see [39] in Citation.md
+    // see [32.a] in Citation.md
+    // the stand in pickers, closed after the test since the app uploads their picture when saving
+    private val pickers = mutableListOf<PhotoPickerStub>()
+
+    // picks a photo through the stand in picker and waits for the preview
+    private fun pickPhoto() {
+        val picker = PhotoPickerStub().also { pickers.add(it) }
+        composeTestRule.onNodeWithTag("pickCampsitePhoto").performScrollTo().performClick()
+        composeTestRule.waitUntil(10_000) {
+            composeTestRule.onAllNodesWithTag("campsitePhotoPreview").fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(1, picker.opened)
+        picker.stopAnswering()
+    }
+
+    // true if the campsite has a photo file in firebase storage
+    private fun hasStoredPhoto(campsiteId: String): Boolean =
+        runCatching { await(photosRef.child(campsiteId).metadata) }.isSuccess
+
+    // see [28.a] in Citation.md
     // fills in the required boxes on the add screen, the booking period is typed as digits like the date boxes take
     private fun fillNewCampsite(bookingOpen: String = "06012027", bookingEnd: String = "06302027") {
         composeTestRule.onNodeWithText("Campsite Name").performScrollTo().performTextInput(newCampsiteName)
@@ -139,7 +181,7 @@ class CampsiteRulesUserStoryTests {
     }
 
     /* The following function is from Anthropic, Claude Opus 5.5, "lets start with writing the user story tests for these" (US 02.11.01), 2026-11-26
-    see [12] in Citation.md
+    see [10.a] in Citation.md
     */
     // US 02.11.01
     // the owner writes rules when listing a new campsite and they get saved with it
@@ -157,7 +199,7 @@ class CampsiteRulesUserStoryTests {
     }
 
     /* The following function is from Anthropic, Claude Opus 5.5, "lets start with writing the user story tests for these" (US 02.11.01), 2026-11-26
-    see [12] in Citation.md
+    see [10.a] in Citation.md
     */
     // US 02.11.01
     // editing a campsite shows the rules it has now and saves the new ones
@@ -182,7 +224,7 @@ class CampsiteRulesUserStoryTests {
         assertEquals(existingCampsite.availability.openNights, saved.availability.openNights)
     }
 
-    // see [39] in Citation.md
+    // see [28.a] in Citation.md
     // US 02.04.04
     // as a campsite owner i want to set a booking period, its saved when the campsite is added
     @Test
@@ -257,5 +299,98 @@ class CampsiteRulesUserStoryTests {
 
         val saved = await(campsiteRef.document(noPeriodCampsite.id).get()).toObject(Campsite::class.java)!!
         assertEquals(listOf("2027-08-01", "2027-08-31"), saved.availability.openNights)
+    }
+
+    // see [32.a] in Citation.md
+    // US 02.01.02
+    // the owner can give a new campsite a photo, its uploaded and saved with it
+    @Test
+    fun us_02_01_02_owner_adds_campsite_with_photo() {
+        showScreen(null)
+        composeTestRule.onNodeWithTag("noCampsitePhoto").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Add Photo").assertIsDisplayed()
+
+        pickPhoto()
+        composeTestRule.onNodeWithText("Change Photo").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Remove Photo").assertIsDisplayed()
+        fillNewCampsite()
+        save()
+
+        val saved = newCampsites().single()
+        assertNotNull(saved.getString("imageUrl"))
+        assertTrue(hasStoredPhoto(saved.id))
+    }
+
+    // see [32.a] in Citation.md
+    // US 02.01.02
+    // the photo is optional, a campsite saves fine without one
+    @Test
+    fun us_02_01_02_owner_adds_campsite_without_photo() {
+        showScreen(null)
+        fillNewCampsite()
+        save()
+
+        val saved = newCampsites().single()
+        assertNull(saved.getString("imageUrl"))
+        assertTrue(!hasStoredPhoto(saved.id))
+    }
+
+    // see [32.a] in Citation.md
+    // US 02.01.03
+    // editing a campsite can add a photo and leaves the rest of it alone
+    @Test
+    fun us_02_01_03_owner_adds_photo_when_editing() {
+        await(campsiteRef.document(existingCampsite.id).set(existingCampsite))
+        showScreen(existingCampsite)
+        composeTestRule.onNodeWithTag("noCampsitePhoto").assertIsDisplayed()
+
+        pickPhoto()
+        save()
+
+        val saved = await(campsiteRef.document(existingCampsite.id).get())
+        assertNotNull(saved.getString("imageUrl"))
+        assertTrue(hasStoredPhoto(existingCampsite.id))
+        assertEquals(existingCampsite.name, saved.getString("name"))
+        assertEquals(existingCampsite.rulesAndPolicy, saved.getString("rulesAndPolicy"))
+    }
+
+    // see [32.a] in Citation.md
+    // US 02.01.03
+    // the owner can take a photo off, the file goes from storage too
+    @Test
+    fun us_02_01_03_owner_removes_photo_when_editing() {
+        val file = photosRef.child(photoCampsite.id)
+        PhotoPickerStub().use { await(file.putFile(android.net.Uri.fromFile(it.file))) }
+        photoCampsite.imageUrl = await(file.downloadUrl).toString()
+        await(campsiteRef.document(photoCampsite.id).set(photoCampsite))
+        showScreen(photoCampsite)
+        composeTestRule.onNodeWithTag("campsitePhotoPreview").assertExists()
+
+        composeTestRule.onNodeWithTag("removeCampsitePhoto").performScrollTo().performClick()
+        composeTestRule.onNodeWithTag("noCampsitePhoto").assertIsDisplayed()
+        save()
+
+        val saved = await(campsiteRef.document(photoCampsite.id).get())
+        assertNull(saved.getString("imageUrl"))
+        assertTrue(!hasStoredPhoto(photoCampsite.id))
+        assertEquals(photoCampsite.name, saved.getString("name"))
+    }
+
+    // see [32.a] in Citation.md
+    // US 02.01.03
+    // picking a photo and then cancelling doesnt change the campsite
+    @Test
+    fun us_02_01_03_cancelling_keeps_old_photo() {
+        await(campsiteRef.document(existingCampsite.id).set(existingCampsite))
+        showScreen(existingCampsite)
+
+        pickPhoto()
+        composeTestRule.onNodeWithText("Cancel").performScrollTo().performClick()
+        composeTestRule.waitUntil(10_000) {
+            composeTestRule.onAllNodesWithText("Owner campsites screen").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        assertNull(await(campsiteRef.document(existingCampsite.id).get()).getString("imageUrl"))
+        assertTrue(!hasStoredPhoto(existingCampsite.id))
     }
 }
