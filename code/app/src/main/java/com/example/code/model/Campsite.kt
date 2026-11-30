@@ -38,6 +38,7 @@ class Campsite(
     tags: List<String> = emptyList(),
     val availability: AvailabilitySchedule = AvailabilitySchedule(),
     ratings: List<Rating> = emptyList(),
+    var pendingLotteryId: String = "",  // nat[17]
 ) {
     /* Gemini 3.6 Flash
      * "There seem to be a ton of files in the test suite that also have build errors, please go through them and apply a fix."

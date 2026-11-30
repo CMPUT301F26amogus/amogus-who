@@ -1,9 +1,6 @@
 package com.example.code.views
 
-import android.app.Notification
-import android.location.Address
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,10 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import com.example.code.ui.theme.Purple80
@@ -40,7 +35,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,9 +70,6 @@ interface Element {
  * */
 abstract class ViewCard(
     val title: String,
-//    val subtitle: String? = null,
-//    val quickDetails: List<QuickDetail>? = null,
-//    val actionButtons: List<ActionButton>? = null,
     val colourPrimary: Color = PurpleGrey40,
     val colourSecondary: Color = Purple80,
     val tag: String
@@ -366,6 +357,7 @@ open class EntrantCampsiteCard(
     title: String,
     subtitle: String,
     val maxOccupants: String,
+    val address: String,
     rating: String,
     val onDetail: () -> Unit,
     colourPrimary: Color,
@@ -373,13 +365,12 @@ open class EntrantCampsiteCard(
     colourTitleText: Color,
     colourActionText: Color,
     tag: String,
-    val onReserve: () -> Unit = {},
-    val showReserve: Boolean = false,
+    private val extraCompose: @Composable () -> Unit = {}                                               // nat[14]
 ) : CampsiteCard(
     title = title,
     subtitle = subtitle,
     rating = rating,
-    quickDetails = List<QuickDetail>(
+    quickDetails = List(
         size = 2,
         init = {
             if (it == 0){
@@ -390,167 +381,46 @@ open class EntrantCampsiteCard(
                 )
             } else {
                 QuickDetail(
-                    text = "Address: $subtitle",
+                    text = "Address: $address",
                     color = colourSecondary,
                     tag = "addressDetail"
                 )
             }
         }
     ),
-    actionButtons = if (!showReserve) {
-        List<ActionButton>(
-            size = 1,
-            init = {
-                ActionButton(
-                    onPress = onDetail,
-                    fillColour = colourSecondary,
-                    label = "> Details",
-                    tag = "DetailButton"
-                )
-            }
-        )
-    } else {
-        List<ActionButton>(
-            size = 2,
-            init = {
-                if (it == 0) {
-                    ActionButton(
-                        onPress = onDetail,
-                        fillColour = colourSecondary,
-                        label = "> Details",
-                        tag = "DetailButton"
-                    )
-                }
-                else {
-                    ActionButton(
-                        onPress = onReserve,
-                        fillColour = colourSecondary,
-                        label = "> Reserve",
-                        tag = "ReserveButton"
-                    )
-                }
-            }
-        )
-    },
-    colourPrimary = colourPrimary,
-    colourSecondary = colourSecondary,
-    colourTitleText = colourTitleText,
-    colourActionText = colourActionText,
-    tag = tag
-)  //  end of entrant campsite card
-
-/**Lottery Reservation Card
- *
- * @param title         the title of the card
- * @param status        the text of the quick detail section of the card
- * @param statusText    the text of the right most button
- * @param onAction      what happens when the right most button is pressed
- * @param onCancel      what happens when the cancel button is pressed
- * @param showAction    if the action button should be visible
- * @param showCancel    if the cancel button should be visible
- * */
-open class LotteryReservationCard(
-    title: String,
-    status: String,
-    val statusText: String = "Confirm",
-    val onDetail: () -> Unit,
-    val onAction: () -> Unit,
-    val onCancel: () -> Unit,
-    val showAction: Boolean = false,
-    val showCancel: Boolean = false,
-    colourPrimary: Color,
-    colourSecondary: Color,
-    colourTitleText: Color,
-    colourActionText: Color,
-    tag: String
-) : CampsiteCard (
-    title = title,
-    subtitle = "",
-    rating = "" ,
-    quickDetails =
-        List<QuickDetail>(
-            size = 1,
-            init = {
-                LongDetail(
-                    text = status,
-                    color = colourSecondary,
-                    tag = "StatusBox"
-                )
-            }
-        ),
-    actionButtons = emptyList(),
-    colourPrimary = colourPrimary,
-    colourSecondary = colourSecondary,
-    colourTitleText = colourTitleText,
-    colourActionText = colourActionText,
-    tag = tag
-) {
-    @Composable
-    override fun DrawTopRightIcon() {}
-
-    @Composable
-    override fun DrawSubtitle() {}
-
-    @Composable
-    override fun DrawActionButtons() {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row() {
-                if (showCancel){
-                    IconButton(
-                        onPress = onCancel,
-                        fillColour = Color.Transparent,
-                        textColor = colourActionText,
-                        label = "Cancel",
-                        icon = {
-                            Icon(
-                                imageVector = Icons.Outlined.Clear,
-                                contentDescription = "Close",
-                            )
-                        },
-                        tag = "CancelButton"
-                    ).Draw()
-                }
-            }
-            Row() {
-                IconButton(
-                    onPress = onDetail,
-                    fillColour = Color.Transparent,
-                    textColor = colourActionText,
-                    label = "Details",
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Outlined.KeyboardArrowRight,
-                            contentDescription = "right arrow",
-                        )
-                    },
-                    tag = "DetailsButton"
-                ).Draw()
-            }
-            Row() {
-                if (showAction) {
-                    IconButton(
-                        onPress = onAction,
-                        fillColour = Color.Transparent,
-                        textColor = colourActionText,
-                        label = statusText,
-                        icon = {
-                            Icon(
-                                imageVector = Icons.Outlined.Check,
-                                contentDescription = "check",
-                            )
-                        },
-                        tag = "ActionButton"
-                    ).Draw()
-                }
-            }
+    actionButtons = List(
+        size = 1, init = {
+            ActionButton(
+                onPress = onDetail,
+                fillColour = colourSecondary,
+                label = "> Details",
+                tag = "DetailButton"
+            )
         }
-    }
-}
+    ),
+    colourPrimary = colourPrimary,
+    colourSecondary = colourSecondary,
+    colourTitleText = colourTitleText,
+    colourActionText = colourActionText,
+    tag = tag
+) {                                                                                                     // nat[14]
+    @Composable                                                                                         // nat[14]
+    override fun DrawActionButtons() {                                                                  // nat[14]
+        Row(                                                                                            // nat[14]
+            modifier = Modifier                                                                         // nat[14]
+                .fillMaxWidth()                                                                         // nat[14]
+                .padding(horizontal = 12.dp),                                                           // nat[14]
+            verticalAlignment = Alignment.CenterVertically,                                             // nat[14]
+            horizontalArrangement = Arrangement.SpaceBetween,                                           // nat[14]
+        ) {                                                                                             // nat[14]
+            for (button in actionButtons) {                                                             // nat[14]
+                button.textColor = colourActionText                                                     // nat[14]
+                button.Draw()                                                                           // nat[14]
+            }                                                                                           // nat[14]
+            extraCompose()                                                                              // nat[14]
+        }                                                                                               // nat[14]
+    }                                                                                                   // nat[14]
+}  //  end of entrant campsite card
 
 /**OwnerCampsiteCard
  *
@@ -581,7 +451,7 @@ open class OwnerCampsiteCard(
     subtitle = subtitle,
     rating = rating,
     quickDetails = emptyList(),
-    actionButtons = List<ActionButton>(
+    actionButtons = List(
         size = 2, init = {
             if (it == 0) {
                 ActionButton(
@@ -643,8 +513,7 @@ open class CampsiteCard(
 ) {
     @Composable
     override fun DrawTitle() {
-        Column(
-        ) {
+        Column {
             Text(
                 text = title,
                 fontSize = 20.sp,
@@ -715,6 +584,7 @@ open class CampsiteCard(
 
 }
 
+
 /**ActionButton
  *
  * An instance of Element representing a default button without any icon (I couldn't get it to work).
@@ -722,7 +592,7 @@ open class CampsiteCard(
  * allowing a variety of buttons to be used simply.
  *
  * @param onPress       the action performed when the button is pressed
- * @param fillColour    liken to the 'Fill' field in figma, it is the colour of the button's background
+ * @param fillColour    liken to the 'Fill' field in Figma, it is the colour of the button's background
  * @param textColor     the color of the button's text, the default value is the default text value
  * @param label         the text displayed in the button
  * @param tag           the testTag of the button*/
@@ -731,40 +601,36 @@ open class ActionButton(
     val fillColour: Color? = null,
     var textColor: Color = Color.Unspecified,
     val label: String,
-    val tag: String,
-    val icon: @Composable () -> Unit = {}
+    val tag: String
 ): Element {
 
     @Composable
     override fun Draw() {
-        Row(
-            modifier = Modifier.padding(8.dp)
-        ) {
-            ExtendedFloatingActionButton(
-                modifier = Modifier
-                    .height(35.dp)
-                    .testTag(tag),
+        Row {
+            Button(
                 onClick = onPress,
                 shape = CircleShape,
-                containerColor = fillColour ?: PurpleGrey80,
-                contentColor = textColor,
-                icon = icon,
-                text = {
-                    Text(
-                        text = label
-                    )
-                }
-            )
+                colors =
+                    if (fillColour != null)
+                        {(ButtonDefaults.buttonColors(containerColor = fillColour))}
+                    else
+                        {(ButtonDefaults.buttonColors(PurpleGrey80))},
+                modifier = Modifier
+                    .testTag(tag),
+            ){
+                Content()
+            }
         }
-
     }
 
     @Composable
     open fun Content() {
-        Text(
-            text =label,
-            color = textColor
-        )
+        Row {
+            Text(
+                text =label,
+                color = textColor
+            )
+        }
     }
 
 }
@@ -779,24 +645,36 @@ class IconButton(
     fillColour: Color? = null,
     textColor: Color = Color.Unspecified,
     label: String,
-    icon: @Composable () -> Unit,
+    val icon: @Composable () -> Unit,
     tag: String
 ) : ActionButton(
     onPress = onPress,
     fillColour = fillColour,
     textColor = textColor,
     label = label,
-    tag = tag,
-    icon = icon
-){}
+    tag = tag
+){
+    @Composable
+    override fun Content() {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            icon()
+            Text(
+                text =label,
+                color = textColor
+            )
+        }
+    }
+}
 
 
 
 /**DeleteButton
  *
  * Subclass of ActionButton,
- * DeleteButton is a redish button which upon pressing hides the original delete button
- * and draws two new ones, which promts the user to confirm their action.
+ * DeleteButton is a reddish button which upon pressing hides the original delete button
+ * and draws two new ones, which prompts the user to confirm their action.
  * These buttons are: `x DELETE subject`, `Are You Sure?`, and `No`
  * Their tags are `tag`, `tag confirmation`, and `tag cancellation` respectively
  *

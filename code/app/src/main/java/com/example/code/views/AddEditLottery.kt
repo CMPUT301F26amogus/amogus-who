@@ -4,14 +4,16 @@ import android.app.DatePickerDialog
 import View
 import Model
 import com.example.code.model.Campsite
-import com.example.code.model.Lottery
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues              // nat[13]
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize                // nat[13]
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -24,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add // nat[10]
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
@@ -37,6 +40,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState                                                          // nat[15]
+import androidx.compose.runtime.LaunchedEffect                                                          // nat[14]
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -59,12 +64,13 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.code.controllers.AddEditLotteryController
+import com.example.code.controllers.SearchResultsController                                             // nat[14]
 import com.example.code.ui.theme.CodeTheme
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 import java.util.Locale
 
-class AddEditLottery(model: Model) : View(), InputFieldFunctions{
+class AddEditLottery(private val model: Model) : View(), InputFieldFunctions{                           // nat[15]
 
     private val controller = AddEditLotteryController(model)
 
@@ -76,10 +82,12 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
     private val lotteryName = mutableStateOf("")
     private val availableCampsites = mutableStateListOf<Campsite>()
     private val selectedCampsites = mutableStateListOf<String>()    // reference by ID
+    private val pendingCampsiteIds = mutableStateListOf<String>()  // nat[17]
+    private var hasInitialized = false                                                                  // nat[15]
     private val maxWinners = mutableStateOf("")
     private val maxWaitlist = mutableStateOf("")
-    private val registrationStart = mutableStateOf("")      // [1]
-    private val registrationEnd = mutableStateOf("")        // [1]
+    private val registrationStart = mutableStateOf("")      // nat[1]
+    private val registrationEnd = mutableStateOf("")        // nat[1]
     private val bookingStart = mutableStateOf("")
     private val bookingEnd = mutableStateOf("")
 
@@ -91,14 +99,41 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
      *      otherwise it will clear the variables to be empty fields to act as an add view
      * */
     override fun update(model: Model){
-        oldLottery = model.gettTheLottery()
-        reset()
+        val currentLottery = model.gettTheLottery()                                                     // nat[15]
+        if (!hasInitialized || currentLottery !== oldLottery) {                                         // nat[15]
+            oldLottery = currentLottery                                                                 // nat[15]
+            reset()                                                                                     // nat[15]
+            hasInitialized = true                                                                       // nat[15]
+        }                                                                                               // nat[15]
 
+        availableCampsites.removeAll { campsite ->                                         // nat[16]
+            campsite.ownerId != model.currentDeviceId && campsite.id !in selectedCampsites // nat[16]
+        }                                                                                  // nat[16]
         model.getCampsitesByOwner(
             ownerId = model.currentDeviceId,
             onResult = { result ->
-                availableCampsites.clear()
+                val selectedCollaborators = availableCampsites.filter { campsite ->        // nat[16]
+                    campsite.ownerId != model.currentDeviceId &&                           // nat[16]
+                        campsite.id in selectedCampsites                                   // nat[16]
+                }                                                                          // nat[16]
+                availableCampsites.clear()                                                 // nat[16]
                 availableCampsites.addAll(result)
+                availableCampsites.addAll(selectedCollaborators)                           // nat[16]
+                val selectedIdsToLoad = selectedCampsites.filterNot { campsiteId ->        // nat[16]
+                    result.any { it.id == campsiteId } ||                                  // nat[16]
+                        selectedCollaborators.any { it.id == campsiteId }                  // nat[16]
+                }                                                                          // nat[16]
+                selectedIdsToLoad.forEach { campsiteId ->                                  // nat[16]
+                    model.getCampsite(campsiteId) { campsite ->                            // nat[16]
+                        if (campsite != null &&                                            // nat[16]
+                            campsite.ownerId != model.currentDeviceId &&                   // nat[16]
+                            campsite.id in selectedCampsites &&                            // nat[16]
+                            availableCampsites.none { it.id == campsite.id }               // nat[16]
+                        ) {                                                                // nat[16]
+                            availableCampsites.add(campsite)                               // nat[16]
+                        }                                                                  // nat[16]
+                    }                                                                      // nat[16]
+                }                                                                          // nat[16]
             }
         )
     }
@@ -109,9 +144,12 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
      * */
     fun reset() {
         selectedCampsites.clear()       // must clear selectedCampsites before re-adding them
+        pendingCampsiteIds.clear()  // nat[17]
         if (oldLottery != null) {
             lotteryName.value = oldLottery!!.name
             selectedCampsites.addAll(oldLottery!!.campsiteIds)
+            pendingCampsiteIds.addAll(oldLottery!!.pendingCampsiteIds)  // nat[17]
+            selectedCampsites.addAll(oldLottery!!.pendingCampsiteIds)   // nat[17]
             maxWinners.value = oldLottery!!.numWinners.toString()
             maxWaitlist.value = oldLottery!!.waitlistCapacity.toString()
             registrationStart.value = oldLottery!!.registrationStart      // [1]
@@ -145,12 +183,26 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
      */
     @Composable
     private fun CampsiteSelect(
-        availableCampsites: List<Campsite>,
-        selectedCampsites: MutableList<String>  // reference by ID
+        availableCampsites: MutableList<Campsite>,                                         // nat[16]
+        selectedCampsites: MutableList<String>, /* reference by ID */ // nat[10]
+        pendingCampsiteIds: MutableList<String>,  // nat[17]
+        currentDeviceId: String,                                                           // nat[16]
+        navController: NavController, // nat[10]
     ) {
         var expanded by remember { mutableStateOf(false) }
         val fieldColor = tertiaryPurple
         val dividerColor = primaryTextColor.copy(alpha = 0.55f)
+        fun toggleSelection(campsite: Campsite) {                                          // nat[16]
+            if (campsite.id in selectedCampsites) {                                        // nat[16]
+                selectedCampsites.remove(element = campsite.id)                            // nat[16]
+                if (campsite.ownerId != currentDeviceId) {                                 // nat[16]
+                    pendingCampsiteIds.remove(campsite.id)  // nat[17]
+                    availableCampsites.removeAll { it.id == campsite.id }                  // nat[16]
+                }                                                                          // nat[16]
+            } else {                                                                       // nat[16]
+                selectedCampsites.add(campsite.id)                                         // nat[16]
+            }                                                                              // nat[16]
+        }                                                                                  // nat[16]
         val visibleCampsites = if (expanded) {
             availableCampsites
         } else {
@@ -192,7 +244,7 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
                 )
             }
 
-            if (visibleCampsites.isNotEmpty()) {
+            if (expanded || visibleCampsites.isNotEmpty()) { // nat[10]
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -205,11 +257,7 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable(role = Role.Checkbox) {
-                                    if (isSelected) {
-                                        selectedCampsites.remove(campsite.id)
-                                    } else {
-                                        selectedCampsites.add(campsite.id)
-                                    }
+                                    toggleSelection(campsite)                              // nat[16]
                                 }
                                 .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -226,15 +274,14 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
                                         fontSize = 12.sp
                                     )
                                 }
+                                if (campsite.id in pendingCampsiteIds) {                        // nat[17]
+                                    Text("Pending", color = secondaryPurple, fontSize = 12.sp)  // nat[17]
+                                }
                             }
                             Checkbox(
                                 checked = isSelected,
-                                onCheckedChange = {
-                                    if (isSelected) {
-                                        selectedCampsites.remove(campsite.id)
-                                    } else {
-                                        selectedCampsites.add(campsite.id)
-                                    }
+                                onCheckedChange = {                                        // nat[16]
+                                    toggleSelection(campsite)                              // nat[16]
                                 },
                                 colors = CheckboxDefaults.colors(
                                     checkedColor = primaryTextColor,
@@ -250,6 +297,33 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
                                 .background(dividerColor)
                         )
                     }
+                    if (expanded) {                                                                 // nat[10]
+                        Row(                                                                        // nat[10]
+                            modifier = Modifier                                                     // nat[10]
+                                .fillMaxWidth()                                                     // nat[10]
+                                .clickable(role = Role.Button) {                                    // nat[10]
+                                    navController.currentBackStackEntry?.savedStateHandle?.set(     // nat[15]
+                                        SearchResultsController.PENDING_CAMPSITE_SELECTION_KEY,     // nat[15]
+                                        ArrayList(selectedCampsites)                                    // nat[15]
+                                    )                                                               // nat[15]
+                                    controller.onAddCollaborators(navController)                    // nat[14]
+                                }                                                                   // nat[10]
+                                .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)     // nat[10]
+                                .testTag("addMoreCampsites"),                                       // nat[10]
+                            verticalAlignment = Alignment.CenterVertically                          // nat[10]
+                        ) {                                                                         // nat[10]
+                            Text(                                                                   // nat[10]
+                                text = "Collaborate with other campsites",                          // nat[10]
+                                modifier = Modifier.weight(1f),                                     // nat[10]
+                                color = primaryTextColor                                            // nat[10]
+                            )                                                                       // nat[10]
+                            Icon(                                                                   // nat[10]
+                                imageVector = Icons.Filled.Add,                                     // nat[10]
+                                contentDescription = "Add more campsites",                          // nat[10]
+                                tint = primaryTextColor                                             // nat[10]
+                            )                                                                       // nat[10]
+                        }                                                                           // nat[10]
+                    }                                                                               // nat[10]
                 }
             }
         }
@@ -322,12 +396,12 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
      */
     @Composable
     private fun PeriodSelect(
-        start: MutableState<String>,                                                    // [1]
-        end: MutableState<String>,                                                      // [1]
+        start: MutableState<String>,                                                    // nat[1]
+        end: MutableState<String>,                                                      // nat[1]
         purpose: String = "",
     ) {
-        var startDate by start                                                          // [1]
-        var endDate by end                                                              // [1]
+        var startDate by start                                                          // nat[1]
+        var endDate by end                                                              // nat[1]
         val context = LocalContext.current
 
         fun openDatePicker(currentDate: String, onDateSelected: (String) -> Unit) {
@@ -441,6 +515,38 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
      */
     @Composable
     fun ShowScreen(navController: NavController) {
+        val currentEntry = navController.currentBackStackEntry                                          // nat[14]
+        val addedCampsiteIds = currentEntry?.savedStateHandle                                           // nat[15]
+            ?.getStateFlow<ArrayList<String>?>(                                                         // nat[15]
+                SearchResultsController.SELECTED_CAMPSITE_IDS_KEY,                                      // nat[15]
+                null                                                                                    // nat[15]
+            )?.collectAsState()?.value                                                                  // nat[15]
+        LaunchedEffect(currentEntry, addedCampsiteIds) {                                                // nat[15]
+            val entry = currentEntry ?: return@LaunchedEffect                                           // nat[15]
+            val campsiteIds = addedCampsiteIds ?: return@LaunchedEffect                                 // nat[15]
+            val returnedIds = campsiteIds.distinct()                                                                                     // nat[17]
+            val foreignSearchIds = model.campsiteList.filter { it.ownerId != model.currentDeviceId }.map { it.id }.toSet()               // nat[17]
+            val acceptedIds = oldLottery?.campsiteIds?.toSet().orEmpty()                                                                 // nat[17]
+            selectedCampsites.clear()                                                                                                    // nat[17]
+            selectedCampsites.addAll(returnedIds)                                                                                        // nat[17]
+            pendingCampsiteIds.removeAll { it !in returnedIds }                                                                          // nat[17]
+            pendingCampsiteIds.addAll(returnedIds.filter { it in foreignSearchIds && it !in acceptedIds && it !in pendingCampsiteIds })  // nat[17]
+            availableCampsites.removeAll { it.ownerId != model.currentDeviceId && it.id !in returnedIds }                                // nat[17]
+            returnedIds.forEach { campsiteId ->                                                                                          // nat[17]
+                if (availableCampsites.none { it.id == campsiteId }) {                                                                   // nat[17]
+                    model.getCampsite(campsiteId) { campsite ->                                                                          // nat[17]
+                        if (campsite != null && campsite.ownerId != model.currentDeviceId && campsite.id in selectedCampsites &&         // nat[17]
+                            availableCampsites.none { it.id == campsite.id }                                                             // nat[17]
+                        ) {                                                                                                              // nat[17]
+                            availableCampsites.add(campsite)                                                                             // nat[17]
+                        }                                                                                                                // nat[17]
+                    }                                                                                                                    // nat[17]
+                }                                                                                                                        // nat[17]
+            }                                                                                                                            // nat[17]
+            entry.savedStateHandle.remove<ArrayList<String>>(                                           // nat[14]
+                SearchResultsController.SELECTED_CAMPSITE_IDS_KEY                                       // nat[14]
+            )                                                                                           // nat[14]
+        }                                                                                               // nat[14]
 
         Column(
             modifier = Modifier
@@ -451,17 +557,25 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
                 textColor = ownerHeaderTextColor,
             )
 
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth()
+            Box(                                                                   // nat[13]
+                modifier = Modifier.fillMaxWidth()                                 // nat[13]
                     .weight(1f)
                     .background(primaryGreenColor)
                     .fillMaxHeight()
-                    .padding(20.dp),
+                    .padding(horizontal = 20.dp),
             ) {
                 LazyColumn(
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxSize(),                             // nat[13]
+                    contentPadding = PaddingValues(                                // nat[13]
+                        bottom = if (errorMessage.value.isEmpty()) {               // nat[13]
+                            100.dp                                                 // nat[13]
+                        } else {                                                   // nat[13]
+                            180.dp                                                 // nat[13]
+                        }                                                          // nat[13]
+                    ),                                                             // nat[13]
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    item { /* empty spacer */}
                     item {
                         Row(
                             modifier = Modifier
@@ -486,8 +600,6 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
                                     .testTag("onLotteryName")
                             )
                         }
-
-                        Spacer(modifier = Modifier.height(10.dp))
                     }
 
                     item {
@@ -501,10 +613,11 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
                             CampsiteSelect(
                                 availableCampsites,
                                 selectedCampsites,
+                                pendingCampsiteIds,  // nat[17]
+                                currentDeviceId = model.currentDeviceId,                   // nat[16]
+                                navController = navController, // nat[10]
                             )
                         }
-
-                        Spacer(modifier = Modifier.height(10.dp))
                     }
                     item {
                         Row(
@@ -516,8 +629,6 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
                         ) {
                             WinnersAndWaitlistCaps(maxWinners, maxWaitlist)
                         }
-
-                        Spacer(modifier = Modifier.height(10.dp))
                     }
 
                     item {
@@ -538,14 +649,12 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
                                 modifier = Modifier
                             ) {
                                 PeriodSelect(
-                                    start = registrationStart,    // [1]
-                                    end = registrationEnd,        // [1]
+                                    start = registrationStart,    // nat[1]
+                                    end = registrationEnd,        // nat[1]
                                 )
                             }
 
                         }
-
-                        Spacer(modifier = Modifier.height(10.dp))
                     }
 
                     item {
@@ -574,103 +683,107 @@ class AddEditLottery(model: Model) : View(), InputFieldFunctions{
                     }
                 }
 
-                // place the buttons at the bottom of the screen
-                Spacer(modifier = Modifier.height(10.dp))
-
-                ErrorMessage(errorMessage.value)
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-
-                ) {
-                    ExtendedFloatingActionButton(
-                        containerColor = light,
-                        contentColor = primaryTextColor,
-                        shape = CircleShape,
-                        onClick = {
-                            reset()
-                            controller.onCancel(navController)
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = Icons.Filled.Clear,
-                                contentDescription = "Cancel"
-                            )
-                        },
-                        text = {
-                            Text("Cancel")
-                        },
+                Column(                                                              // nat[13]
+                    modifier = Modifier                                              // nat[13]
+                        .align(Alignment.BottomCenter)                               // nat[13]
+                        .fillMaxWidth()                                              // nat[13]
+                ) {                                                                  // nat[13]
+                    Spacer(modifier = Modifier.height(10.dp))
+                    ErrorMessage(errorMessage.value)
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
                         modifier = Modifier
-                            .testTag("onCancel")
-                    )
-
-                    Spacer(modifier = Modifier.weight(1f))
-
-                    if (oldLottery != null) {
-                        FloatingActionButton(
-                            containerColor = dangerousActionColor,
+                            .fillMaxWidth()
+                    ) {
+                        ExtendedFloatingActionButton(
+                            containerColor = light,
                             contentColor = primaryTextColor,
                             shape = CircleShape,
                             onClick = {
-                                controller.onDelete(
-                                    lottery = oldLottery!!,
-                                    navController = navController
+                                reset()
+                                controller.onCancel(navController)
+                            },
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.Filled.Clear,
+                                    contentDescription = "Cancel"
                                 )
                             },
-                            content = {
+                            text = {
+                                Text("Cancel")
+                            },
+                            modifier = Modifier
+                                .testTag("onCancel")
+                        )
+                        Spacer(modifier = Modifier.weight(1f))
+                        if (oldLottery != null) {
+                            FloatingActionButton(
+                                containerColor = dangerousActionColor,
+                                contentColor = primaryTextColor,
+                                shape = CircleShape,
+                                onClick = {
+                                    controller.onDelete(
+                                        lottery = oldLottery!!,
+                                        navController = navController
+                                    )
+                                },
+                                content = {
+                                    Icon(
+                                        imageVector = Icons.Filled.Delete,
+                                        contentDescription = "Delete Lottery",
+                                    )
+                                },
+                                modifier = Modifier
+                                    .testTag("onDelete")
+                            )
+                        }
+                        Spacer(modifier = Modifier.weight(1f))
+                        ExtendedFloatingActionButton(
+                            containerColor = secondaryGreenColor,
+                            contentColor = primaryGreenTextColor,
+                            shape = CircleShape,
+                            onClick = {
+                                val officialCampsites = selectedCampsites.filterNot { it in pendingCampsiteIds }    // nat[17]
+                                val pendingCampsitesToSave = pendingCampsiteIds.filter { it in selectedCampsites }  // nat[17]
+                                errorMessage.value = ""                                                             // nat[17]
+                                if (officialCampsites.isEmpty()) {                                                  // nat[17]
+                                    errorMessage.value = "Select at least one owned or accepted campsite"           // nat[17]
+                                } else controller.onSave(                                                           // nat[17]
+                                    navController = navController,
+                                    campsites = officialCampsites,              // nat[17]
+                                    pendingCampsites = pendingCampsitesToSave,  // nat[17]
+                                    numWinners = maxWinners.value,
+                                    waitlistCapacity = maxWaitlist.value,
+                                    registrationStart = registrationStart.value,
+                                    registrationEnd = registrationEnd.value,
+                                    bookingStart = bookingStart.value,
+                                    bookingEnd = bookingEnd.value,
+                                    name = lotteryName.value,
+                                ) {
+                                    result ->
+                                    result.onFailure {
+                                        errorMessage.value = it.message ?: "Couldn't save the lottery"
+                                    }
+                                }
+                            },
+                            icon = {
                                 Icon(
-                                    imageVector = Icons.Filled.Delete,
-                                    contentDescription = "Delete Lottery",
+                                    imageVector = Icons.Filled.Check,
+                                    contentDescription = "Save Lottery",
+                                )
+                            },
+                            text = {
+                                Text(
+                                    text = "Save",
+                                    fontWeight = FontWeight.Bold
                                 )
                             },
                             modifier = Modifier
-                                .testTag("onDelete")
+                                .testTag("onSave")
                         )
                     }
-
-                    Spacer(modifier = Modifier.weight(1f))
-
-                    ExtendedFloatingActionButton(
-                        containerColor = secondaryGreenColor,
-                        contentColor = primaryGreenTextColor,
-                        shape = CircleShape,
-                        onClick = {
-                             errorMessage.value = ""
-                             controller.onSave(
-                                 navController = navController,
-                                 campsites = selectedCampsites,
-                                 numWinners = maxWinners.value,
-                                 waitlistCapacity = maxWaitlist.value,
-                                 registrationStart = registrationStart.value,
-                                 registrationEnd = registrationEnd.value,
-                                 bookingStart = bookingStart.value,
-                                 bookingEnd = bookingEnd.value,
-                                 name = lotteryName.value,
-                             ) { result ->
-                                 result.onFailure {
-                                     errorMessage.value = it.message ?: "Couldn't save the lottery"
-                                 }
-                             }
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = Icons.Filled.Check,
-                                contentDescription = "Save Lottery",
-                            )
-                        },
-                        text = {
-                            Text(
-                                text = "Save",
-                                fontWeight = FontWeight.Bold
-                            )
-                        },
-                        modifier = Modifier
-                            .testTag("onSave")
-                    )
-                }
+                    Spacer(modifier = Modifier.height(20.dp))                      // nat[13]
+                }                                                                  // nat[13]
             }
 
             Footer(

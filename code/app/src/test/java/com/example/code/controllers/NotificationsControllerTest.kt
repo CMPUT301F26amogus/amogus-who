@@ -45,10 +45,26 @@ class NotificationsControllerTest {
     }
 
     @Test
+    fun inviteNeedsItsCampsiteToDecline() {
+        val invite = Notification(lotteryId = "lotto-1", type = NotificationType.LOTTERY_INVITE)
+        var error: String? = null
+        controller.onDeclineInvite(invite) { error = it }
+        assertEquals("This invite is missing its lottery or campsite", error)
+    }
+
+    @Test
+    fun inviteNeedsItsLotteryToAccept() {
+        val invite = Notification(campsiteId = "site-1", type = NotificationType.LOTTERY_INVITE)
+        var error: String? = null
+        controller.onAcceptInvite(invite) { error = it }
+        assertEquals("This invite is missing its lottery or campsite", error)
+    }
+
+    @Test
     fun inviteNeedsItsLotteryToDecline() {
         val invite = Notification(campsiteId = "site-1", type = NotificationType.LOTTERY_INVITE)
         var error: String? = null
         controller.onDeclineInvite(invite) { error = it }
-        assertEquals("This invite is missing its lottery", error)
+        assertEquals("This invite is missing its lottery or campsite", error)
     }
 }
