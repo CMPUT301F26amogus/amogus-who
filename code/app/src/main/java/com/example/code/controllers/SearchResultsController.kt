@@ -10,7 +10,7 @@ class SearchResultsController(
     /**
      * Sets the active campsite to view
      */
-    public fun viewCampsite(cid: String, navController: NavController){
+    fun viewCampsite(cid: String, navController: NavController){
         // the details screen reads the active campsite from the model, this never set it before
         model.getCampsite(cid){ result ->
             if (result != null) {

@@ -2,6 +2,7 @@ package com.example.code.controllers
 
 import Model
 import androidx.navigation.NavController
+import com.example.code.Routes // nat[14]
 import com.example.code.model.Lottery
 import com.example.code.model.User
 
@@ -89,6 +90,15 @@ class AddEditLotteryController(
         }
         return errorMessage
     }
+
+    fun onAddCollaborators(navController: NavController) {                            // nat[14]
+        model.getAllCampsites { campsites ->                                         // nat[14]
+            val ownerId = model.currentDeviceId                                      // nat[14]
+            val collaborators = campsites.filterNot { it.ownerId == ownerId }       // nat[14]
+            model.settCampsiteList(ArrayList(collaborators))                        // nat[14]
+            navController.navigate(Routes.SEARCH_RESULTS)                           // nat[14]
+        }                                                                            // nat[14]
+    }                                                                                // nat[14]
 
     /**
      * Loads all other campsite owners so the current owner can invite them to add campsites.
