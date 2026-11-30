@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.DateRange // [20.n]
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -369,7 +370,7 @@ open class EntrantCampsiteCard(
     colourActionText: Color,
     tag: String,
     imageUrl: String? = null, // see [32.a] in Citation.md
-    private val extraCompose: @Composable () -> Unit = {}                                               // nat[14]
+    private val extraCompose: @Composable () -> Unit = {}                                               // [14.n]
 ) : CampsiteCard(
     title = title,
     subtitle = subtitle,
@@ -408,23 +409,23 @@ open class EntrantCampsiteCard(
     colourActionText = colourActionText,
     tag = tag,
     imageUrl = imageUrl, // see [32.a] in Citation.md
-) {                                                                                                     // nat[14]
-    @Composable                                                                                         // nat[14]
-    override fun DrawActionButtons() {                                                                  // nat[14]
-        Row(                                                                                            // nat[14]
-            modifier = Modifier                                                                         // nat[14]
-                .fillMaxWidth()                                                                         // nat[14]
-                .padding(horizontal = 12.dp),                                                           // nat[14]
-            verticalAlignment = Alignment.CenterVertically,                                             // nat[14]
-            horizontalArrangement = Arrangement.SpaceBetween,                                           // nat[14]
-        ) {                                                                                             // nat[14]
-            for (button in actionButtons) {                                                             // nat[14]
-                button.textColor = colourActionText                                                     // nat[14]
-                button.Draw()                                                                           // nat[14]
-            }                                                                                           // nat[14]
-            extraCompose()                                                                              // nat[14]
-        }                                                                                               // nat[14]
-    }                                                                                                   // nat[14]
+) {                                                                                                     // [14.n]
+    @Composable                                                                                         // [14.n]
+    override fun DrawActionButtons() {                                                                  // [14.n]
+        Row(                                                                                            // [14.n]
+            modifier = Modifier                                                                         // [14.n]
+                .fillMaxWidth()                                                                         // [14.n]
+                .padding(horizontal = 12.dp),                                                           // [14.n]
+            verticalAlignment = Alignment.CenterVertically,                                             // [14.n]
+            horizontalArrangement = Arrangement.SpaceBetween,                                           // [14.n]
+        ) {                                                                                             // [14.n]
+            for (button in actionButtons) {                                                             // [14.n]
+                button.textColor = colourActionText                                                     // [14.n]
+                button.Draw()                                                                           // [14.n]
+            }                                                                                           // [14.n]
+            extraCompose()                                                                              // [14.n]
+        }                                                                                               // [14.n]
+    }                                                                                                   // [14.n]
 }  //  end of entrant campsite card
 
 /**OwnerCampsiteCard
@@ -446,6 +447,8 @@ open class OwnerCampsiteCard(
     rating: String,
     val onDetail: () -> Unit,
     val onEdit: () -> Unit,
+    val onCalendar: () -> Unit, // [20.n]
+    val calendarTag: String, // [20.n]
     colourPrimary: Color,
     colourSecondary: Color,
     colourTitleText: Color,
@@ -458,7 +461,7 @@ open class OwnerCampsiteCard(
     rating = rating,
     quickDetails = emptyList(),
     actionButtons = List(
-        size = 2, init = {
+        size = 3, init = { // [20.n]
             if (it == 0) {
                 ActionButton(
                     onPress = onEdit,
@@ -466,15 +469,28 @@ open class OwnerCampsiteCard(
                     label = "/ Edit",
                     tag = "EditButton"
                 )
-            }
-            else {
+            } else if (it == 1) { // [20.n]
                 ActionButton(
                     onPress = onDetail,
                     fillColour = colourSecondary,
                     label = "> Details",
                     tag = "DetailButton"
                 )
-            }
+            } else { // [20.n]
+                IconButton( // [20.n]
+                    onPress = onCalendar, // [20.n]
+                    fillColour = colourSecondary, // [20.n]
+                    label = "", // [20.n]
+                    icon = { // [20.n]
+                        Icon( // [20.n]
+                            imageVector = Icons.Outlined.DateRange, // [20.n]
+                            contentDescription = "View availability", // [20.n]
+                            tint = colourActionText, // [20.n]
+                        ) // [20.n]
+                    }, // [20.n]
+                    tag = calendarTag, // [20.n]
+                ) // [20.n]
+            } // [20.n]
         }
     ),
     colourPrimary = colourPrimary,

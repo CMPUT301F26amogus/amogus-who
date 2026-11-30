@@ -50,7 +50,7 @@ import com.example.code.controllers.ProfileSettingsController
 
 class ProfileSettingsView(M: Model): View() {
 
-    private var screenColors by mutableStateOf(roleColorsFor(null))                                           // nat[18]
+    private var screenColors by mutableStateOf(roleColorsFor(null))                                           // [18.n]
     var oldName: String =""
     var oldEmail: String = ""
     var oldNumber: String = ""
@@ -60,7 +60,7 @@ class ProfileSettingsView(M: Model): View() {
 
     override fun update(model: Model) {
         model.getUserObj { result ->
-            screenColors = roleColorsFor(result)                                                              // nat[18]
+            screenColors = roleColorsFor(result)                                                              // [18.n]
             if (result != null) {
                 oldName = result.name
                 oldEmail = result.email.toString()
@@ -94,12 +94,12 @@ class ProfileSettingsView(M: Model): View() {
             Row() {
                 Header(
                     headerText = "Profile Settings",
-                    backgroundColor = screenColors.headerBackground,                                          // nat[18]
-                    textColor = screenColors.headerText,                                                      // nat[18]
+                    backgroundColor = screenColors.headerBackground,                                          // [18.n]
+                    textColor = screenColors.headerText,                                                      // [18.n]
                 )
             }
             // scrolls so Delete Profile stays reachable on short screens, the picture buttons and message take room
-            Column(modifier = Modifier.fillMaxWidth().weight(1f).background(screenColors.bodyBackground)      // nat[18]
+            Column(modifier = Modifier.fillMaxWidth().weight(1f).background(screenColors.bodyBackground)      // [18.n]
                 .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally){
                 Spacer(modifier = Modifier.height(10.dp))
@@ -278,9 +278,9 @@ class ProfileSettingsView(M: Model): View() {
             Row() {
                 Footer(
                     navController = navController,
-                    textColor = screenColors.footerText,                                                      // nat[18]
-                    backgroundColor = screenColors.footerBackground,                                          // nat[18]
-                    buttonColor = screenColors.footerButton,                                                  // nat[18]
+                    textColor = screenColors.footerText,                                                      // [18.n]
+                    backgroundColor = screenColors.footerBackground,                                          // [18.n]
+                    buttonColor = screenColors.footerButton,                                                  // [18.n]
                 )
             }
         }

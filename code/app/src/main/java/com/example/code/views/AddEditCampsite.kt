@@ -41,7 +41,7 @@ import com.example.code.controllers.MapController
 import com.example.code.controllers.OwnerEditCampsiteController
 import com.example.code.model.Location
 import com.example.code.model.Campsite
-import com.example.code.model.Role                                                                            // nat[18]
+import com.example.code.model.Role                                                                            // [18.n]
 import com.example.code.ui.theme.CodeTheme
 
 class AddEditCampsite (model: Model): View(), InputFieldFunctions {
@@ -49,7 +49,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
     val controller = OwnerEditCampsiteController(model)
     private val mapController = MapController(model) // see [33.a] in Citation.md
 
-    private val screenColors = roleColorsFor(null, Role.OWNER)                                                // nat[18]
+    private val screenColors = roleColorsFor(null, Role.OWNER)                                                // [18.n]
     val fieldModifier = Modifier
         .padding(horizontal = 20.dp)
         .background(color = creamBG)
@@ -152,14 +152,14 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
             Row() {
                 Header(
                     headerText = headerName,
-                    backgroundColor = screenColors.headerBackground,                                          // nat[18]
-                    textColor = screenColors.headerText,                                                      // nat[18]
+                    backgroundColor = screenColors.headerBackground,                                          // [18.n]
+                    textColor = screenColors.headerText,                                                      // [18.n]
                 )
             }
             Column (
                 Modifier
                 .fillMaxWidth()
-                .weight(1f).background(screenColors.bodyBackground)                                           // nat[18]
+                .weight(1f).background(screenColors.bodyBackground)                                           // [18.n]
                     .verticalScroll(rememberScrollState())
             ) {
                 // see [32.a] in Citation.md
@@ -429,9 +429,9 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
             }
             Row() {  //  Footer of screen
                 Footer(
-                    textColor = screenColors.footerText,                                                      // nat[18]
-                    backgroundColor = screenColors.footerBackground,                                          // nat[18]
-                    buttonColor = screenColors.footerButton,                                                  // nat[18]
+                    textColor = screenColors.footerText,                                                      // [18.n]
+                    backgroundColor = screenColors.footerBackground,                                          // [18.n]
+                    buttonColor = screenColors.footerButton,                                                  // [18.n]
                     navController = navController
                 )
             }

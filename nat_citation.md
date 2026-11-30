@@ -147,3 +147,9 @@
    > ProfileSettingsView to be consistent with other pages and change based on the role of the user.
    
    2026-11-30
+
+20. Copilot Fusion, GPT-6 Luna, quick user story clutch:
+
+   > for owner's campsite list view, add a button for a calendar using just a calendar logo. when pressed, the calendar compose used to reserve a site should show up to display the available dates to the owner, but of course remove the ability to select dates for this view only.
+
+   2026-11-30

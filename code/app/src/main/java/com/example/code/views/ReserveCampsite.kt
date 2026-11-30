@@ -34,12 +34,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DateRangePicker
-import androidx.compose.material3.DateRangePickerState
-import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -60,7 +55,6 @@ import androidx.navigation.NavController
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
-import java.util.Locale
 import java.time.format.DateTimeFormatter
 import com.example.code.Routes
 import com.example.code.controllers.MapController
@@ -122,25 +116,6 @@ class ReserveCampsite(model: Model) : View(), InputFieldFunctions {
     private fun dayOf(millis: Long?): LocalDate? =
         millis?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }
 
-    // a calendar that opens on the first free month and only lets the pickable days be tapped
-    // see [15.a] in Citation.md
-    @OptIn(ExperimentalMaterial3Api::class)
-    private fun calendarStateFor(pickable: Set<LocalDate>): DateRangePickerState {
-        val first = pickable.minOrNull() ?: LocalDate.now()
-        val last = pickable.maxOrNull() ?: first
-        val years = first.year..last.year
-        return DateRangePickerState(
-            locale = Locale.getDefault(),
-            initialDisplayedMonthMillis = millisOf(first.withDayOfMonth(1)),
-            yearRange = years,
-            initialDisplayMode = DisplayMode.Picker,
-            selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long): Boolean = dayOf(utcTimeMillis) in pickable
-                override fun isSelectableYear(year: Int): Boolean = year in years
-            },
-        )
-    }
-
     // a rounded box like the ones in the mockup
     @Composable
     private fun Section(
@@ -156,20 +131,6 @@ class ReserveCampsite(model: Model) : View(), InputFieldFunctions {
                 .padding(padding.dp),
             content = content,
         )
-    }
-
-    // see [36.a] in Citation.md
-    // the lottery calendars day colours, green can be booked and faded red cant
-    private val bookableDayColor = Color(0xff1e8a3a)
-    private val takenDayColor = Color(0xffd99a93)
-
-    // a coloured dot and what it means for the calendar key
-    // see [36.a] in Citation.md
-    @Composable
-    private fun CalendarKey(color: Color, label: String) {
-        Box(Modifier.size(12.dp).clip(CircleShape).background(color))
-        Spacer(Modifier.width(5.dp))
-        Text(label, fontSize = 12.sp, color = primaryGreenTextColor)
     }
 
     // shows 2027-05-01 as 05/01/27 like the reservation cards and leaves anything it cant read as it is
@@ -234,7 +195,7 @@ class ReserveCampsite(model: Model) : View(), InputFieldFunctions {
             availableDates.flatMap { it.checkInAndOutDays() }.toSet()
         }
         // made again when the free days change since the calendar keeps which days are pickable
-        val calendarState = remember(campsite?.id, pickable) { calendarStateFor(pickable) }
+        val calendarState = remember(campsite?.id, pickable) { availabilityCalendarStateFor(pickable) }                 // [20.n]
 
         // the mockup layout, see [16.a] in Citation.md
         // the stay picked so far on the calendar, used for the nights box
@@ -309,55 +270,12 @@ class ReserveCampsite(model: Model) : View(), InputFieldFunctions {
                                     modifier = Modifier.padding(16.dp).testTag("noAvailableDates"),
                                 )
                                 else -> {
-                                    // see [36.a] in Citation.md
-                                    // what the day colours mean so its clear which days can be booked
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp)
-                                            .testTag("calendarLegend"),
-                                    ) {
-                                        CalendarKey(bookableDayColor, "Bookable")
-                                        Spacer(Modifier.width(14.dp))
-                                        CalendarKey(takenDayColor, "Not available")
-                                        Spacer(Modifier.width(14.dp))
-                                        CalendarKey(primaryGreenTextColor, "Your stay")
-                                    }
-                                    DateRangePicker(
+                                    CampsiteAvailabilityCalendar(                                                       // [20.n]
+                                        availableDates = availableDates,                                                // [20.n]
                                         state = calendarState,
-                                        // the picker scrolls through months so it needs a set height inside this scrolling screen
-                                        modifier = Modifier.height(470.dp).testTag("availabilityCalendar"),
-                                        title = {
-                                            Text(
-                                                // kept to one line so the calendar has room for the next month too
-                                                "Pick your check in and check out",
-                                                modifier = Modifier.padding(start = 24.dp, top = 12.dp),
-                                            )
-                                        },
-                                        showModeToggle = false,
-                                        // see [36.a] in Citation.md
-                                        // bookable days are green and the rest are faded red, the picked stay is dark green
-                                        colors = DatePickerDefaults.colors(
-                                            containerColor = contentBackground,
-                                            dayContentColor = bookableDayColor,
-                                            disabledDayContentColor = takenDayColor,
-                                            selectedDayContainerColor = primaryGreenTextColor,
-                                            selectedDayContentColor = light,
-                                            dayInSelectionRangeContainerColor = primaryGreenColor,
-                                            dayInSelectionRangeContentColor = primaryGreenTextColor,
-                                            todayDateBorderColor = secondaryPurple,
-                                        ),
+                                        readOnly = false,                                                               // [20.n]
+                                        showStayLegend = true,                                                          // [20.n]
                                     )
-                                    // the same free stays in words since a stay can run across months
-                                    Column(modifier = Modifier.padding(horizontal = 24.dp)) {
-                                        Text("Free (check in to latest check out):", fontSize = 14.sp)
-                                        availableDates.forEach { free ->
-                                            Text(
-                                                "${formatDate(free.start)} to ${formatDate(free.end)}",
-                                                fontSize = 14.sp,
-                                                modifier = Modifier.testTag("availableDate"),
-                                            )
-                                        }
-                                    }
                                 }
                             }
                         }
@@ -603,4 +521,4 @@ class ReserveCampsite(model: Model) : View(), InputFieldFunctions {
 
     }  // end of show screen body
 
-}  // end of class body
+}                                                                                                                       // [20.n] end of class body
