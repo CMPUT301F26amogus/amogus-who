@@ -8,9 +8,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Clear
+import androidx.compose.material.icons.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -34,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import com.example.code.ui.theme.PurpleGrey40
 import com.example.code.ui.theme.PurpleGrey80
+import kotlin.math.acos
 
 /** Element
  *
@@ -53,7 +61,7 @@ interface Element {
 /**ViewCards
  *
  * ViewCards are the template on which Campsite and Lottery cards can be built.
- * Utilizing template design principles to give room to make concrete subclasses
+ * Utilising template design principles to give room to make concrete subclasses
  *
  * Each card consists of a top section in a primary colour for details
  * and a bottom section in a secondary colour for action buttons.
@@ -89,7 +97,7 @@ abstract class ViewCard(
 
     /**Draws Title and optional SubTitle and TopRightIcon elements in format*/
     @Composable
-    protected fun HeaderRow() {
+    open fun HeaderRow() {
         Row(
             modifier = Modifier
                 .padding(start = 12.dp, end = 12.dp, top = 12.dp),
@@ -129,7 +137,7 @@ abstract class ViewCard(
 
     /**Draws optional ActionButton elements in format*/
     @Composable
-    protected fun ActionButtonRow() {
+    protected open fun ActionButtonRow() {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -138,10 +146,12 @@ abstract class ViewCard(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
                     .background(
                         color = colourSecondary,
-                        shape = RoundedCornerShape(bottomStart = 8.dp, bottomEnd = 8.dp)),
+                        shape = RoundedCornerShape(bottomStart = 8.dp, bottomEnd = 8.dp)
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
             ){
                 DrawActionButtons()
@@ -177,6 +187,155 @@ abstract class ViewCard(
     @Composable
     protected open fun DrawActionButtons() {}
 }  //  end of ViewCard
+
+/**ProfileCard
+ *
+ * subclass of CampsiteCard
+ * @param name         name of the user
+ * @param email         email of the user
+ * @param phoneNumber   phone number of the user
+ *
+ * */
+open class ProfileCard(
+    name: String,
+    email: String,
+    phoneNumber: String,
+    val profilePic: @Composable () -> Unit,
+    tag: String,
+    colourPrimary: Color = Color(0xffcad9c8),
+    colourSecondary: Color = Color(0xfff3fff3),
+    colourTitleText: Color = Color(0xff054f33),
+    colourActionText: Color = Color(0xFF6750A4),
+    onRemove: () -> Unit = {},
+    onDetails: () -> Unit = {},
+    showButtons: Boolean = false
+) : CampsiteCard(
+    title = name,
+    subtitle = email,
+    rating = "",
+    quickDetails = List<LongDetail>(
+        size = 1,
+        init= {
+            LongDetail(
+                text = "phoneNumber : $phoneNumber",
+                color = colourSecondary,
+                tag = "PhoneNumberBox"
+            )
+        }
+    ),
+    actionButtons =
+        if (showButtons) {
+            List<ActionButton> (
+                size = 2,
+                init = {
+                    if (it == 0){
+                        DeleteButton(
+                            onPress = onRemove,
+                            subject = "",
+                            tag = "RemoveButton"
+                        )
+                    }else {
+                        IconButton(
+                            onPress = onDetails,
+                            fillColour = colourSecondary,
+                            label = "Details",
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.Filled.KeyboardArrowRight,
+                                    contentDescription = "RightArrow"
+                                )
+                            },
+                            tag = "DetailsButton"
+                        )
+                    }
+                }
+            )
+        } else {
+            List<ActionButton> (
+                size = 1,
+                init = {
+                    ActionButton(
+                        onPress = { },
+                        fillColour = Color.Transparent,
+                        textColor = Color.Transparent,
+                        label = "",
+                        tag = ""
+                    )
+                }
+            )
+        },
+    colourPrimary = colourPrimary,
+    colourSecondary = colourSecondary,
+    colourTitleText = colourTitleText,
+    colourActionText = colourActionText,
+    tag = tag,
+) {
+    @Composable
+    override fun DrawTopRightIcon() {
+        Row(
+            modifier = Modifier
+                .size(85.dp)
+                .padding(8.dp)
+        ) {
+            profilePic()
+        }
+    }
+
+    @Composable
+    override fun HeaderRow() {
+        Row(
+            modifier = Modifier
+                .padding(start = 12.dp, end = 12.dp, top = 12.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f),
+                horizontalAlignment = Alignment.Start,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                /**title text*/
+                DrawTitle()
+                /**subtitle*/
+                DrawSubtitle()
+                quickDetails.first().Draw()
+            }
+            Spacer(modifier = Modifier.padding(horizontal = 10.dp))
+            DrawTopRightIcon()
+
+        }
+    }
+
+    @Composable
+    override fun ActionButtonRow() {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp),
+            verticalArrangement = Arrangement.Bottom,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        color = colourSecondary,
+                        shape = RoundedCornerShape(bottomStart = 8.dp, bottomEnd = 8.dp)
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+            ){
+                DrawActionButtons()
+            }
+        }
+    }
+
+
+    @Composable
+    override fun DrawQuickDetails() {
+
+    }
+}
 
 
 /**EntrantCampsiteCard
@@ -549,7 +708,7 @@ class DeleteButton(
         val areYouSure = ActionButton(
             onPress = {
                 showConfirm = false
-                onPress
+                onPress()
             },
             fillColour = fillColour,
             label = "Are You Sure ?",
@@ -563,18 +722,12 @@ class DeleteButton(
             tag = "$tag cancellation"
         )
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(20.dp)
-        ){
-            if (!showConfirm) {
-                delete.Draw()
-            }
-            else {
-                areYouSure.Draw()
-                no.Draw()
-            }
+        if (!showConfirm) {
+            delete.Draw()
+        }
+        else {
+            areYouSure.Draw()
+            no.Draw()
         }
     }
 }
@@ -586,6 +739,7 @@ class DeleteButton(
  * visible from the list page
  *
  * @param text      The string to be printed as text
+ * @param color     The background color
  * @param tag       The testTag of the text
  * */
 open class QuickDetail(
@@ -622,5 +776,23 @@ open class QuickDetail(
                 .padding(start = 8.dp, end = 24.dp)
                 .testTag(tag)
         )
+    }
+}
+
+open class LongDetail (text: String, color: Color, tag: String): QuickDetail(text, color, tag) {
+    @Composable
+    override fun Draw(){
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    color = color,
+                    shape = RoundedCornerShape(8.dp)
+                )
+        ){
+            Contents()
+        }
     }
 }
