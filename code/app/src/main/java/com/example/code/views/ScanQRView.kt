@@ -40,32 +40,84 @@ import com.example.code.controllers.QrController
 import kotlinx.coroutines.delay
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** the entrant points the phone's camera at a campsite's QR code and lands on that campsite's details screen */
+/**
+ * Provides the QR code scanning screen for campsite entrants.
+ *
+ * Entrants can use their device's camera to scan a campsite QR code.
+ * When a valid code is scanned, the corresponding campsite is retrieved
+ * and the entrant is navigated to its details screen.
+ *
+ * The [QrController] handles QR code processing, campsite retrieval,
+ * and navigation.
+ *
+ * Camera permission is requested when the screen opens. If permission
+ * is denied, the entrant can try again or open the application's
+ * settings to enable camera access.
+ *
+ * @param model The application's [Model], used by the QR controller
+ * to retrieve campsite information.
+ */
 class ScanQRView(model: Model) : View() {
     private val controller = QrController(model)
 
+    /**
+     * Checks whether the application currently has camera permission.
+     *
+     * Uses [ContextCompat.checkSelfPermission] to determine whether
+     * the camera permission has been granted by the user.
+     *
+     * @param context The Android context used to check the permission.
+     * @return True if camera permission is granted, false otherwise.
+     */
     private fun cameraAllowed(context: Context) =
-        ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.CAMERA
+        ) == PackageManager.PERMISSION_GRANTED
 
+    /**
+     * Displays the QR code scanning screen.
+     *
+     * The screen first checks whether camera permission has been granted.
+     * If permission is missing, it automatically requests access when
+     * the screen opens.
+     *
+     * When permission is available, [QRCameraPreview] displays the
+     * camera preview and processes scanned QR codes. An [AtomicBoolean]
+     * prevents the same QR code from triggering multiple campsite
+     * lookups while the camera continues detecting it.
+     *
+     * If a scan produces an error message, the message is displayed
+     * temporarily for 2.5 seconds before scanning is enabled again.
+     *
+     * If camera permission is unavailable, the screen displays options
+     * to request permission again or open the application's settings.
+     *
+     * @param navController The navigation controller used to navigate
+     * to the campsite details screen and other application screens.
+     */
     @Composable
     fun ShowScreen(navController: NavController) {
         val context = LocalContext.current
         var hasPermission by remember { mutableStateOf(cameraAllowed(context)) }
         var message by remember { mutableStateOf<String?>(null) }
-        // true while a scanned code is being looked up. The camera sees the same code about 30 times a
-        // second, so without this one scan would open the details screen many times over
+
+        // Prevents repeated processing of the same scanned QR code.
+        // The camera may detect the same code multiple times per second.
         val busy = remember { AtomicBoolean(false) }
 
         val permissionLauncher = rememberLauncherForActivityResult(
             ActivityResultContracts.RequestPermission()
         ) { granted -> hasPermission = granted }
 
-        // ask for the camera as soon as the screen opens
+        // Request camera permission when the screen first opens.
         LaunchedEffect(Unit) {
-            if (!hasPermission) permissionLauncher.launch(Manifest.permission.CAMERA)
+            if (!hasPermission) {
+                permissionLauncher.launch(Manifest.permission.CAMERA)
+            }
         }
 
-        // show an error for a moment and then let the camera scan again
+        // Display an error message temporarily, then allow scanning again.
         LaunchedEffect(message) {
             if (message != null) {
                 delay(2500)
@@ -80,6 +132,7 @@ class ScanQRView(model: Model) : View() {
                 backgroundColor = entrantHeaderBackgroundColor,
                 textColor = entrantHeaderTextColor,
             )
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -89,16 +142,25 @@ class ScanQRView(model: Model) : View() {
                 if (hasPermission) {
                     QRCameraPreview(modifier = Modifier.fillMaxSize()) { raw ->
                         if (busy.compareAndSet(false, true)) {
-                            controller.openCode(raw, navController) { message = it }
+                            controller.openCode(raw, navController) {
+                                message = it
+                            }
                         }
                     }
-                    // a square to show the user where to aim
+
+                    // Displays a square indicating where the entrant
+                    // should position the QR code in the camera preview.
                     Box(
                         modifier = Modifier
                             .align(Alignment.Center)
                             .size(240.dp)
-                            .border(3.dp, Color.White, RoundedCornerShape(16.dp))
+                            .border(
+                                3.dp,
+                                Color.White,
+                                RoundedCornerShape(16.dp)
+                            )
                     )
+
                     Text(
                         text = "Point the camera at a campsite QR code",
                         color = Color.White,
@@ -116,12 +178,21 @@ class ScanQRView(model: Model) : View() {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text("The camera is needed to scan QR codes")
+
                         Spacer(Modifier.height(16.dp))
-                        Button(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
+
+                        Button(
+                            onClick = {
+                                permissionLauncher.launch(Manifest.permission.CAMERA)
+                            }
+                        ) {
                             Text("Allow camera")
                         }
+
                         Spacer(Modifier.height(10.dp))
-                        // if it was turned off for good the system will not ask again, so go to the app's settings
+
+                        // Opens application settings so the user can
+                        // manually enable camera permission if necessary.
                         Button(onClick = {
                             context.startActivity(
                                 Intent(
@@ -135,6 +206,7 @@ class ScanQRView(model: Model) : View() {
                     }
                 }
 
+                // Displays any error or status message returned by the controller.
                 message?.let {
                     Text(
                         text = it,
