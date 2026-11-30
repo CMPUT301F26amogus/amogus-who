@@ -44,12 +44,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.code.controllers.RatingController
 import com.example.code.controllers.ReviewsController
 import com.example.code.model.Campsite
 import com.example.code.model.Rating
@@ -58,7 +60,7 @@ import com.google.apps.card.v1.Columns
 
 open class ReviewsView (model: Model) : View(){
 
-    val controller = ReviewsController(model)
+    val controller = RatingController(model)
 
     var headerBackgroundColor = entrantHeaderBackgroundColor
     var headerTextColor = entrantHeaderTextColor
@@ -69,11 +71,11 @@ open class ReviewsView (model: Model) : View(){
     var headerText = "Reviews"
 
     var campName = "Camp Sigma"
-    var campID = ""
     var location = "Jasper"
     var aveRating = "X.x"
     var reviewList : List<Rating> = emptyList()
     var myCampsite : Campsite? = null
+    var myCampsiteId : String = ""
     var myUserId = ""
 
     override fun update(model: Model) {
@@ -83,7 +85,7 @@ open class ReviewsView (model: Model) : View(){
             reviewList = myCampsite!!.ratings
             aveRating = myCampsite!!.ratingText
             campName = myCampsite!!.name
-            campID = myCampsite!!.id
+            myCampsiteId = myCampsite!!.id
             location = myCampsite!!.location
         }
         else {
@@ -96,6 +98,7 @@ open class ReviewsView (model: Model) : View(){
     fun ShowScreen(navController: NavController){
         var showReviews by remember { mutableStateOf(true) }
         var reviewRating by remember { mutableIntStateOf(0) }
+        var resultMessage by remember { mutableStateOf("") }
         Column() {
             Row() {
                 Header(
@@ -131,17 +134,26 @@ open class ReviewsView (model: Model) : View(){
                         },
                         onCancel = {showReviews = !showReviews},
                         onCreate = { title, text ->
-                            controller.onCreateReview(
-                                userID = myUserId,
-                                campID = campID,
-                                reviewScore = reviewRating,
-                                reviewTitle = title,
-                                reviewText = text,
+                            controller.submit(
+                                campId = myCampsiteId,
+                                score = reviewRating,
+                                title = title,
+                                review = text,
+                                onResult = { pass, result ->
+                                    resultMessage = result
+                                    if (pass){ showReviews = !showReviews }
+                                }
                             )
                             showReviews = !showReviews
                         }
                     )
                 }
+                Text (
+                    text = resultMessage,
+                    fontSize = 13.sp,
+                    color = textColor,
+                    modifier = Modifier.testTag("reviewMessage"),
+                )
             }
             Row() {
                 Footer(

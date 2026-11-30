@@ -26,7 +26,15 @@ class RatingController(private val model: Model) {
      * @param review optional written review
      * @param onResult called with true or false and a message to show the user
      */
-    fun submit(campsite: Campsite, score: Int, title: String, review: String, onResult: (Boolean, String) -> Unit) {
+    fun submit(campId: String, score: Int, title: String, review: String, onResult: (Boolean, String) -> Unit) {
+        var campsite = Campsite()
+        model.getCampsite(campId) {
+            if (it != null){
+                campsite = it
+            } else {
+                onResult(false, "campsite could not be retrieved")
+            }
+        }
         if (!canRate(campsite)) {
             onResult(false, "You can't rate your own campsite")
             return
