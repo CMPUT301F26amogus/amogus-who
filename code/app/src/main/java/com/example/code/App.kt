@@ -61,26 +61,32 @@ import java.time.ZoneId                                                         
 import kotlinx.coroutines.delay                                                           // nat[8]
 
 /**
- * The names of every screen in the app.
- * Use these with navController.navigate(...) instead of typing the string by hand.
+ * Contains the navigation route identifiers used throughout the application.
+ *
+ * Each constant represents a screen in the app. These constants are used
+ * with [NavController.navigate] and the navigation graph to ensure that
+ * screens are referenced consistently.
+ *
+ * Routes are organized into registration, shared, entrant, owner, and
+ * administrator screens.
  */
 object Routes {
     const val REGISTRATION = "registration"
     const val REVIEWS = "reviews"
 
-    // home screens, one per role
+    // Home screens, one per role.
     const val ENTRANT_HOME = "entrant_home"
     const val OWNER_HOME = "owner_home"
     const val ADMIN_HOME = "admin_home"
 
-    // shared screens
+    // Shared screens.
     const val PROFILE = "profile"
     const val NOTIFICATIONS = "notifications"
     const val MESSAGES = "messages"
     const val CAMPSITE_DETAILS = "campsite_details"
     const val MAP = "map"
 
-    // entrant screens
+    // Entrant screens.
     const val RESERVATIONS = "reservations"
     const val LOTTERIES = "lotteries"
     const val SEARCH = "search"
@@ -88,18 +94,17 @@ object Routes {
     const val RESERVE_CAMPSITE = "reserve_campsite"
     const val SCAN_QR = "scan_qr"
 
-    // owner screens
+    // Owner screens.
     const val OWNER_CAMPSITES = "owner_campsites"
     const val OWNER_RESERVATIONS = "owner_reservations"
     const val OWNER_LOTTERIES = "owner_lotteries"
-    const val LOTTERY_WAITLIST = "lottery_waitlist" // [5]
+    const val LOTTERY_WAITLIST = "lottery_waitlist"
     const val OWNER_SENT_NOTIFICATIONS = "owner_sent_notifications"
     const val ADD_EDIT_CAMPSITE = "add_edit_campsite"
-
     const val ADD_EDIT_LOTTERY = "add_edit_lottery"
     const val OWNER_QR = "owner_qr"
 
-    // admin screens
+    // Administrator screens.
     const val NOTIFICATION_LOGS = "notification_logs"
     const val MESSAGE_LOGS = "message_logs" // US 03.12.01
     const val IMAGES = "images" // see [36] in Citation.md
@@ -111,8 +116,15 @@ object Routes {
 }
 
 /**
- * Picks the first screen to show for [user].
- * No user means they haven't registered yet. Otherwise admin wins over owner, and owner over entrant.
+ * Determines which screen should be displayed when the application starts.
+ *
+ * Users without an account are directed to registration. Registered users
+ * are directed to their home screen based on their role. If a user has
+ * multiple roles, administrator access takes priority over owner access,
+ * and owner access takes priority over entrant access.
+ *
+ * @param user The currently logged-in user, or null if no user is registered.
+ * @return The route identifier for the appropriate starting screen.
  */
 fun startRouteFor(user: User?): String = when {
     user == null -> Routes.REGISTRATION
@@ -122,7 +134,11 @@ fun startRouteFor(user: User?): String = when {
 }
 
 /**
- * Goes back to the home screen at the bottom of the back stack, clearing everything above it.
+ * Navigates back to the home screen by removing entries from the
+ * navigation back stack until no previous entries remain.
+ *
+ * This ensures that pressing the back button after returning home
+ * does not navigate through the screens that were previously visited.
  */
 fun NavController.goHome() {
     while (previousBackStackEntry != null) {
@@ -131,11 +147,29 @@ fun NavController.goHome() {
 }
 
 /**
- * Sets up navigation between all the views in the app.
- * Waits for [model] to load the current user, then starts on the screen for their role.
+ * Sets up and manages the application's navigation system.
  *
- * @param id this device's id, the same one given to [model]
- * @param model the app's model, already set up with [id]
+ * Creates a navigation controller, initializes the application's views,
+ * retrieves the current user, and determines the appropriate starting
+ * destination based on the user's role.
+ *
+ * While the user is being retrieved, a loading indicator is displayed.
+ * Once the starting destination is available, the navigation graph is
+ * created and each screen is associated with its corresponding route.
+ *
+ * The function also:
+ * - Registers views with the [Model] so they can receive model updates.
+ * - Loads registered views when the navigation graph is ready.
+ * - Starts and stops the lottery status listener according to the
+ *   composable's lifecycle.
+ * - Refreshes lottery statuses when the current route, local date,
+ *   or application resume state changes.
+ * - Updates the local date when the application resumes and at midnight.
+ *
+ * @param id The unique identifier for the current device, matching the
+ * identifier used to initialize the model.
+ * @param model The application's model, responsible for retrieving user
+ * information, managing data, and notifying registered views of updates.
  */
 @Composable
 fun App(id: String, model: Model) {
@@ -176,7 +210,8 @@ fun App(id: String, model: Model) {
         }                                                                                 // nat[8]
     }                                                                                     // nat[8]
 
-    // make each view once so the model and the nav graph share the same object
+    // Create each view once so the model and navigation graph share
+    // the same view instance.
     val registrationView = remember { RegistrationView(model) }
     val entrantHomeView = remember { EntrantHomeView() }
     val ownerHomeView = remember { CampsiteOwnerHomeView() }
@@ -208,11 +243,14 @@ fun App(id: String, model: Model) {
     val adminCampsiteView = remember { AdminCampsiteView(model) }
     val adminBrowseProfilesView = remember { AdminBrowseProfilesView(model) }
 
+    // Retrieve the current user and determine the initial route.
     LaunchedEffect(Unit) {
-        model.getUserObj { user -> startDestination = startRouteFor(user) }
+        model.getUserObj { user ->
+            startDestination = startRouteFor(user)
+        }
     }
 
-    // still waiting on the database
+    // Display a loading indicator while the starting route is being determined.
     val start = startDestination
     if (start == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -221,7 +259,7 @@ fun App(id: String, model: Model) {
         return
     }
 
-    // register each view with the model and its route
+    // Register each view with the model and associate it with its route.
     NavHost(navController = navController, startDestination = start) {
         model.addView(registrationView)
         composable(Routes.REGISTRATION) { registrationView.ShowScreen(navController) }
@@ -290,15 +328,15 @@ fun App(id: String, model: Model) {
 
         composable(Routes.OWNER_QR) { ownerQRView.ShowScreen(navController) }
 
-        // the log loads itself when it opens so it doesnt need model updates (US 03.08.01)
+        // These screens load their own data when opened.
         composable(Routes.NOTIFICATION_LOGS) { notificationLogsView.ShowScreen(navController) }
         composable(Routes.MESSAGE_LOGS) { messageLogsView.ShowScreen(navController) }
 
-        // the images screen also loads itself when it opens and after removing one (US 03.06.01 03.03.01)
+        // The images screen loads its own data when opened and after an image is removed.
         composable(Routes.IMAGES) { imagesView.ShowScreen(navController) }
 
         model.addView(reviews)
-        composable(Routes.REVIEWS) {reviews.ShowScreen(navController)}
+        composable(Routes.REVIEWS) { reviews.ShowScreen(navController) }
 
         composable(Routes.ADMIN_RATINGS) { adminRatingsView.ShowScreen(navController) }
 
@@ -307,9 +345,8 @@ fun App(id: String, model: Model) {
         composable(Routes.BROWSE_PROFILES) { adminBrowseProfilesView.ShowScreen(navController) }
     }
 
-    // the views are registered above, so give them their data once now.
-    // otherwise update() only runs after something changes and screens start out empty
-    LaunchedEffect(start) {                                                        // nat[8]
+    // The views have been registered, so load their initial data.
+    LaunchedEffect(start) {
         model.loadViews()
     }                                                                                     // nat[8]
     LaunchedEffect(currentRoute, localDate, refreshOnResume) {       // nat[8]
