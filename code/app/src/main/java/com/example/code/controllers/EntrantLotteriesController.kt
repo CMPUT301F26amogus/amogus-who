@@ -56,22 +56,23 @@ class EntrantLotteriesController(
         model.getLotteryById(lotteryID){ result ->
             model.settTheLottery(
                 newLottery =  result,
-                afterNotify =  {},
                 showReserve =  false
-            )
+            ) {
+                navController.navigate(Routes.ENTRANT_CAMPSITES_IN_LOTTERY)
+            }
         }
-        navController.navigate(Routes.ENTRANT_CAMPSITES_IN_LOTTERY)
     }
 
     fun onConfirm(lotteryID: String, navController: NavController) {
         model.getLotteryById(lotteryID){ result ->
             model.settTheLottery(
                 newLottery = result,
-                afterNotify =  {},
                 showReserve =  true
-            )
+            ) {
+                navController.navigate(Routes.ENTRANT_CAMPSITES_IN_LOTTERY)
+            }
         }
-        navController.navigate(Routes.ENTRANT_CAMPSITES_IN_LOTTERY)
+
     }
 
     /**

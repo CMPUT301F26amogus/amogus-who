@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Stable
@@ -39,6 +40,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -657,26 +659,6 @@ open class CampsiteCard(
     }
 
 }
-//
-//class OwnerCampsiteCard(
-//    title: String,
-//    val subtitle: String? = null,
-////    val quickDetails: List<QuickDetail>? = null,
-//    val onEdit : () -> Unit,
-//    val onDetails : () -> Unit,
-//    colourPrimary: Color = PurpleGrey40,
-//    colourSecondary: Color = Purple80,
-//    tag: String
-//): ViewCard(
-//    title = title,
-//    colourPrimary = colourPrimary,
-//    colourSecondary = colourSecondary,
-//    tag = tag
-//) {
-//
-//}
-
-
 
 /**ActionButton
  *
@@ -694,44 +676,40 @@ open class ActionButton(
     val fillColour: Color? = null,
     var textColor: Color = Color.Unspecified,
     val label: String,
-    val tag: String
+    val tag: String,
+    val icon: @Composable () -> Unit = {}
 ): Element {
 
     @Composable
     override fun Draw() {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 16.dp)
+            modifier = Modifier.padding(8.dp)
         ) {
-            Row(
+            ExtendedFloatingActionButton(
                 modifier = Modifier
-                    .testTag(tag)
-                    .clickable(
-                        enabled = true,
-                        onClick = onPress
+                    .height(35.dp)
+                    .testTag(tag),
+                onClick = { onPress },
+                shape = CircleShape,
+                containerColor = fillColour ?: PurpleGrey80,
+                contentColor = textColor,
+                icon = icon,
+                text = {
+                    Text(
+                        text = label
                     )
-                    .background(
-                        color =
-                            if (fillColour != null) {
-                                fillColour
-                            } else {
-                                PurpleGrey80
-                            },
-                        shape = CircleShape
-                    )
-            ){
-                Content()
-            }
+                }
+            )
         }
+
     }
 
     @Composable
     open fun Content() {
-        Row() {
-            Text(
-                text =label,
-                color = textColor
-            )
-        }
+        Text(
+            text =label,
+            color = textColor
+        )
     }
 
 }
@@ -746,28 +724,16 @@ class IconButton(
     fillColour: Color? = null,
     textColor: Color = Color.Unspecified,
     label: String,
-    val icon: @Composable () -> Unit,
+    icon: @Composable () -> Unit,
     tag: String
 ) : ActionButton(
     onPress = onPress,
     fillColour = fillColour,
     textColor = textColor,
     label = label,
-    tag = tag
-){
-    @Composable
-    override fun Content() {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            icon()
-            Text(
-                text =label,
-                color = textColor
-            )
-        }
-    }
-}
+    tag = tag,
+    icon = icon
+){}
 
 
 

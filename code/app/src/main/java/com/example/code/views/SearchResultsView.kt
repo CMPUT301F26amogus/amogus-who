@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -48,15 +49,16 @@ open class SearchResultsView(M:Model): View() {
     var footerTextColour = entrantFooterTextColor
     var footerBackgroundColor = entrantFooterBackgroundColor
     var footerButtonColor = entrantFooterButtonColor
-    var headerText = "Search Results"
-    var CampsiteList: List<Campsite> = emptyList()
+    open var headerText = "Search Results"
+    var CampsiteList = mutableStateListOf<Campsite>()
 
     /**update
      *
      * Grabs list of campsites to display on call
      * */
     override fun update(model: Model) {
-        CampsiteList = model.campsiteList
+        CampsiteList.addAll(model.campsiteList)
+        val l = mutableStateListOf<Campsite>()
     }
     open val controller = SearchResultsController(M)
     @Composable
@@ -101,9 +103,9 @@ open class SearchResultsView(M:Model): View() {
                     campsite.location,
                     campsite.maxOccupancy.toString(),
                     if (campsite.averageRating != null)
-                    {campsite.averageRating.toString()}
-                    else
-                    {"0.00"},
+                            {campsite.ratingText}
+                        else
+                            {"0.00"},
                     {controller.viewCampsite(campsite.id, navController)},
                     primaryGreenTextColor,
                     light,
@@ -169,10 +171,12 @@ fun exampleCampsite(i : Int) : Campsite {
 @Composable
 fun searchResultsViewPreview() {
     val mp = SearchResultsView(Model())
-    mp.CampsiteList = List(2) {
-        Campsite(
-            name = "moderately long Site - $it",
-            location = "Banff $it",
+    for (i in 1..3) {
+        mp.CampsiteList.add(
+            Campsite(
+                name = "Site - $i really really really long name",
+                location = "Banff $i"
+            )
         )
     }
     CodeTheme {

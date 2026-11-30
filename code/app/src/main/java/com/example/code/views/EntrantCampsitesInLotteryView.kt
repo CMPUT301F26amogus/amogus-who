@@ -28,23 +28,24 @@ class EntrantCampsitesInLotteryView (M: Model) : SearchResultsView(M) {
     var showReservationButton: Boolean = true
     var myLottery: Lottery? = null
 
+    override var headerText = "Campsites"
+
 
     override fun update(model: Model) {
         myLottery = model.gettTheLottery()
         var tempCampsiteIds: List<String> = emptyList()
-        val tempCampsiteList = mutableListOf<Campsite>()
+        CampsiteList.clear()
         showReservationButton = model.showReserveButton
 
         if (myLottery != null){
             tempCampsiteIds = myLottery!!.campsiteIds
             for (campID in tempCampsiteIds){
                 model.getCampsite(campID) { result ->
-                    if (result != null){ tempCampsiteList.add(result) }
+                    if (result != null){ CampsiteList.add(result)
+                    }
                 }
             }
         }
-
-        CampsiteList = tempCampsiteList
     }
 
     @Composable
@@ -61,9 +62,9 @@ class EntrantCampsitesInLotteryView (M: Model) : SearchResultsView(M) {
                     campsite.location,
                     campsite.maxOccupancy.toString(),
                     if (campsite.averageRating != null)
-                    {campsite.averageRating.toString()}
-                    else
-                    {"0.00"},
+                            {campsite.ratingText}
+                        else
+                            {"0.00"},
                     {controller.onDetails(campsite.id, navController)},
                     primaryGreenTextColor,
                     light,
@@ -82,12 +83,15 @@ class EntrantCampsitesInLotteryView (M: Model) : SearchResultsView(M) {
 @Composable
 fun EntrantCampsitesInLotteryPreview() {
     val mp = EntrantCampsitesInLotteryView(Model())
-    mp.CampsiteList = List(2) {
-        Campsite(
-            name = "Site - $it really really really long name",
-            location = "Banff $it"
+    for (i in 1..3) {
+        mp.CampsiteList.add(
+            Campsite(
+                name = "Site - $i really really really long name",
+                location = "Banff $i"
+            )
         )
     }
+
     CodeTheme {
         (
                 mp.ShowScreen(rememberNavController())
