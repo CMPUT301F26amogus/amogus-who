@@ -26,6 +26,7 @@ import com.example.code.model.Role
 import com.example.code.model.User
 import com.example.code.views.AddEditCampsite
 import com.example.code.views.AddEditLottery
+import com.example.code.views.AdminBrowseProfilesView
 import com.example.code.views.AdminCampsiteView
 import com.example.code.views.AdminHomeView
 import com.example.code.views.ImagesView
@@ -104,6 +105,8 @@ object Routes {
     const val IMAGES = "images" // see [36] in Citation.md
     const val ADMIN_RATINGS = "admin_ratings"
     const val ADMIN_CAMPSITES = "admin_campsites"
+
+    const val BROWSE_PROFILES = "browse_profiles"
 
 }
 
@@ -203,6 +206,7 @@ fun App(id: String, model: Model) {
     val reviews = remember { ReviewsView(model) }
     val adminRatingsView = remember { AdminRatingsView(model) }
     val adminCampsiteView = remember { AdminCampsiteView(model) }
+    val adminBrowseProfilesView = remember { AdminBrowseProfilesView(model) }
 
     LaunchedEffect(Unit) {
         model.getUserObj { user -> startDestination = startRouteFor(user) }
@@ -299,6 +303,8 @@ fun App(id: String, model: Model) {
         composable(Routes.ADMIN_RATINGS) { adminRatingsView.ShowScreen(navController) }
 
         composable(Routes.ADMIN_CAMPSITES) { adminCampsiteView.ShowScreen(navController) }
+
+        composable(Routes.BROWSE_PROFILES) { adminBrowseProfilesView.ShowScreen(navController) }
     }
 
     // the views are registered above, so give them their data once now.
