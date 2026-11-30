@@ -7,7 +7,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-// see [32] in Citation.md
+// see [22.a] in Citation.md
 /**
  * gets the admins notification log and does the filtering searching and grouping
  * the notification logs screen shows (US 03.08.01)

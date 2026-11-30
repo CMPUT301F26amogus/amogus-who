@@ -2,7 +2,11 @@ package com.example.code.views
 
 import Model
 import View
+import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -20,8 +25,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
@@ -86,7 +94,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
             parkName = tempCampsite.location
             maxGuests = tempCampsite.maxOccupancy.toString()
             pricePerNight = tempCampsite.pricePerNight.toString()
-            // the saved booking period goes back in the boxes so editing shows it, see [39] in Citation.md
+            // the saved booking period goes back in the boxes so editing shows it, see [28.a] in Citation.md
             bookingPeriodStart = controller.toDateField(tempCampsite.availability.openNights.getOrNull(0))
             bookingPeriodEnd = controller.toDateField(tempCampsite.availability.openNights.getOrNull(1))
             headerName = "Edit Campsite"
@@ -122,6 +130,20 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
         val bookingPeriodStartState = rememberTextFieldState(bookingPeriodStart)
         val bookingPeriodEndState = rememberTextFieldState(bookingPeriodEnd)
 
+        // see [32.a] in Citation.md
+        // a photo the owner picked that isnt saved yet, and whether they took the saved one off
+        // both only change the campsite when they press Save Changes
+        var pickedPhoto by remember { mutableStateOf<Uri?>(null) }
+        var photoRemoved by remember { mutableStateOf(false) }
+        // androids photo picker, no permissions needed
+        val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) {
+                pickedPhoto = uri
+                photoRemoved = false
+            }
+        }
+        val photo = controller.photoToShow(pickedPhoto, photoRemoved, oldCampsite?.imageUrl)
+
         Column() {
             Row() {
                 Header(
@@ -136,6 +158,53 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                 .weight(1f).background(secondaryGreenColor)
                     .verticalScroll(rememberScrollState())
             ) {
+                // see [32.a] in Citation.md
+                // the campsites photo, optional (US 02.01.02)
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = fieldModifier,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        if (photo != null) {
+                            CampsitePhoto(
+                                photo = photo,
+                                name = campsiteNameState.text.toString().ifBlank { "the campsite" },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(160.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .testTag("campsitePhotoPreview"),
+                            )
+                        } else {
+                            Text("No photo yet", modifier = Modifier.testTag("noCampsitePhoto"))
+                        }
+                        Row {
+                            Button(
+                                onClick = {
+                                    pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                                },
+                                modifier = Modifier.testTag("pickCampsitePhoto"),
+                            ) {
+                                Text(if (photo == null) "Add Photo" else "Change Photo")
+                            }
+                            if (photo != null) {
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Button(
+                                    onClick = {
+                                        pickedPhoto = null
+                                        photoRemoved = true
+                                    },
+                                    modifier = Modifier.testTag("removeCampsitePhoto"),
+                                ) {
+                                    Text("Remove Photo")
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // Campsite name input field
                 Row(
                     modifier = Modifier.fillMaxWidth()
@@ -278,7 +347,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                                 Toast.makeText(context, "Enter a valid price per night", Toast.LENGTH_SHORT).show()
                                 return@Button
                             }
-                            // see [39] in Citation.md
+                            // see [28.a] in Citation.md
                             // without a booking period lottery winners have no dates to pick
                             val bookingOpen = bookingPeriodStartState.text.toString()
                             val bookingEnd = bookingPeriodEndState.text.toString()
@@ -300,7 +369,9 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                                         "maxOccupancy" to maxOccupancy,
                                         "pricePerNight" to pricePerNight,
                                         "availability.openNights" to bookingPeriod,
-                                    )
+                                    ),
+                                    newPhoto = pickedPhoto, // see [32.a] in Citation.md
+                                    removePhoto = photoRemoved,
                                 ) { success, error ->
                                     if (success) {
                                         Toast.makeText(context, "Campsite Updated", Toast.LENGTH_SHORT).show()
@@ -313,9 +384,14 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                                     navController, name, location, description, maxOccupancy, pricePerNight,
                                     // the Bookings Open/End boxes saved as YYYY-MM-DD so search and lottery winners can use them
                                     AvailabilitySchedule(bookingPeriod, emptyList()),
-                                    rulesAndPolicy
-                                ) { success ->
-                                    val message = if (success) "Campsite registered" else "Could not register the campsite"
+                                    rulesAndPolicy,
+                                    photo = pickedPhoto, // see [32.a] in Citation.md
+                                ) { success, photoError ->
+                                    val message = when {
+                                        !success -> "Could not register the campsite"
+                                        photoError != null -> photoError
+                                        else -> "Campsite registered"
+                                    }
                                     Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                                 }
                             }

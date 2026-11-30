@@ -107,7 +107,7 @@ object Routes {
     // Administrator screens.
     const val NOTIFICATION_LOGS = "notification_logs"
     const val MESSAGE_LOGS = "message_logs" // US 03.12.01
-    const val IMAGES = "images" // see [36] in Citation.md
+    const val IMAGES = "images" // see [26.a] in Citation.md
     const val ADMIN_RATINGS = "admin_ratings"
     const val ADMIN_CAMPSITES = "admin_campsites"
 
@@ -241,7 +241,7 @@ fun App(id: String, model: Model) {
     val reviews = remember { ReviewsView(model) }
     val adminRatingsView = remember { AdminRatingsView(model) }
     val adminCampsiteView = remember { AdminCampsiteView(model) }
-    val adminBrowseProfilesView = remember { AdminBrowseProfilesView(model) }
+    val adminBrowseProfilesView = remember { AdminBrowseProfilesView(model) } // see [29.a] in Citation.md
 
     // Retrieve the current user and determine the initial route.
     LaunchedEffect(Unit) {
@@ -342,7 +342,8 @@ fun App(id: String, model: Model) {
 
         composable(Routes.ADMIN_CAMPSITES) { adminCampsiteView.ShowScreen(navController) }
 
-        composable(Routes.BROWSE_PROFILES) { adminBrowseProfilesView.ShowScreen(navController) }
+        // loads itself when it opens and after deleting someone (US 03.05.01 03.02.01 03.07.01)
+        composable(Routes.BROWSE_PROFILES) { adminBrowseProfilesView.ShowScreen(navController) } // see [29.a] in Citation.md
     }
 
     // The views have been registered, so load their initial data.

@@ -288,7 +288,7 @@ abstract class View: ViewObserver<Model>{
      * @param backgroundColor whats drawn behind the tabs so the rounded corners match the header,
      * leave it unspecified when the screen already draws a background there
      */
-    // rounded tabs see [27] in Citation.md
+    // rounded tabs see [17.a] in Citation.md
     @Composable
     protected fun TabManager(tabs: List<Tab>, state: String, backgroundColor: Color = Color.Unspecified) {
         BoxWithConstraints(

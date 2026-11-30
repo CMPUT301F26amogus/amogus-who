@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// see [33] and [36] in Citation.md
+// see [23.a] and [26.a] in Citation.md
 /**
  * tests building the list of pictures an admin browses (US 03.06.01)
  * loading and removing them goes to firebase so thats tested in the app

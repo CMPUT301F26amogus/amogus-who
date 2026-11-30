@@ -70,7 +70,7 @@ class SearchController(
                 showResults(named)
                 return@filterCampsite
             }
-            // see [38] in Citation.md
+            // see [27.a] in Citation.md
             // reservations arent saved on the campsite so load them to hide campsites booked on those dates
             model.getAllBookedDates { booked ->
                 showResults(named.filter { isOpenFor(it, arrivalDate, departureDate, booked[it.id].orEmpty()) })
@@ -90,7 +90,7 @@ class SearchController(
                 campsite.description.contains(query, ignoreCase = true)
     }
 
-    // see [38] in Citation.md
+    // see [27.a] in Citation.md
     /**
      * true if the campsite can be booked for the whole stay
      *
