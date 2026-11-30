@@ -205,14 +205,15 @@ open class ProfileCard(
     title: String,
     email: String,
     phoneNumber: String,
-    onRemove: () -> Unit,
+    onRemove: () -> Unit = {},
     onDetails: () -> Unit,
     val profilePic: @Composable () -> Unit,
     colourPrimary: Color,
     colourSecondary: Color,
     colourTitleText: Color,
     colourActionText: Color,
-    tag: String
+    tag: String,
+    val showRemove: Boolean = false
 ) : CampsiteCard(
     title = title,
     subtitle = email,
@@ -227,31 +228,52 @@ open class ProfileCard(
             )
         }
     ),
-    actionButtons = List<ActionButton> (
-        size = 2,
-        init = {
-            if (it == 0){
-                DeleteButton(
-                    onPress = onRemove,
-                    subject = "",
-                    tag = "RemoveButton"
-                )
-            }else {
-                IconButton(
-                    onPress = onDetails,
-                    fillColour = colourSecondary,
-                    label = "Details",
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Filled.KeyboardArrowRight,
-                            contentDescription = "RightArrow"
+    actionButtons =
+        if (showRemove) {
+            List<ActionButton> (
+                size = 2,
+                init = {
+                    if (it == 0){
+                        DeleteButton(
+                            onPress = onRemove,
+                            subject = "",
+                            tag = "RemoveButton"
                         )
-                    },
-                    tag = "DetailsButton"
-                )
-            }
-        }
-    ),
+                    }else {
+                        IconButton(
+                            onPress = onDetails,
+                            fillColour = colourSecondary,
+                            label = "Details",
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.Filled.KeyboardArrowRight,
+                                    contentDescription = "RightArrow"
+                                )
+                            },
+                            tag = "DetailsButton"
+                        )
+                    }
+                }
+            )
+        } else {
+            List<ActionButton> (
+                size = 1,
+                init = {
+                    IconButton(
+                        onPress = onDetails,
+                        fillColour = colourSecondary,
+                        label = "Details",
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Filled.KeyboardArrowRight,
+                                contentDescription = "RightArrow"
+                            )
+                        },
+                        tag = "DetailsButton"
+                    )
+                }
+            )
+        },
     colourPrimary = colourPrimary,
     colourSecondary = colourSecondary,
     colourTitleText = colourTitleText,
