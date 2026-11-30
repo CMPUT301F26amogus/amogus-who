@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.KeyboardArrowRight
@@ -43,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import com.example.code.ui.theme.PurpleGrey40
 import com.example.code.ui.theme.PurpleGrey80
+import kotlin.math.acos
 
 /** Element
  *
@@ -190,8 +193,82 @@ abstract class ViewCard(
     protected open fun DrawActionButtons() {}
 }  //  end of ViewCard
 
-/**
+/**ProfileCard
+ *
+ * subclass of CampsiteCard
+ * @param title         name of the user
+ * @param email         email of the user
+ * @param phoneNumber   phone number of the user
+ *
  * */
+open class ProfileCard(
+    title: String,
+    email: String,
+    phoneNumber: String,
+    onRemove: () -> Unit,
+    onDetails: () -> Unit,
+    val profilePic: @Composable () -> Unit,
+    colourPrimary: Color,
+    colourSecondary: Color,
+    colourTitleText: Color,
+    colourActionText: Color,
+    tag: String
+) : CampsiteCard(
+    title = title,
+    subtitle = email,
+    rating = "",
+    quickDetails = List<LongDetail>(
+        size = 1,
+        init= {
+            LongDetail(
+                text = phoneNumber,
+                color = colourSecondary,
+                tag = "PhoneNumberBox"
+            )
+        }
+    ),
+    actionButtons = List<ActionButton> (
+        size = 2,
+        init = {
+            if (it == 0){
+                DeleteButton(
+                    onPress = onRemove,
+                    subject = "",
+                    tag = "RemoveButton"
+                )
+            }else {
+                IconButton(
+                    onPress = onDetails,
+                    fillColour = colourSecondary,
+                    label = "Details",
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Filled.KeyboardArrowRight,
+                            contentDescription = "RightArrow"
+                        )
+                    },
+                    tag = "DetailsButton"
+                )
+            }
+        }
+    ),
+    colourPrimary = colourPrimary,
+    colourSecondary = colourSecondary,
+    colourTitleText = colourTitleText,
+    colourActionText = colourActionText,
+    tag = tag,
+) {
+    @Composable
+    override fun DrawTopRightIcon() {
+        Row(
+            modifier = Modifier
+                .size(85.dp)
+                .padding(8.dp)
+        ) {
+            profilePic()
+        }
+    }
+}
 
 
 /**EntrantCampsiteCard
