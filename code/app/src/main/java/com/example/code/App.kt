@@ -92,7 +92,7 @@ object Routes {
     const val OWNER_CAMPSITES = "owner_campsites"
     const val OWNER_RESERVATIONS = "owner_reservations"
     const val OWNER_LOTTERIES = "owner_lotteries"
-    const val LOTTERY_WAITLIST = "lottery_waitlist" // [5]
+    const val LOTTERY_WAITLIST = "lottery_waitlist" // nat[5]
     const val OWNER_SENT_NOTIFICATIONS = "owner_sent_notifications"
     const val ADD_EDIT_CAMPSITE = "add_edit_campsite"
 
@@ -194,7 +194,7 @@ fun App(id: String, model: Model) {
     val ownerCampsitesView = remember { OwnerCampsiteListView(model) }
     val ownerReservationsView = remember { OwnerReservationsView(model) }
     val ownerLotteriesView = remember { OwnerLotteriesView(model) }
-    val lotteryWaitlistView = remember { LotteryWaitlistView() } // [5]
+    val lotteryWaitlistView = remember { LotteryWaitlistView() } // nat[5]
     val ownerSentNotificationsView = remember { OwnerSentNotificationsView(model) }
     val addEditCampsiteView = remember { AddEditCampsite(model) }
     val addEditLotteryView = remember { AddEditLottery(model) }

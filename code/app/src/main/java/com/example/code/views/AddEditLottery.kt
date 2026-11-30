@@ -152,8 +152,8 @@ class AddEditLottery(private val model: Model) : View(), InputFieldFunctions{   
             selectedCampsites.addAll(oldLottery!!.pendingCampsiteIds)   // nat[17]
             maxWinners.value = oldLottery!!.numWinners.toString()
             maxWaitlist.value = oldLottery!!.waitlistCapacity.toString()
-            registrationStart.value = oldLottery!!.registrationStart      // [1]
-            registrationEnd.value = oldLottery!!.registrationEnd          // [1]
+            registrationStart.value = oldLottery!!.registrationStart      // nat[1]
+            registrationEnd.value = oldLottery!!.registrationEnd          // nat[1]
             bookingStart.value = oldLottery!!.bookingStart
             bookingEnd.value = oldLottery!!.bookingEnd
         } else {

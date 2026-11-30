@@ -12,13 +12,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items                           // [5]
+import androidx.compose.foundation.lazy.items                           // nat[5]
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue                                // [5]
-import androidx.compose.runtime.mutableStateOf                          // [5]
-import androidx.compose.runtime.setValue                                // [5]
+import androidx.compose.runtime.getValue                                // nat[5]
+import androidx.compose.runtime.mutableStateOf                          // nat[5]
+import androidx.compose.runtime.setValue                                // nat[5]
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,19 +30,19 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.code.model.EntryStatus
-import com.example.code.model.Lottery                                   // [5]
+import com.example.code.model.Lottery                                   // nat[5]
 import com.example.code.model.WaitlistEntry
 import com.example.code.ui.theme.CodeTheme
 
 /**
  *  LotteryWaitlistView: the page that shows the owner the waitlist of a lottery
  */
-class LotteryWaitlistView: View() {                                                     // [5]
-    private var lottery by mutableStateOf<Lottery?>(null)                       // [5]
-    private var entrantNames by mutableStateOf<Map<String, String>>(emptyMap()) // [5]
+class LotteryWaitlistView: View() {                                                     // nat[5]
+    private var lottery by mutableStateOf<Lottery?>(null)                       // nat[5]
+    private var entrantNames by mutableStateOf<Map<String, String>>(emptyMap()) // nat[5]
 
     @Composable
-    private fun WaitlistEntry(entry: WaitlistEntry, entrantName: String) {              // [5]
+    private fun WaitlistEntry(entry: WaitlistEntry, entrantName: String) {              // nat[5]
 
         val affirmativeColor = Color(0xff9bfa8f)
         val neutralColor = Color(0xffe2dde6)
@@ -56,7 +56,7 @@ class LotteryWaitlistView: View() {                                             
                 modifier = Modifier,
             ) {
                 Text(
-                    text = entrantName,                                                 // [5]
+                    text = entrantName,                                                 // nat[5]
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = primaryGreenTextColor,
@@ -128,7 +128,7 @@ class LotteryWaitlistView: View() {                                             
      */
     @Composable
     fun ShowScreen(navController: NavController) {
-        val displayedLottery = lottery                                                  // [5]
+        val displayedLottery = lottery                                                  // nat[5]
 
         Column {
             Header(

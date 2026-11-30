@@ -1047,10 +1047,10 @@ open class Model: ModelUpdater<View>{
     }
 
     /** Sets the specific lottery to be displayed */
-    fun settTheLottery(newLottery: Lottery?, afterNotify: () -> Unit = {}) { // [4]
+    fun settTheLottery(newLottery: Lottery?, afterNotify: () -> Unit = {}) { // nat[4]
         theLottery = newLottery
         notifyViews()
-        afterNotify() // [4]
+        afterNotify() // nat[4]
     }
 
     /**
@@ -2628,7 +2628,7 @@ open class Model: ModelUpdater<View>{
 
 
     //region Notifications
-    // [2]
+    // nat[2]
 
     /**
      * Sends a notification to the user

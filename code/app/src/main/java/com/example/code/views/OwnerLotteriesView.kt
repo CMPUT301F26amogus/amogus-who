@@ -54,7 +54,7 @@ class OwnerLotteriesView(model : Model) : View() {
     val drawnStatusColor = Color(0xffe2dde6)
     val controller by lazy { OwnerLotteriesController(model = model) }
 
-    var lotteries by mutableStateOf<List<Lottery>>(emptyList()) // [4]
+    var lotteries by mutableStateOf<List<Lottery>>(emptyList()) // nat[4]
 
     override fun update(model: Model) {
         model.getLotteriesByOwner(ownerId = model.currentDeviceId) { lotteries = it }

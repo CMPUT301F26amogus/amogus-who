@@ -31,7 +31,7 @@ class AddEditLotteryController(
      * @param onResult callback with the created/updated lottery or the failure
      */
     fun onSave(
-        navController: NavController? = null, // [4]
+        navController: NavController? = null, // nat[4]
         campsites: List<String>,
         pendingCampsites: List<String> = emptyList(),  // nat[17]
         numWinners: String,

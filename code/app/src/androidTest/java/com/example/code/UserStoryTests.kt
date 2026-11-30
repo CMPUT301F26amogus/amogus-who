@@ -295,7 +295,7 @@ class UserStoryTests {
                 // reserving and cancelling make docs with new ids so remember what was already there
                 val reservationsBefore = myDocIds(reservationRef)
                 val notificationsBefore = myDocIds(notificationRef)
-                val lotteriesBefore = await(lotteryRef.whereEqualTo("ownerId", deviceId).get())         // [2]
+                val lotteriesBefore = await(lotteryRef.whereEqualTo("ownerId", deviceId).get())         // nat[2]
                     .documents.map { it.id }.toSet()
                 try {
                     await(userDoc.set(User(
@@ -304,9 +304,9 @@ class UserStoryTests {
                         notificationsEnabled = notificationsOn,
                         role = role,
                     )))
-                    await(campsiteRef.document(testCampsite.id).set(testCampsite))                      // [2]
-                    await(campsiteRef.document(firstLotteryCampsite.id).set(firstLotteryCampsite))      // [2]
-                    await(campsiteRef.document(secondLotteryCampsite.id).set(secondLotteryCampsite))    // [2]
+                    await(campsiteRef.document(testCampsite.id).set(testCampsite))                      // nat[2]
+                    await(campsiteRef.document(firstLotteryCampsite.id).set(firstLotteryCampsite))      // nat[2]
+                    await(campsiteRef.document(secondLotteryCampsite.id).set(secondLotteryCampsite))    // nat[2]
                     entrantCampsites.forEach { await(campsiteRef.document(it.id).set(it)) }
                     seededEntrants.forEach { await(usersRef.document(it.deviceId).set(it)) }
                     (seededReservations + entrantReservations).forEach {
@@ -324,11 +324,11 @@ class UserStoryTests {
                     }
                     entrantCampsites.forEach { await(campsiteRef.document(it.id).delete()) }
                     await(campsiteRef.document(testCampsite.id).delete())
-                    await(campsiteRef.document(firstLotteryCampsite.id).delete())                // [2]
-                    await(campsiteRef.document(secondLotteryCampsite.id).delete())               // [2]
-                    await(lotteryRef.whereEqualTo("ownerId", deviceId).get()).documents          // [2]
-                        .filter { it.id !in lotteriesBefore }                                                         // [2]
-                        .forEach { await(it.reference.delete()) }                                              // [2]
+                    await(campsiteRef.document(firstLotteryCampsite.id).delete())                // nat[2]
+                    await(campsiteRef.document(secondLotteryCampsite.id).delete())               // nat[2]
+                    await(lotteryRef.whereEqualTo("ownerId", deviceId).get()).documents          // nat[2]
+                        .filter { it.id !in lotteriesBefore }                                                         // nat[2]
+                        .forEach { await(it.reference.delete()) }                                              // nat[2]
                     deleteNewDocs(reservationRef, reservationsBefore)
                     deleteNewDocs(notificationRef, notificationsBefore)
                     if (savedUser != null) await(userDoc.set(savedUser)) else await(userDoc.delete())
