@@ -1074,7 +1074,7 @@ open class Model: ModelUpdater<View>{
     }
 
     /** Sets the specific lottery to be displayed */
-    fun settTheLottery(newLottery: Lottery?, afterNotify: () -> Unit = {}, showReserve: Boolean = false) { // [4]
+    fun settTheLottery(newLottery: Lottery?, showReserve: Boolean = false, afterNotify: () -> Unit = {}) { // [4]
         theLottery = newLottery
         showReserveButton = showReserve
         notifyViews()
