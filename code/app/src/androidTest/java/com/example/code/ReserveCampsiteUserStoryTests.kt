@@ -9,6 +9,14 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performScrollTo
@@ -23,6 +31,10 @@ import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.code.model.Campsite
+import com.example.code.model.EntryStatus
+import com.example.code.model.Lottery
+import com.example.code.model.LotteryStatus
+import com.example.code.model.WaitlistEntry
 import com.example.code.model.Reservation
 import com.example.code.model.ReservationStatus
 import com.example.code.model.Role
@@ -43,13 +55,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 /**
  * user story tests for the confirmation on the reserve screen
  *
- * nothing in the app opens the reserve screen yet (that comes with US 01.04.01)
- * so this shows the screen on its own with the test campsite picked in the model
+ * winning a lottery is the only way to book so this device has won a lottery with both test campsites,
+ * see [37.a] in Citation.md
+ * this shows the screen on its own with the win and the test campsite picked in the model
  * puts the devices real profile back and deletes what the test made when its done
  */
 @RunWith(AndroidJUnit4::class)
@@ -94,6 +108,25 @@ class ReserveCampsiteUserStoryTests {
     private val checkIn = LocalDate.now().plusDays(60)
     private val checkOut = checkIn.plusDays(2)
 
+    // see [37.a] in Citation.md
+    // a lottery this device won with both campsites, its booking period starts just before the stay
+    // so the calendar opens on the stays month
+    private val lotteryId = "us-01-05-lottery-$deviceId"
+    private val lottery = Lottery(
+        name = "US 01.05 Lottery",
+        id = lotteryId,
+        ownerId = listOf("us-01-owner-$deviceId"),
+        campsiteIds = listOf(campsite.id, noRulesCampsite.id),
+        registrationStart = LocalDate.now().minusDays(10).toString(),
+        registrationEnd = LocalDate.now().minusDays(1).toString(),
+        bookingStart = checkIn.minusDays(2).toString(),
+        bookingEnd = checkIn.plusDays(14).toString(),
+        numWinners = 1,
+        status = LotteryStatus.DRAWN,
+        waitlist = listOf(WaitlistEntry(deviceId = deviceId, lotteryId = lotteryId, status = EntryStatus.SELECTED)),
+    )
+    private val lotteryRef by lazy { Firebase.firestore.collection("lotteries") }
+
     private var savedUser: Map<String, Any>? = null
     private var reservationsBefore = emptySet<String>()
     private var notificationsBefore = emptySet<String>()
@@ -120,11 +153,12 @@ class ReserveCampsiteUserStoryTests {
         await(userDoc.set(User(deviceId = deviceId, name = "US Test ENTRANT", role = Role.ENTRANT)))
         await(campsiteRef.document(campsite.id).set(campsite))
         await(campsiteRef.document(noRulesCampsite.id).set(noRulesCampsite))
+        await(lotteryRef.document(lotteryId).set(lottery))
 
-        // the screen reserves whatever campsite the model has picked
+        // the screen reserves whatever campsite the model has picked from the win, see [37.a] in Citation.md
         model = Model().apply {
             setDeviceInformation(deviceId)
-            settTempCampsite(campsite)
+            settLotteryReservation(lottery, campsite)
         }
         val view = ReserveCampsite(model)
         // registered so picking another campsite redraws the screen like in the app
@@ -148,23 +182,43 @@ class ReserveCampsiteUserStoryTests {
         }
         await(campsiteRef.document(campsite.id).delete())
         await(campsiteRef.document(noRulesCampsite.id).delete())
+        await(lotteryRef.document(lotteryId).delete())
         savedUser?.let { await(userDoc.set(it)) } ?: await(userDoc.delete())
     }
 
-    // types into the reserve form like an entrant would without pressing the button
+    // the calendar names each day like Sunday, December 27, 2026
+    private val dayLabel = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy", Locale.US)
+
+    // see [37.a] in Citation.md
+    // a day on the lottery calendar, material3 puts the date in the text or the content description
+    private fun day(date: LocalDate): SemanticsMatcher {
+        val label = date.format(dayLabel)
+        return (hasText(label, substring = true) or hasContentDescription(label, substring = true)) and
+            hasClickAction() and hasAnyAncestor(hasTestTag("availabilityCalendar"))
+    }
+
+    // scrolls the calendar to a day and taps it
+    private fun tapDay(date: LocalDate) = composeTestRule.run {
+        waitForTag("availabilityCalendar")
+        onNodeWithTag("availabilityCalendar").performScrollTo()
+        onNode(hasScrollAction() and hasAnyAncestor(hasTestTag("availabilityCalendar")))
+            .performScrollToNode(day(date))
+        onNode(day(date)).performClick()
+    }
+
+    // picks the stay on the calendar and types the guests like an entrant would without pressing the button
     private fun fill(arrival: LocalDate, departure: LocalDate, guests: String) {
-        val field = DateTimeFormatter.ofPattern("MMddyyyy")
-        composeTestRule.onNodeWithTag("arrivalDateInputField").performTextInput(arrival.format(field))
-        composeTestRule.onNodeWithTag("departureDateInputField").performTextInput(departure.format(field))
-        composeTestRule.onNodeWithTag("numberOfGuestsInputField").performTextInput(guests)
+        tapDay(arrival)
+        tapDay(departure)
+        composeTestRule.onNodeWithTag("numberOfGuestsInputField").performScrollTo().performTextInput(guests)
     }
 
     // fills the form and presses the button
     // ticks the rules box first unless told not to (US 02.11.01)
     private fun fillAndReserve(arrival: LocalDate, departure: LocalDate, guests: String, acceptRules: Boolean = true) {
         fill(arrival, departure, guests)
-        if (acceptRules) composeTestRule.onNodeWithTag("acceptRulesCheckbox").performClick()
-        composeTestRule.onNodeWithTag("reserveCampsiteButton").performClick()
+        if (acceptRules) composeTestRule.onNodeWithTag("acceptRulesCheckbox").performScrollTo().performClick()
+        composeTestRule.onNodeWithTag("reserveCampsiteButton").performScrollTo().performClick()
     }
 
     // how the popup shows dates like 05/01/27
@@ -241,10 +295,10 @@ class ReserveCampsiteUserStoryTests {
     // bad input isnt confirmed and nothing gets saved
     @Test
     fun us_01_05_01_reserve_screen_no_confirmation_for_bad_input() {
-        // leaving before arriving
-        fillAndReserve(checkOut, checkIn, "2")
+        // more guests than the campsite fits
+        fillAndReserve(checkIn, checkOut, "5")
 
-        waitForText("Departure has to be after arrival")
+        waitForText("This campsite fits at most 4 guests")
         composeTestRule.onNodeWithText("Reservation confirmed").assertDoesNotExist()
         assertTrue(newReservations().isEmpty())
     }
@@ -256,9 +310,9 @@ class ReserveCampsiteUserStoryTests {
     // the entrant sees the owners rules with a box to agree to them that starts unticked
     @Test
     fun us_02_11_01_rules_shown_with_unticked_checkbox() {
-        composeTestRule.onNodeWithTag("tosBox").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("tosBox").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText(rules).assertIsDisplayed()
-        composeTestRule.onNodeWithTag("acceptRulesCheckbox").assertIsDisplayed().assertIsOff()
+        composeTestRule.onNodeWithTag("acceptRulesCheckbox").performScrollTo().assertIsDisplayed().assertIsOff()
 
         // tapping it ticks it and tapping again unticks it
         composeTestRule.onNodeWithTag("acceptRulesCheckbox").performClick().assertIsOn()
@@ -275,12 +329,12 @@ class ReserveCampsiteUserStoryTests {
         fill(checkIn, checkOut, "2")
 
         // the button is greyed out so tapping it does nothing
-        composeTestRule.onNodeWithTag("reserveCampsiteButton").assertIsNotEnabled().performClick()
+        composeTestRule.onNodeWithTag("reserveCampsiteButton").performScrollTo().assertIsNotEnabled().performClick()
         composeTestRule.onNodeWithText("Reservation confirmed").assertDoesNotExist()
         assertTrue(newReservations().isEmpty())
 
         // unticking greys it out again
-        composeTestRule.onNodeWithTag("acceptRulesCheckbox").performClick()
+        composeTestRule.onNodeWithTag("acceptRulesCheckbox").performScrollTo().performClick()
         composeTestRule.onNodeWithTag("reserveCampsiteButton").assertIsEnabled()
         composeTestRule.onNodeWithTag("acceptRulesCheckbox").performClick()
         composeTestRule.onNodeWithTag("reserveCampsiteButton").assertIsNotEnabled()
@@ -314,11 +368,11 @@ class ReserveCampsiteUserStoryTests {
     // a campsite with no rules has nothing to agree to so theres no box and reserving still works
     @Test
     fun us_02_11_01_no_checkbox_when_campsite_has_no_rules() {
-        composeTestRule.runOnIdle { model.settTempCampsite(noRulesCampsite) }
+        composeTestRule.runOnIdle { model.settLotteryReservation(lottery, noRulesCampsite) }
         composeTestRule.onNodeWithText(noRulesCampsite.name).assertIsDisplayed()
         composeTestRule.onNodeWithTag("acceptRulesCheckbox").assertDoesNotExist()
         // nothing to agree to so the button isnt greyed out
-        composeTestRule.onNodeWithTag("reserveCampsiteButton").assertIsEnabled()
+        composeTestRule.onNodeWithTag("reserveCampsiteButton").performScrollTo().assertIsEnabled()
 
         fillAndReserve(checkIn, checkOut, "2", acceptRules = false)
 
@@ -326,6 +380,19 @@ class ReserveCampsiteUserStoryTests {
         val saved = newReservations().single()
         assertEquals(noRulesCampsite.id, saved.campsiteId)
         assertFalse(saved.rulesAccepted)
+    }
+
+    // see [37.a] in Citation.md
+    // US 01.05.01
+    // booking is only through a lottery win so without one theres no calendar and the button is off
+    @Test
+    fun us_01_05_01_reserve_screen_needs_a_lottery_win() {
+        waitForTag("availabilityCalendar")
+        composeTestRule.runOnIdle { model.settLotteryReservation(null, campsite) }
+        waitForTag("noLotteryWin")
+        composeTestRule.onNodeWithTag("availabilityCalendar").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("acceptRulesCheckbox").performScrollTo().performClick()
+        composeTestRule.onNodeWithTag("reserveCampsiteButton").performScrollTo().assertIsNotEnabled()
     }
 
     // see [33.a] in Citation.md
@@ -346,7 +413,7 @@ class ReserveCampsiteUserStoryTests {
             latitude = 52.87,
             longitude = -118.08,
         )
-        composeTestRule.runOnUiThread { model.settTempCampsite(pinned) }
+        composeTestRule.runOnUiThread { model.settLotteryReservation(lottery, pinned) }
         composeTestRule.waitUntil(10_000) {
             composeTestRule.onAllNodesWithTag("reserveMiniMap").fetchSemanticsNodes().isNotEmpty()
         }

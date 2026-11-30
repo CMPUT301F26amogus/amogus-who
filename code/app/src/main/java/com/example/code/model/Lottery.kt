@@ -7,7 +7,8 @@ import java.time.format.DateTimeParseException
  * a lottery an owner runs for a campsite
  *
  * entrants join the waitlist during the registration period
- * then winners get drawn and book their dates during the booking period
+ * then winners get drawn and book a stay inside the booking period
+ * the booking period is the only booking period in the app, campsites dont have their own, see [37.a] in Citation.md
  *
  * every param has a default so firestore can load it
  * dates are saved as strings like 2027-05-01 since firestore cant store LocalDate,
@@ -23,8 +24,8 @@ import java.time.format.DateTimeParseException
  * @property status where the lottery is in its lifecycle
  * @param registrationStart first day entrants can join the waitlist
  * @param registrationEnd day registration closes
- * @param bookingStart first day winners can reserve their dates
- * @param bookingEnd day booking closes
+ * @param bookingStart the first night winners can stay
+ * @param bookingEnd the last check out day of the booking period
  * @param waitlist not used, entries live in the lottery's entrants subcollection
  * @throws IllegalArgumentException if a date isnt like 2027-05-01, a period ends before it starts
  * or registration doesnt end before booking starts
@@ -54,11 +55,11 @@ class Lottery(
     var registrationEnd: String = registrationEnd.trim()
         private set
 
-    /** first day of booking and it only changes through [setBookingPeriod] */
+    /** the first night winners can stay and it only changes through [setBookingPeriod] */
     var bookingStart: String = bookingStart.trim()
         private set
 
-    /** day booking closes and it only changes through [setBookingPeriod] */
+    /** the last check out day of the booking period and it only changes through [setBookingPeriod] */
     var bookingEnd: String = bookingEnd.trim()
         private set
 
@@ -77,13 +78,23 @@ class Lottery(
     fun registrationPeriod(): DateRange? = periodOrNull(registrationStart, registrationEnd)
 
     /**
-     * when winners can reserve their dates
+     * the nights winners can stay at the lotterys campsites
      *
      * its a function and not a property so firestore doesnt try to save it
      *
      * @return the booking period or null if it hasnt been set
      */
     fun bookingPeriod(): DateRange? = periodOrNull(bookingStart, bookingEnd)
+
+    // see [37.a] in Citation.md
+    /**
+     * the booking period as a schedule so the free stays can be worked out (US 01.04.01)
+     *
+     * its a function and not a property so firestore doesnt try to save it
+     *
+     * @return a schedule open from [bookingStart] to [bookingEnd], with no open nights if the period isnt set
+     */
+    fun bookingSchedule(): AvailabilitySchedule = AvailabilitySchedule(listOf(bookingStart, bookingEnd))
 
     /**
      * sets when entrants can join the waitlist
@@ -99,7 +110,7 @@ class Lottery(
     }
 
     /**
-     * sets when winners can reserve their dates
+     * sets the nights winners can stay
      *
      * @param period the new booking period
      * @throws IllegalArgumentException if a date isnt like 2027-05-01, it ends before it starts
@@ -155,7 +166,7 @@ class Lottery(
     }
 
     /**
-     * checks if winners can reserve on a day
+     * checks if a day is in the booking period
      *
      * @param date the day to check, today by default
      * @return true if the day is in the booking period, false if its over or not set
@@ -194,8 +205,10 @@ class Lottery(
     /**
      * checks if a winner can reserve on a day (US 01.04.01 01.04.02)
      *
-     * they have to be a winner who hasnt answered yet and if the owner set a booking period it has to be open
-     * a lottery without a booking period lets winners reserve any time
+     * they have to be a winner who hasnt answered yet
+     * they can reserve as soon as theyre drawn, the booking period is when they stay not when they book,
+     * see [37.a] in Citation.md
+     * once its last check out day comes theres no night left to stay so booking has closed
      *
      * @param deviceId device id of the entrant
      * @param date the day to check, today by default
@@ -204,8 +217,7 @@ class Lottery(
     fun whyCantReserve(deviceId: String, date: LocalDate = LocalDate.now()): String? {
         whyNotAWinner(deviceId)?.let { return it }
         val booking = bookingPeriod() ?: return null
-        if (date.isBefore(LocalDate.parse(booking.start))) return "Booking for this lottery opens ${booking.start}"
-        if (!bookingOpenOn(date)) return "Booking for this lottery has closed"
+        if (!date.isBefore(LocalDate.parse(booking.end))) return "Booking for this lottery has closed"
         return null
     }
 
