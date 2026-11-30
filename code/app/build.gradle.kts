@@ -41,6 +41,8 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.material3)
+    implementation(libs.material3)
+    implementation("com.google.firebase:firebase-storage")
     androidTestImplementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
@@ -61,4 +63,18 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore")
     // nice ui stuff
     implementation(libs.androidx.compose.material.icons.core)
+    // For camera scanning + barcode generation on Android
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")                          // draws the QR code
+    val cameraxVersion = "1.6.2"
+    implementation("androidx.camera:camera-core:$cameraxVersion")
+    implementation("androidx.camera:camera-camera2:$cameraxVersion")
+    implementation("androidx.camera:camera-lifecycle:$cameraxVersion")
+    implementation("androidx.camera:camera-view:$cameraxVersion")
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")
+    // loads pictures from their links for the admin images screen, see [36] in Citation.md
+    val coilVersion = "3.3.0"
+    implementation("io.coil-kt.coil3:coil-compose:$coilVersion")
+    implementation("io.coil-kt.coil3:coil-network-okhttp:$coilVersion")
+    // openstreetmap maps for campsite locations, no api key needed, see [33.a] in Citation.md
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
 }

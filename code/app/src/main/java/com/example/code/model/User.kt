@@ -119,6 +119,33 @@ open class User(
         _roles.remove(role)
     }
 
+    // see [25.a] in Citation.md
+    /**
+     * lets an admin also be a campsite owner or entrant on their admin profile (US 03.11.01)
+     *
+     * @param role OWNER or ENTRANT, does nothing if they already have it
+     * @throws IllegalStateException if the user isnt an admin
+     * @throws IllegalArgumentException if asked to add ADMIN
+     */
+    fun addRoleAsAdmin(role: Role) {
+        check(hasRole(Role.ADMIN)) { "Only admins can add roles to their own profile" }
+        require(role != Role.ADMIN) { "Admin can't be added this way" }
+        addRole(role)
+    }
+
+    /**
+     * stops an admin being a campsite owner or entrant, they stay an admin (US 03.11.01)
+     *
+     * @param role OWNER or ENTRANT, does nothing if they dont have it
+     * @throws IllegalStateException if the user isnt an admin
+     * @throws IllegalArgumentException if asked to remove ADMIN
+     */
+    fun removeRoleAsAdmin(role: Role) {
+        check(hasRole(Role.ADMIN)) { "Only admins can remove roles from their own profile" }
+        require(role != Role.ADMIN) { "Admins can't remove their own admin role" }
+        if (hasRole(role)) removeRole(role)
+    }
+
     override fun equals(other: Any?): Boolean =
         other is User && other.deviceId == deviceId
 
