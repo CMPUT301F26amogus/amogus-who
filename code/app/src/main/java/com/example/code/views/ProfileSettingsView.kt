@@ -6,8 +6,7 @@ import View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,16 +17,30 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ElevatedButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
@@ -40,14 +53,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import Model
 import com.example.code.controllers.ProfileSettingsController
 
+/**
+ * the signed in users own profile, their picture, details, notifications and deleting it
+ * (US 01.07.03 01.08.01 01.08.02 01.10.01)
+ *
+ * @param M the model the profile is loaded from and saved to
+ */
 class ProfileSettingsView(M: Model): View() {
 
     private var screenColors by mutableStateOf(roleColorsFor(null))                                           // [18.n]
@@ -58,13 +78,18 @@ class ProfileSettingsView(M: Model): View() {
     // link to their profile picture, state so the picture shows as soon as its uploaded (US 01.08.02)
     var pictureUrl by mutableStateOf<String?>(null)
 
+    // the grey the text boxes are filled with, same as the search page
+    private val fieldColor = Color(0xffece6f0)
+    private val deleteColor = Color(0xffb3261e)
+
     override fun update(model: Model) {
         model.getUserObj { result ->
             screenColors = roleColorsFor(result)                                                              // [18.n]
             if (result != null) {
                 oldName = result.name
-                oldEmail = result.email.toString()
-                oldNumber = result.phone.toString()
+                // a missing email or phone is null, so dont show or save the word null
+                oldEmail = result.email ?: ""
+                oldNumber = result.phone ?: ""
                 oldNotifications = result.notificationsEnabled
                 pictureUrl = result.profileImageUrl?.takeIf { it.isNotBlank() }
             }
@@ -81,6 +106,10 @@ class ProfileSettingsView(M: Model): View() {
         var notifications by remember { mutableStateOf(oldNotifications) }
         // what happened with the picture, like "Picture updated"
         var pictureMessage by remember { mutableStateOf<String?>(null) }
+        // shown under the details once they're saved
+        var savedMessage by remember { mutableStateOf<String?>(null) }
+        // deleting cant be undone so it asks first
+        var confirmDelete by remember { mutableStateOf(false) }
         // androids photo picker, no permissions needed (US 01.08.02)
         val pickPicture = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             if (uri != null) pictureMessage = "Uploading..."
@@ -90,200 +119,223 @@ class ProfileSettingsView(M: Model): View() {
         LaunchedEffect(Unit) {
             controller.loadNotificationsEnabled { notifications = it }
         }
-        Column() {
-            Row() {
-                Header(
-                    headerText = "Profile Settings",
-                    backgroundColor = screenColors.headerBackground,                                          // [18.n]
-                    textColor = screenColors.headerText,                                                      // [18.n]
-                )
-            }
-            // scrolls so Delete Profile stays reachable on short screens, the picture buttons and message take room
-            Column(modifier = Modifier.fillMaxWidth().weight(1f).background(screenColors.bodyBackground)      // [18.n]
-                .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally){
-                Spacer(modifier = Modifier.height(10.dp))
-                val picture = pictureUrl
-                if (picture != null) {
-                    AsyncImage(
-                        model = picture,
-                        contentDescription = "Profile picture",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(120.dp).clip(CircleShape).testTag("profilePicture"),
-                    )
-                } else {
-                    Box(
-                        Modifier.size(120.dp).background(entrantHeaderTextColor, shape = CircleShape)
-                            .testTag("noProfilePicture")
-                    )
-                }
-                Row {
-                    ElevatedButton(
-                        onClick = {
-                            pickPicture.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = primaryPurple),
-                        modifier = Modifier.width(160.dp).height(60.dp).testTag("changePicture"),
+        Column {
+            Header(
+                headerText = "Profile Settings",
+                backgroundColor = screenColors.headerBackground,                                              // [18.n]
+                textColor = screenColors.headerText,                                                          // [18.n]
+            )
+            // scrolls so Delete Profile stays reachable on short screens
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .background(screenColors.bodyBackground)                                                  // [18.n]
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                // the picture with the name under it
+                Card {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Text(text = if (picture == null) "Add Picture" else "Change Picture", color = Color(0xff40139a))
-                    }
-                    // theres only something to remove once they have a picture
-                    if (picture != null) {
-                        Spacer(modifier = Modifier.width(10.dp))
-                        ElevatedButton(
-                            onClick = { controller.onRemovePicture { pictureMessage = it } },
-                            colors = ButtonDefaults.buttonColors(containerColor = primaryPurple),
-                            modifier = Modifier.width(160.dp).height(60.dp).testTag("removePicture"),
-                        ) {
-                            Text(text = "Remove Picture", color = Color(0xff40139a))
+                        val picture = pictureUrl
+                        if (picture != null) {
+                            AsyncImage(
+                                model = picture,
+                                contentDescription = "Profile picture",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(120.dp).clip(CircleShape).testTag("profilePicture"),
+                            )
+                        } else {
+                            // the first letter of their name until they add a picture
+                            Box(
+                                modifier = Modifier
+                                    .size(120.dp)
+                                    .background(secondaryGreenColor, CircleShape)
+                                    .testTag("noProfilePicture"),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = oldName.trim().take(1).uppercase(),
+                                    fontSize = 48.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = primaryGreenTextColor,
+                                )
+                            }
                         }
-                    }
-                }
-                pictureMessage?.let {
-                    Text(it, color = textColor, modifier = Modifier.testTag("pictureMessage"))
-                }
-                Spacer(modifier = Modifier.height(10.dp))
-                Row(modifier = Modifier.padding(horizontal = 20.dp).background(color = creamBG)
-                    .padding(20.dp).width(280.dp)) {
-                    TextField(
-                        value = name,
-                        onValueChange = {
-                            name = it
-                        },
-                        label = {
-                            Text("Full Name")
-                        },
-                        modifier = Modifier.width(220.dp)
-                    )
-                    Text("Confirm",modifier = Modifier.padding(vertical = 15.dp, horizontal = 5.dp).clickable(
-                        enabled = true,
-                        onClick = {
-                            controller.updateProfile(name = name, email = email, number = number)
-                        }), color = textColor)
-                }
-                Spacer(modifier = Modifier.height(10.dp))
-                Row(modifier = Modifier.padding(horizontal = 20.dp).background(color = creamBG)
-                    .padding(20.dp).width(280.dp)) {
-                    TextField(
-                        value = email,
-                        onValueChange = {
-                            email = it
-                        },
-                        label = {
-                            Text("email@example.com")
-                        },
-                        modifier = Modifier.width(220.dp)
-                    )
-                    Text("Confirm",modifier = Modifier.padding(vertical = 15.dp, horizontal = 5.dp).clickable(
-                        enabled = true,
-                        onClick = {
-                            controller.updateProfile(name = name, email = email, number = number)
-                        }), color = textColor)
-                }
-                Spacer(modifier = Modifier.height(10.dp))
-                Row(modifier = Modifier.padding(horizontal = 20.dp).background(color = creamBG)
-                    .padding(20.dp).width(280.dp)) {
-                    TextField(
-                        value = number,
-                        onValueChange = {
-                            number = it
-                        },
-                        label = {
-                            Text("(555)-555-5555")
-                        },
-                        modifier = Modifier.width(220.dp)
-                    )
-                    Text("Confirm",modifier = Modifier.padding(vertical = 15.dp, horizontal = 5.dp).clickable(
-                        enabled = true,
-                        onClick = {
-                            controller.updateProfile(name = name, email = email, number = number)
-                        }), color = textColor)
-                }
-                Spacer(modifier = Modifier.height(10.dp))
-                Row(modifier = Modifier.background(color = creamBG).padding(20.dp).width(290.dp)){
-                    Text("Allow Notifications?",modifier = Modifier.padding(horizontal = 20.dp)
-                        , color = textColor,
-                        fontWeight = FontWeight.Bold)
-                    if (notifications) {
                         Text(
-                            "No",
-                            modifier = Modifier.testTag("notificationsNo").clickable(
-                                enabled = true,
-                                onClick = {
-                                    notifications = false
-                                    controller.setNotificationsEnabled(false)
-                                })
-                            ,
-                            color = textColor,
-                            fontSize = 17.sp
+                            text = oldName.ifBlank { "Your profile" },
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = primaryGreenTextColor,
                         )
-                        Text(" | ",modifier = Modifier.padding(horizontal = 11.dp),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 25.sp)
-                        Box(
-                            modifier = Modifier.width(30.dp).height(30.dp).border(
-                                width = 1.dp,
-                                color = dark,
-                                shape = RectangleShape)
-                        ) {
-                            Text(
-                                "Yes",
-                                color = textColor,
-                                fontSize = 17.sp
-                            )
-                        }
-                    }else{
-                        Box(
-                            modifier = Modifier.width(30.dp).height(30.dp).border(
-                                width = 1.dp,
-                                color = dark,
-                                shape = RectangleShape,
-                            )
-                        ) {
-                            Text(
-                                "No",
-                                color = textColor,
-                                fontSize = 17.sp
-                            )
-                        }
-                        Text(" | ",modifier = Modifier.padding(horizontal = 11.dp),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 25.sp)
-                        Text(
-                            "Yes",
-                            modifier = Modifier.testTag("notificationsYes").clickable(
-                                enabled = true,
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Button(
                                 onClick = {
-                                    notifications = true
-                                    controller.setNotificationsEnabled(true)
-                                }),
-                            color = textColor,
-                            fontSize = 17.sp
+                                    pickPicture.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = primaryGreenTextColor),
+                                modifier = Modifier.testTag("changePicture"),
+                            ) {
+                                Text(if (picture == null) "Add Picture" else "Change Picture")
+                            }
+                            // theres only something to remove once they have a picture
+                            if (picture != null) {
+                                OutlinedButton(
+                                    onClick = { controller.onRemovePicture { pictureMessage = it } },
+                                    modifier = Modifier.testTag("removePicture"),
+                                ) {
+                                    Text("Remove Picture", color = secondaryPurple)
+                                }
+                            }
+                        }
+                        pictureMessage?.let {
+                            Text(it, color = textColor, fontSize = 14.sp, modifier = Modifier.testTag("pictureMessage"))
+                        }
+                    }
+                }
+
+                // name, email and phone with one save button
+                Card {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        CardTitle("Your details")
+                        RoundedField(name, { name = it; savedMessage = null }, "Full name", Icons.Outlined.Person, "profileName")
+                        RoundedField(
+                            email, { email = it; savedMessage = null }, "Email", Icons.Outlined.Email, "profileEmail",
+                            KeyboardOptions(keyboardType = KeyboardType.Email),
+                        )
+                        RoundedField(
+                            number, { number = it; savedMessage = null }, "Phone number", Icons.Outlined.Phone, "profilePhone",
+                            KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        )
+                        Button(
+                            onClick = {
+                                controller.updateProfile(name = name.trim(), email = email.trim(), number = number.trim())
+                                savedMessage = "Changes saved"
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = primaryGreenTextColor),
+                            modifier = Modifier.fillMaxWidth().height(48.dp).testTag("saveProfile"),
+                        ) {
+                            Text("Save changes", fontWeight = FontWeight.Bold)
+                        }
+                        savedMessage?.let {
+                            Text(it, color = textColor, fontSize = 14.sp, modifier = Modifier.testTag("profileSaved"))
+                        }
+                    }
+                }
+
+                // notifications on or off (US 01.10.01)
+                Card {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.Notifications, contentDescription = null, tint = primaryGreenTextColor)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Notifications", color = primaryGreenTextColor, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                if (notifications) "You'll hear about lotteries and reservations" else "You won't get any notifications",
+                                color = primaryTextColor,
+                                fontSize = 13.sp,
+                            )
+                        }
+                        Switch(
+                            checked = notifications,
+                            onCheckedChange = {
+                                notifications = it
+                                controller.setNotificationsEnabled(it)
+                            },
+                            colors = SwitchDefaults.colors(checkedTrackColor = primaryGreenTextColor),
+                            modifier = Modifier.testTag("notificationsSwitch"),
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(10.dp))
-                ElevatedButton(
-                    onClick = {
-                        controller.deleteProfile(navController) { message ->
-                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-                        }
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xfffad2cc)),
-                    modifier = Modifier.width(140.dp),
+
+                // deleting is set apart at the bottom since it cant be undone
+                OutlinedButton(
+                    onClick = { confirmDelete = true },
+                    modifier = Modifier.fillMaxWidth().height(48.dp).testTag("deleteProfile"),
                 ) {
-                    Text(text = "Delete Profile", color = Color(0xff2a2828))
+                    Text("Delete Profile", color = deleteColor, fontWeight = FontWeight.Bold)
                 }
             }
-            Row() {
-                Footer(
-                    navController = navController,
-                    textColor = screenColors.footerText,                                                      // [18.n]
-                    backgroundColor = screenColors.footerBackground,                                          // [18.n]
-                    buttonColor = screenColors.footerButton,                                                  // [18.n]
-                )
-            }
+            Footer(
+                navController = navController,
+                textColor = screenColors.footerText,                                                          // [18.n]
+                backgroundColor = screenColors.footerBackground,                                              // [18.n]
+                buttonColor = screenColors.footerButton,                                                      // [18.n]
+            )
         }
+
+        if (confirmDelete) {
+            AlertDialog(
+                onDismissRequest = { confirmDelete = false },
+                title = { Text("Delete your profile?") },
+                text = { Text("Your profile, campsites, lotteries, reservations and messages will be deleted. This can't be undone.") },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            confirmDelete = false
+                            controller.deleteProfile(navController) { message ->
+                                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                            }
+                        },
+                        modifier = Modifier.testTag("confirmDeleteProfile"),
+                    ) { Text("Delete", color = deleteColor) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmDelete = false }) { Text("Cancel") }
+                },
+            )
+        }
+    }
+
+    // a white rounded card around one part of the page
+    @Composable
+    private fun Card(content: @Composable () -> Unit) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(light, RoundedCornerShape(14.dp))
+                .padding(16.dp),
+        ) {
+            content()
+        }
+    }
+
+    @Composable
+    private fun CardTitle(text: String) {
+        Text(text, color = primaryGreenTextColor, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+    }
+
+    // a rounded grey text box with an icon, like the search page
+    @Composable
+    private fun RoundedField(
+        value: String,
+        onChange: (String) -> Unit,
+        label: String,
+        icon: ImageVector,
+        tag: String,
+        keyboard: KeyboardOptions = KeyboardOptions.Default,
+    ) {
+        TextField(
+            value = value,
+            onValueChange = onChange,
+            singleLine = true,
+            label = { Text(label) },
+            leadingIcon = { Icon(icon, contentDescription = null) },
+            keyboardOptions = keyboard,
+            shape = RoundedCornerShape(28.dp),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = fieldColor,
+                unfocusedContainerColor = fieldColor,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+            ),
+            modifier = Modifier.fillMaxWidth().testTag(tag),
+        )
     }
 }
 
