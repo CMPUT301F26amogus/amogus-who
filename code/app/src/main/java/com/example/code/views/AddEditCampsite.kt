@@ -282,7 +282,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = fieldModifier) {
-                        Text("Map Location", color = headerbgColor)
+                        Text("Map Location", color = entrantHeaderBackgroundColor)
                         Text("Tap the map where the campsite is", fontSize = 12.sp)
                         Spacer(modifier = Modifier.height(6.dp))
                         OsmMap(
