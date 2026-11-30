@@ -1086,6 +1086,7 @@ open class Model: ModelUpdater<View>{
             }
     }
 
+    //See [19] in nat_citation.md
     /**
      * Retrieves all readable campsites belonging to the specified owner and attaches their ratings.
      *
@@ -1119,6 +1120,7 @@ open class Model: ModelUpdater<View>{
             }
     }
 
+    //See [19] in nat_citation.md
     /**
      * Searches campsite names, locations, and descriptions using a case-insensitive substring match.
      *
@@ -1142,6 +1144,7 @@ open class Model: ModelUpdater<View>{
             }
     }
 
+    //See [19] in nat_citation.md
     /**
      * Filters campsites by the location and minimum guest capacity specified in the filter object.
      *
@@ -1169,6 +1172,7 @@ open class Model: ModelUpdater<View>{
             }
     }
 
+    //See [19] in nat_citation.md
     /**
      * Retrieves selected descriptive and booking fields for every readable campsite.
      *
@@ -3883,6 +3887,7 @@ open class Model: ModelUpdater<View>{
         }
     }
 
+    //See [20] in nat_citation.md
     /**
      * Fetches display names for a set of document IDs from the supplied Firestore collection.
      *
@@ -3908,6 +3913,7 @@ open class Model: ModelUpdater<View>{
         }
     }
 
+    //See [20] in nat_citation.md
     /**
      * Fetches display names for the requested campsite IDs.
      *
@@ -3918,6 +3924,7 @@ open class Model: ModelUpdater<View>{
         fetchNames(campsiteRef, ids, onResult)
     }
 
+    //See [20] in nat_citation.md
     /**
      * Fetches display names for the requested user IDs.
      *
@@ -3928,6 +3935,7 @@ open class Model: ModelUpdater<View>{
         fetchNames(usersRef, ids, onResult)
     }
 
+    //See [20] in nat_citation.md
     /**
      * Loads each campsite’s rating subcollection, populates its in-memory ratings, then returns the campsites.
      *

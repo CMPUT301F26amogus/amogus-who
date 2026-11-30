@@ -4,6 +4,7 @@ import Model
 import com.example.code.model.Campsite
 import com.example.code.model.Rating
 
+//See [20] in nat_citation.md
 /**
  * Handles rating and reviewing operations for campsite entrants.
  *
