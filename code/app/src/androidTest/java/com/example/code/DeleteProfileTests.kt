@@ -36,7 +36,7 @@ import java.util.concurrent.TimeUnit
  * whatever a test made is deleted afterwards even if it fails partway
  */
 @RunWith(AndroidJUnit4::class)
-// [4.h]
+// made with LLM [4.h], modified in [5.h] and [6.h]
 class DeleteProfileTests {
     private val db = Firebase.firestore
     private val usersRef = db.collection("users")
@@ -52,7 +52,8 @@ class DeleteProfileTests {
     private val coOwnerId = "delete-test-coowner-$run"
     private val entrantId = "delete-test-entrant-$run"
     private val otherEntrantId = "delete-test-other-entrant-$run"
-    private val userIds = listOf(ownerId, coOwnerId, entrantId, otherEntrantId)
+    private val adminId = "delete-test-admin-$run"
+    private val userIds = listOf(ownerId, coOwnerId, entrantId, otherEntrantId, adminId)
 
     // everything a test saves, so cleanup knows what to delete
     private val made = mutableListOf<DocumentReference>()
@@ -90,6 +91,12 @@ class DeleteProfileTests {
         Notification(id = id, entrantId = to, content = "Delete test notification", type = NotificationType.INFO),
     )
 
+    // a notification an owner sent to someone else, it shows in the owners Sent Notifications
+    private fun seedSentNotification(id: String, from: String, to: String) = save(
+        notificationRef.document(id),
+        Notification(id = id, entrantId = to, ownerId = from, content = "Delete test sent notification", type = NotificationType.INFO),
+    )
+
     private fun seedMessage(id: String, from: String, to: String, reservationId: String) = save(
         messageRef.document(id),
         Message(id = id, senderId = from, recipientId = to, reservationId = reservationId, contents = "Hi"),
@@ -106,6 +113,34 @@ class DeleteProfileTests {
         }
         assertTrue("deleteProfile never answered", done.await(30, TimeUnit.SECONDS))
         return deleted
+    }
+
+    // signed in as one user, deletes another users profile the way an admin does
+    private fun deleteProfileOf(targetId: String, signedInAs: String): Boolean {
+        val model = Model().apply { setDeviceInformation(signedInAs) }
+        var deleted = false
+        val done = CountDownLatch(1)
+        model.deleteProfile(targetId) {
+            deleted = it
+            done.countDown()
+        }
+        assertTrue("deleteProfile never answered", done.await(30, TimeUnit.SECONDS))
+        return deleted
+    }
+
+    private fun cancellationsFor(userId: String) =
+        await(notificationRef.whereEqualTo("entrantId", userId).get()).documents
+            .mapNotNull { it.toObject(Notification::class.java) }
+            .filter { it.type == NotificationType.CANCELLATION }
+
+    // notifyUser saves in the background so keep looking for a while
+    private fun waitForCancellation(userId: String): Notification {
+        val giveUpAt = System.currentTimeMillis() + 10_000
+        while (true) {
+            cancellationsFor(userId).firstOrNull()?.let { return it }
+            check(System.currentTimeMillis() < giveUpAt) { "$userId was never sent a cancellation" }
+            Thread.sleep(250)
+        }
     }
 
     @After
@@ -242,5 +277,161 @@ class DeleteProfileTests {
         assertTrue("campsite was deleted", exists(site))
         assertTrue("other entrant's reservation was deleted", exists(otherBooking))
         assertTrue("other entrant's profile was deleted", exists(usersRef.document(otherEntrantId)))
+    }
+
+    // an admin deleting an owner removes the owners things, not the admins
+    // the admin is given data of every kind so a step that still looks at the signed in user would show up
+    @Test
+    fun adminDeletingAnotherUserRemovesTheirDataNotTheAdmins() {
+        seedUser(adminId, Role.ADMIN)
+        seedUser(ownerId, Role.OWNER)
+        seedUser(entrantId, Role.ENTRANT)
+
+        // what the owner being deleted has
+        val ownerLotteryId = "delete-test-admin-target-lottery-$run"
+        val ownerSite = seedCampsite("delete-test-admin-target-site-$run", ownerId, lotteryId = ownerLotteryId)
+        val ownerLottery = save(
+            lotteryRef.document(ownerLotteryId),
+            Lottery(id = ownerLotteryId, ownerId = listOf(ownerId), campsiteIds = listOf(ownerSite.id)),
+        )
+        val booking = seedReservation("delete-test-admin-target-booking-$run", ownerSite.id, entrantId)
+        val ownerNotification = seedNotification("delete-test-admin-target-note-$run", ownerId)
+        val ownerMessage = seedMessage("delete-test-admin-target-msg-$run", ownerId, entrantId, booking.id)
+        val ownerSentNotification = seedSentNotification("delete-test-admin-target-sent-$run", from = ownerId, to = entrantId)
+
+        // what the admin doing the deleting has
+        val adminLotteryId = "delete-test-admin-own-lottery-$run"
+        val adminSite = seedCampsite("delete-test-admin-own-site-$run", adminId, lotteryId = adminLotteryId)
+        val adminLottery = save(
+            lotteryRef.document(adminLotteryId),
+            Lottery(id = adminLotteryId, ownerId = listOf(adminId), campsiteIds = listOf(adminSite.id)),
+        )
+        val adminRating = seedRating(adminSite.id, adminId)
+        val adminBooking = seedReservation("delete-test-admin-own-booking-$run", adminSite.id, adminId)
+        val adminNotification = seedNotification("delete-test-admin-own-note-$run", adminId)
+        val adminMessage = seedMessage("delete-test-admin-own-msg-$run", adminId, entrantId, adminBooking.id)
+        val adminSentNotification = seedSentNotification("delete-test-admin-own-sent-$run", from = adminId, to = entrantId)
+
+        // the admin is on someone elses waitlist, their spot should still be there afterwards
+        val keptLotteryId = "delete-test-admin-kept-lottery-$run"
+        val keptLottery = lotteryRef.document(keptLotteryId)
+        made += keptLottery
+        await(
+            keptLottery.set(
+                mapOf(
+                    "id" to keptLotteryId,
+                    "ownerId" to listOf(entrantId),
+                    "campsiteIds" to emptyList<String>(),
+                    "waitlist" to listOf(
+                        WaitlistEntry(deviceId = adminId, lotteryId = keptLotteryId, status = EntryStatus.WAITING),
+                    ),
+                    "entrantIds" to listOf(adminId),
+                )
+            )
+        )
+
+        assertTrue("deleteProfile reported a failure", deleteProfileOf(ownerId, signedInAs = adminId))
+
+        // the owner and their things are gone
+        assertFalse("owner profile still exists", exists(usersRef.document(ownerId)))
+        assertFalse("owner's campsite still exists", exists(ownerSite))
+        assertFalse("owner's lottery still exists", exists(ownerLottery))
+        assertFalse("owner's notification still exists", exists(ownerNotification))
+        assertFalse("owner's message still exists", exists(ownerMessage))
+        assertEquals(ReservationStatus.REJECTED.name, await(booking.get()).getString("status"))
+
+        // a notification the owner sent stays for the entrant who got it, but no longer points at the owner
+        assertTrue("entrant lost a notification the owner sent them", exists(ownerSentNotification))
+        assertEquals("", await(ownerSentNotification.get()).getString("ownerId"))
+
+        // the admin and all their things are untouched
+        assertTrue("admin profile was deleted", exists(usersRef.document(adminId)))
+        assertTrue("admin's campsite was deleted", exists(adminSite))
+        assertTrue("admin's lottery was deleted", exists(adminLottery))
+        assertTrue("admin's rating was deleted", exists(adminRating))
+        assertTrue("admin's reservation was deleted", exists(adminBooking))
+        assertTrue("admin's notification was deleted", exists(adminNotification))
+        assertTrue("admin's message was deleted", exists(adminMessage))
+        assertEquals(adminId, await(adminSentNotification.get()).getString("ownerId"))
+        @Suppress("UNCHECKED_CAST")
+        assertEquals(listOf(adminId), await(keptLottery.get()).get("entrantIds") as List<String>)
+
+        // the cancellation has no sender, the owner is gone and it must not show up as sent by them,
+        // and it doesnt come from the admin either
+        val giveUpAt = System.currentTimeMillis() + 10_000
+        while (true) {
+            val cancellation = await(notificationRef.whereEqualTo("entrantId", entrantId).get()).documents
+                .mapNotNull { it.toObject(Notification::class.java) }
+                .firstOrNull { it.type == NotificationType.CANCELLATION }
+            if (cancellation != null) {
+                assertEquals("", cancellation.ownerId)
+                break
+            }
+            check(System.currentTimeMillis() < giveUpAt) { "entrant was never told their booking was cancelled" }
+            Thread.sleep(250)
+        }
+
+        // a new account on the deleted owners device would see nothing in Sent Notifications
+        assertTrue(
+            "notifications still point at the deleted owner",
+            await(notificationRef.whereEqualTo("ownerId", ownerId).get()).isEmpty,
+        )
+    }
+
+    // only an admin can delete someone else, anyone else is refused and nothing is touched
+    @Test
+    fun nonAdminCannotDeleteAnotherUser() {
+        seedUser(ownerId, Role.OWNER)
+        seedUser(entrantId, Role.ENTRANT)
+        val site = seedCampsite("delete-test-refused-site-$run", ownerId)
+        val note = seedNotification("delete-test-refused-note-$run", ownerId)
+
+        assertFalse("a non-admin was allowed to delete someone", deleteProfileOf(ownerId, signedInAs = entrantId))
+
+        assertTrue("owner profile was deleted", exists(usersRef.document(ownerId)))
+        assertTrue("owner's campsite was deleted", exists(site))
+        assertTrue("owner's notification was deleted", exists(note))
+    }
+
+    // people still waiting on or picked in a lottery that goes with its owner are told,
+    // people who already lost arent bothered
+    @Test
+    fun deletingAnOwnerTellsTheirLotteryWaitlist() {
+        seedUser(ownerId, Role.OWNER)
+        seedUser(entrantId, Role.ENTRANT)
+        seedUser(otherEntrantId, Role.ENTRANT)
+        seedUser(coOwnerId, Role.ENTRANT) // just another entrant here, one who lost the draw
+
+        val lotteryId = "delete-test-told-lottery-$run"
+        val site = seedCampsite("delete-test-told-site-$run", ownerId, lotteryId = lotteryId)
+        val lottery = lotteryRef.document(lotteryId)
+        made += lottery
+        await(
+            lottery.set(
+                mapOf(
+                    "id" to lotteryId,
+                    "name" to "Delete Test Lottery",
+                    "ownerId" to listOf(ownerId),
+                    "campsiteIds" to listOf(site.id),
+                    "waitlist" to listOf(
+                        WaitlistEntry(deviceId = entrantId, lotteryId = lotteryId, status = EntryStatus.WAITING),
+                        WaitlistEntry(deviceId = otherEntrantId, lotteryId = lotteryId, status = EntryStatus.SELECTED),
+                        WaitlistEntry(deviceId = coOwnerId, lotteryId = lotteryId, status = EntryStatus.NOT_SELECTED),
+                    ),
+                    "entrantIds" to listOf(entrantId, otherEntrantId, coOwnerId),
+                )
+            )
+        )
+
+        assertTrue("deleteProfile reported a failure", deleteProfileAs(ownerId))
+        assertFalse("lottery still exists", exists(lottery))
+
+        listOf(entrantId, otherEntrantId).forEach { told ->
+            val notice = waitForCancellation(told)
+            assertTrue(notice.content.contains("Delete Test Lottery"))
+            assertEquals("the notice should have no sender", "", notice.ownerId)
+        }
+        // the others were all sent together, so once theyre in this one would be too if it was sent
+        assertTrue("someone who lost the draw was told", cancellationsFor(coOwnerId).isEmpty())
     }
 }
