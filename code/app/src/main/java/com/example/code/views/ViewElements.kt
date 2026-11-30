@@ -383,6 +383,14 @@ open class EntrantCampsiteCard(
 )  //  end of entrant campsite card
 
 /**Lottery Reservation Card
+ *
+ * @param title         the title of the card
+ * @param status        the text of the quick detail section of the card
+ * @param statusText    the text of the right most button
+ * @param onAction      what happens when the right most button is pressed
+ * @param onCancel      what happens when the cancel button is pressed
+ * @param showAction    if the action button should be visible
+ * @param showCancel    if the cancel button should be visible
  * */
 open class LotteryReservationCard(
     title: String,
@@ -422,6 +430,9 @@ open class LotteryReservationCard(
 ) {
     @Composable
     override fun DrawTopRightIcon() {}
+
+    @Composable
+    override fun DrawSubtitle() {}
 
     @Composable
     override fun DrawActionButtons() {
