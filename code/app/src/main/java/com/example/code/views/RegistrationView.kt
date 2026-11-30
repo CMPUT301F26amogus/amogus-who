@@ -19,7 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveable // modified with [9.h]
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -97,7 +97,7 @@ import androidx.compose.ui.unit.sp
     """.trimIndent()
 
     @Composable
-    public fun ShowScreen(navController: NavController) {
+    public fun ShowScreen(navController: NavController) { // modified using [9.h]
         // kept here instead of in InputBody, InputBody isnt drawn while the terms show
         // so anything remembered inside it would be lost when the user comes back from the terms
         // saveable so turning the phone doesnt clear them either
@@ -232,6 +232,7 @@ import androidx.compose.ui.unit.sp
         }
     }
 
+    // modified with [9.h], the fields are passed in from ShowScreen instead of remembered here
     @Composable
     fun InputBody(
         acceptPolicy: Boolean,
@@ -263,7 +264,7 @@ import androidx.compose.ui.unit.sp
                 )
                 TextField(
                     value = name,
-                    onValueChange = onNameChange,
+                    onValueChange = onNameChange, // modified with [9.h]
                     label = {
                         Text("Enter your full name")
                     },
@@ -280,7 +281,7 @@ import androidx.compose.ui.unit.sp
                 )
                 TextField(
                     value = email,
-                    onValueChange = onEmailChange,
+                    onValueChange = onEmailChange, // modified with [9.h]
                     label = {
                         Text("Enter your email")
                     },
@@ -297,7 +298,7 @@ import androidx.compose.ui.unit.sp
                 )
                 TextField(
                     value = number,
-                    onValueChange = onNumberChange,
+                    onValueChange = onNumberChange, // modified with [9.h]
                     label = {
                         Text("Enter your phone number")
                     },

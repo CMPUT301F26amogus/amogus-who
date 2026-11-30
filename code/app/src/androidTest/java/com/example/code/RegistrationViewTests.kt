@@ -19,6 +19,7 @@ import org.junit.runner.RunWith
  * nothing is registered so no profile is saved
  */
 @RunWith(AndroidJUnit4::class)
+// made with [9.h]
 class RegistrationViewTests {
     @get:Rule
     val compose = createComposeRule()
