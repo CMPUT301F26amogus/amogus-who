@@ -7,8 +7,8 @@ import java.time.LocalDate
  *
  * the owner opens nights and entrants book ranges of them first come first served
  *
- * the owners booking period is saved as openNights = [first night, last check out day]
- * which is what the add campsite screen saves and search reads
+ * its made from a lotterys booking period by [Lottery.bookingSchedule], the only booking period in the app
+ * so openNights = [first night, last check out day], see [37.a] in Citation.md
  *
  * @param openNights the open period as [first night, last check out day] like 2027-05-01
  * @param bookings saved bookings to load
@@ -30,7 +30,7 @@ class AvailabilitySchedule(
      * @param booked stays already booked eg the active reservations at the campsite
      * @param today nights before this cant be booked so tests can pick one
      * @return each free stretch as check in to latest check out sorted by date
-     * or empty if the owner never set an open period or its all taken
+     * or empty if the lottery has no booking period or its all taken
      */
     fun freeStays(booked: List<DateRange>, today: LocalDate = LocalDate.now()): List<DateRange> {
         val dateInput = DateInput()
@@ -62,7 +62,7 @@ class AvailabilitySchedule(
 
     // see [27.a] in Citation.md
     /**
-     * checks if the owner set an open period, older campsites and ones with the boxes left blank dont have one
+     * checks if theres an open period, a lottery saved before its dates were filled in doesnt have one
      *
      * @return true if both open dates can be read
      */

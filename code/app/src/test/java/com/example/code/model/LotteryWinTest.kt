@@ -1,7 +1,9 @@
 package com.example.code.model
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 
@@ -56,14 +58,60 @@ class LotteryWinTest {
         assertEquals("You already declined this lottery", lottery(EntryStatus.DECLINED).whyNotAWinner("me"))
     }
 
+    // see [37.a] in Citation.md
+    // the booking period is when they stay so they can book as soon as theyre drawn
     @Test
-    fun reserving_onlyDuringTheBookingPeriod() {
+    fun reserving_worksBeforeTheStayStarts() {
         val won = lottery(EntryStatus.SELECTED)
-        assertEquals("Booking for this lottery opens 2027-04-10", won.whyCantReserve("me", LocalDate.of(2027, 4, 5)))
-        // the end day is exclusive
+        assertNull(won.whyCantReserve("me", LocalDate.of(2027, 4, 2)))
+        assertNull(won.whyCantReserve("me", LocalDate.of(2027, 4, 19)))
+    }
+
+    // see [37.a] in Citation.md
+    @Test
+    fun reserving_closesOnTheLastCheckOutDay() {
+        val won = lottery(EntryStatus.SELECTED)
+        // no night is left to stay once the last check out day comes
         assertEquals("Booking for this lottery has closed", won.whyCantReserve("me", LocalDate.of(2027, 4, 20)))
-        // declining still works outside it since they can change their mind any time
+        // declining still works after since they can change their mind any time
         assertNull(won.whyNotAWinner("me"))
+    }
+
+    // see [37.a] in Citation.md
+    // the booking period is the nights a winner can pick, april 10 to the april 20 check out
+    private val before = LocalDate.of(2027, 4, 2)
+
+    @Test
+    fun bookingSchedule_freeDatesInsideThePeriodAreFine() {
+        val schedule = lottery(EntryStatus.SELECTED).bookingSchedule()
+        assertTrue(schedule.canBook(DateRange("2027-04-12", "2027-04-15"), emptyList(), before))
+        // ending on the last check out day is fine too
+        assertTrue(schedule.canBook(DateRange("2027-04-18", "2027-04-20"), emptyList(), before))
+    }
+
+    @Test
+    fun bookingSchedule_outsideThePeriodIsRefused() {
+        val schedule = lottery(EntryStatus.SELECTED).bookingSchedule()
+        assertFalse(schedule.canBook(DateRange("2027-04-08", "2027-04-11"), emptyList(), before))
+        assertFalse(schedule.canBook(DateRange("2027-04-19", "2027-04-21"), emptyList(), before))
+    }
+
+    @Test
+    fun bookingSchedule_bookedNightsAreTakenButBackToBackIsFine() {
+        val schedule = lottery(EntryStatus.SELECTED).bookingSchedule()
+        val booked = listOf(DateRange("2027-04-13", "2027-04-15"))
+        assertFalse(schedule.canBook(DateRange("2027-04-12", "2027-04-14"), booked, before))
+        assertTrue(schedule.canBook(DateRange("2027-04-15", "2027-04-17"), booked, before))
+        assertEquals(
+            listOf(DateRange("2027-04-10", "2027-04-13"), DateRange("2027-04-15", "2027-04-20")),
+            schedule.freeStays(booked, before),
+        )
+    }
+
+    @Test
+    fun bookingSchedule_noPeriodHasNothingToBook() {
+        val schedule = lottery(EntryStatus.SELECTED, bookingStart = "", bookingEnd = "").bookingSchedule()
+        assertTrue(schedule.freeStays(emptyList(), before).isEmpty())
     }
 
     @Test
