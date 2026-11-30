@@ -140,3 +140,10 @@
    > then come up with a plan. I'll let you know once I approve of you to implement.
 
    2026-11-29
+
+18. Copilot Fusion, GPT-6 Luna, quick colour fix:
+
+   > Fix the header, footer, and background colours for AddEditCampsite, MessagesView, and 
+   > ProfileSettingsView to be consistent with other pages and change based on the role of the user.
+   
+   2026-11-30

@@ -35,6 +35,7 @@ class EntrantHomeView : HomeView() {
         Option("My Reservations", Routes.RESERVATIONS),
         Option("My Lotteries", Routes.LOTTERIES),
         Option("Search", Routes.SEARCH),
+        Option("Campsite Map", Routes.MAP), // see [33.a] in Citation.md
         Option("Scan QR Codes", Routes.SCAN_QR),
         Option("Messages", Routes.MESSAGES)
     )

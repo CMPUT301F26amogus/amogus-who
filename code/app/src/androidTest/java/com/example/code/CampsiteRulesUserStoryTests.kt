@@ -97,6 +97,20 @@ class CampsiteRulesUserStoryTests {
         availability = AvailabilitySchedule(listOf("2027-05-01", "2027-05-31")),
     )
 
+    // see [33.a] in Citation.md
+    // a campsite this device owns that already has a pin in jasper for the edit test
+    private val pinnedCampsite = Campsite(
+        id = "us-02-01-02-pinned-site-$deviceId",
+        ownerId = deviceId,
+        name = "US 02.01.02 Pinned Campsite",
+        location = "Jasper National Park",
+        maxOccupancy = 4,
+        pricePerNight = 25.0,
+        availability = AvailabilitySchedule(listOf("2027-05-01", "2027-05-31")),
+        latitude = 52.87,
+        longitude = -118.08,
+    )
+
     private val photosRef by lazy { Firebase.storage.reference.child("campsiteImages") }
 
     @get:Rule
@@ -148,6 +162,16 @@ class CampsiteRulesUserStoryTests {
         await(campsiteRef.document(existingCampsite.id).delete())
         await(campsiteRef.document(noPeriodCampsite.id).delete())
         await(campsiteRef.document(photoCampsite.id).delete())
+        await(campsiteRef.document(pinnedCampsite.id).delete()) // see [33.a] in Citation.md
+    }
+
+    // see [33.a] in Citation.md
+    // taps the middle of the map picker, which drops the pin where the map is looking
+    private fun tapMapPicker() {
+        composeTestRule.onNodeWithTag("campsiteLocationPicker").performScrollTo().performClick()
+        composeTestRule.waitUntil(10_000) {
+            composeTestRule.onAllNodesWithText("Pin: ", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     // see [32.a] in Citation.md
@@ -392,5 +416,72 @@ class CampsiteRulesUserStoryTests {
 
         assertNull(await(campsiteRef.document(existingCampsite.id).get()).getString("imageUrl"))
         assertTrue(!hasStoredPhoto(existingCampsite.id))
+    }
+
+    // see [33.a] in Citation.md
+    // US 02.01.02
+    // the owner taps the map to say where a new campsite is and the pin is saved with it
+    // the map starts on edmonton so tapping its middle drops the pin there
+    @Test
+    fun us_02_01_02_owner_drops_map_pin_when_adding() {
+        showScreen(null)
+        composeTestRule.onNodeWithTag("campsitePinText").performScrollTo().assertTextContains("No pin yet")
+
+        tapMapPicker()
+        fillNewCampsite()
+        save()
+
+        val saved = newCampsites().single()
+        val lat = saved.getDouble("latitude")!!
+        val lng = saved.getDouble("longitude")!!
+        assertEquals(53.5461, lat, 0.5)
+        assertEquals(-113.4938, lng, 0.5)
+    }
+
+    // see [33.a] in Citation.md
+    // US 02.01.02
+    // a campsite saves fine without a pin, it just isnt on the map
+    @Test
+    fun us_02_01_02_map_pin_is_optional() {
+        showScreen(null)
+        fillNewCampsite()
+        save()
+
+        val saved = newCampsites().single()
+        assertNull(saved.getDouble("latitude"))
+        assertNull(saved.getDouble("longitude"))
+    }
+
+    // see [33.a] in Citation.md
+    // US 02.01.03
+    // an older campsite with no pin gets one by editing it, the rest stays the same
+    @Test
+    fun us_02_01_03_owner_adds_map_pin_when_editing() {
+        await(campsiteRef.document(existingCampsite.id).set(existingCampsite))
+        showScreen(existingCampsite)
+
+        tapMapPicker()
+        save()
+
+        val saved = await(campsiteRef.document(existingCampsite.id).get())
+        assertEquals(53.5461, saved.getDouble("latitude")!!, 0.5)
+        assertEquals(-113.4938, saved.getDouble("longitude")!!, 0.5)
+        assertEquals(existingCampsite.name, saved.getString("name"))
+    }
+
+    // see [33.a] in Citation.md
+    // US 02.01.03
+    // editing shows where the pin is now and saving without touching the map keeps it
+    @Test
+    fun us_02_01_03_editing_keeps_map_pin() {
+        await(campsiteRef.document(pinnedCampsite.id).set(pinnedCampsite))
+        showScreen(pinnedCampsite)
+        composeTestRule.onNodeWithTag("campsitePinText").performScrollTo().assertTextContains("Pin: 52.87000, -118.08000")
+
+        save()
+
+        val saved = await(campsiteRef.document(pinnedCampsite.id).get())
+        assertEquals(52.87, saved.getDouble("latitude")!!, 0.00001)
+        assertEquals(-118.08, saved.getDouble("longitude")!!, 0.00001)
     }
 }

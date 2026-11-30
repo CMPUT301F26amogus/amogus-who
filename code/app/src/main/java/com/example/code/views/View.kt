@@ -33,6 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.code.model.Role                                                                            // nat[18]
+import com.example.code.model.User                                                                            // nat[18]
 
 interface ViewObserver<M> {
     fun update( model: M )
@@ -76,6 +78,49 @@ abstract class View: ViewObserver<Model>{
     protected val cardPrimary = Color(0xffcad9c8)
     protected val cardAccent = light
 
+    protected data class RoleColors(                                                                          // nat[18]
+        val headerBackground: Color,                                                                          // nat[18]
+        val headerText: Color,                                                                                // nat[18]
+        val bodyBackground: Color,                                                                            // nat[18]
+        val footerBackground: Color,                                                                          // nat[18]
+        val footerText: Color,                                                                                // nat[18]
+        val footerButton: Color,                                                                              // nat[18]
+    )                                                                                                         // nat[18]
+
+    protected fun roleColorsFor(user: User?, fallbackRole: Role = Role.ENTRANT): RoleColors {                 // nat[18]
+        val role = when {                                                                                     // nat[18]
+            user?.hasRole(Role.ADMIN) == true -> Role.ADMIN                                                   // nat[18]
+            user?.hasRole(Role.OWNER) == true -> Role.OWNER                                                   // nat[18]
+            user?.hasRole(Role.ENTRANT) == true -> Role.ENTRANT                                               // nat[18]
+            else -> fallbackRole                                                                              // nat[18]
+        }                                                                                                     // nat[18]
+        return when (role) {                                                                                  // nat[18]
+            Role.ADMIN -> RoleColors(                                                                         // nat[18]
+                adminHeaderBackgroundColor,                                                                   // nat[18]
+                adminHeaderTextColor,                                                                         // nat[18]
+                secondaryGreenColor,                                                                          // nat[18]
+                adminFooterBackgroundColor,                                                                   // nat[18]
+                adminFooterTextColor,                                                                         // nat[18]
+                adminFooterButtonColor,                                                                       // nat[18]
+            )                                                                                                 // nat[18]
+            Role.OWNER -> RoleColors(                                                                         // nat[18]
+                ownerHeaderBackgroundColor,                                                                   // nat[18]
+                ownerHeaderTextColor,                                                                         // nat[18]
+                primaryGreenColor,                                                                            // nat[18]
+                ownerFooterBackgroundColor,                                                                   // nat[18]
+                ownerFooterTextColor,                                                                         // nat[18]
+                ownerFooterButtonColor,                                                                       // nat[18]
+            )                                                                                                 // nat[18]
+            Role.ENTRANT -> RoleColors(                                                                       // nat[18]
+                entrantHeaderBackgroundColor,                                                                 // nat[18]
+                entrantHeaderTextColor,                                                                       // nat[18]
+                secondaryGreenColor,                                                                          // nat[18]
+                entrantFooterBackgroundColor,                                                                 // nat[18]
+                entrantFooterTextColor,                                                                       // nat[18]
+                entrantFooterButtonColor,                                                                     // nat[18]
+            )                                                                                                 // nat[18]
+        }                                                                                                     // nat[18]
+    }                                                                                                         // nat[18]
 
     private val headerHeight = 120
     //Generic Component Composables go here
