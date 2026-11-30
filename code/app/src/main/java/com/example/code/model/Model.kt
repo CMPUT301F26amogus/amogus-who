@@ -2696,6 +2696,10 @@ open class Model: ModelUpdater<View>{
     var messageReservationId: String = ""
     var messageTitle: String = ""
 
+    // what the admin Message Logs screen opens already searched for, eg a users name from their profile details
+    // the screen takes it once when it opens so opening the logs from the admin home starts blank again
+    var messageLogsSearch: String = ""
+
     /**
      * picks the conversation the Messages screen shows, like settTempCampsite does for campsites
      *
