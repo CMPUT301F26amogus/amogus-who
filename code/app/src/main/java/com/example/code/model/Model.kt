@@ -1071,6 +1071,15 @@ open class Model: ModelUpdater<View>{
     }
 
     /**
+     * gets every tag a campsite can have, for the tag dropdowns [14.h]
+     *
+     * the list is fixed so it doesnt need firebase and returns straight away
+     *
+     * @return the tags like ["toilet", "shower", ...], in the order they should be shown
+     */
+    fun getAllTags(): List<String> = Campsite.ALL_TAGS
+
+    /**
      * gets all the details of a campsite
      *
      * @param campId id of the campsite

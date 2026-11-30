@@ -192,6 +192,16 @@ class Campsite(
     override fun toString(): String = "Campsite(id=$id, name=$name)"
 
     companion object {
+        /**
+         * every tag a campsite can have, owners pick from these and entrants search by them [14.h]
+         *
+         * lowercase so they already match what [cleanTags] saves
+         */
+        val ALL_TAGS: List<String> = listOf(
+            "toilet", "shower", "fishing", "gas", "electric",
+            "campfires", "hiking", "trails", "wildlife", "wifi",
+        )
+
         private fun validName(name: String): String {
             require(name.isNotBlank()) { "Name must not be blank" }
             return name.trim()
