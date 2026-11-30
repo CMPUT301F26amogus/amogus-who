@@ -773,6 +773,7 @@ open class Model: ModelUpdater<View>{
         availability: AvailabilitySchedule,
         rules: String = "",
         campsiteId: String = newCampsiteId(), // see [32.a] in Citation.md
+        tags: List<String> = emptyList(), // [12.h]
         onResult: (Boolean) -> Unit
     ) {
         if (currentDeviceId.isBlank()) {
@@ -789,7 +790,8 @@ open class Model: ModelUpdater<View>{
                 maxOccupancy = maxOcc,
                 pricePerNight = price,
                 rulesAndPolicy = rules.trim(),
-                availability = availability
+                availability = availability,
+                tags = tags, // [12.h]
             )
         } catch (e: IllegalArgumentException) {
             Log.e("Model", "Invalid campsite: ${e.message}")

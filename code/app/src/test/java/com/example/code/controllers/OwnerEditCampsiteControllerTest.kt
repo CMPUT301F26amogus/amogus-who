@@ -2,7 +2,9 @@ package com.example.code.controllers
 
 import Model
 import org.junit.Assert.assertEquals
+import com.example.code.model.Campsite
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 
@@ -88,5 +90,41 @@ class OwnerEditCampsiteControllerTest {
     fun noPhotoShowsNothing() {
         assertNull(controller.photoToShow(null, removed = false, saved = null))
         assertNull(controller.photoToShow(null, removed = false, saved = " "))
+    }
+
+    // the Tags box [12.h]
+    @Test
+    fun typedTagsAreSplitOnCommas() {
+        assertEquals(listOf("lake", "pets", "fire pit"), controller.tagsFromField("lake, pets, fire pit"))
+    }
+
+    @Test
+    fun typedTagsAreCleaned() {
+        assertEquals(listOf("lake", "pets"), controller.tagsFromField("  LAKE ,, Pets, lake , "))
+    }
+
+    @Test
+    fun blankTagsBoxSavesNoTags() {
+        assertEquals(emptyList<String>(), controller.tagsFromField(""))
+        assertEquals(emptyList<String>(), controller.tagsFromField(" , "))
+    }
+
+    @Test
+    fun savedTagsGoBackInTheBox() {
+        assertEquals("lake, pets", controller.toTagsField(listOf("lake", "pets")))
+        assertEquals("", controller.toTagsField(emptyList()))
+    }
+
+    @Test
+    fun tagsSurviveGoingIntoTheBoxAndBack() {
+        val saved = listOf("lake", "pets", "fire pit")
+        assertEquals(saved, controller.tagsFromField(controller.toTagsField(saved)))
+    }
+
+    @Test
+    fun campsiteMadeWithTypedTagsCanBeSearched() {
+        // what the owner types has to be found by what an entrant types in search
+        val campsite = Campsite(name = "Pine Lake", tags = controller.tagsFromField("Lake, Pets"))
+        assertTrue(SearchController(Model()).matchesTags(campsite, "pets, LAKE"))
     }
 }
