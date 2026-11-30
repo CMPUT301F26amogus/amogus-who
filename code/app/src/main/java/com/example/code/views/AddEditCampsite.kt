@@ -74,7 +74,8 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
 
     var pricePerNight : String = ""
 
-//    var tags : String = ""
+    // search tags typed with commas between them [12.h]
+    var tags : String = ""
 
     var headerName by mutableStateOf("")
 
@@ -89,6 +90,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
             parkName = tempCampsite.location
             maxGuests = tempCampsite.maxOccupancy.toString()
             pricePerNight = tempCampsite.pricePerNight.toString()
+            tags = controller.toTagsField(tempCampsite.tags) // [12.h]
             headerName = "Edit Campsite"
         }
         else {
@@ -119,6 +121,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
         val addressState = rememberTextFieldState(address)
         val maxGuestsState = rememberTextFieldState(maxGuests)
         val pricePerNightState = rememberTextFieldState(pricePerNight)
+        val tagsState = rememberTextFieldState(tags) // [12.h]
 
         // see [32.a] in Citation.md
         // a photo the owner picked that isnt saved yet, and whether they took the saved one off
@@ -251,6 +254,17 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                     )
                 }
 
+                // tags input field, entrants can search by these [12.h]
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    StringField(
+                        tagsState,
+                        "Tags (separate with commas)",
+                        fieldModifier.testTag("campsiteTagsInputField")
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(10.dp))
 
                 // address input field
@@ -347,6 +361,8 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                             val location = addressState.text.toString().trim()
                                 .ifBlank { parkNameState.text.toString().trim() }
 
+                            val campsiteTags = controller.tagsFromField(tagsState.text.toString()) // [12.h]
+
                             val maxOccupancy = maxGuestsState.text.toString().toIntOrNull()
                             val pricePerNight = pricePerNightState.text.toString().toDoubleOrNull()
 
@@ -373,6 +389,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                                         "rulesAndPolicy" to rulesAndPolicy,
                                         "maxOccupancy" to maxOccupancy,
                                         "pricePerNight" to pricePerNight,
+                                        "tags" to campsiteTags, // [12.h]
                                     ) + controller.pinUpdates(pin), // see [33.a] in Citation.md
                                     newPhoto = pickedPhoto, // see [32.a] in Citation.md
                                     removePhoto = photoRemoved,
@@ -388,6 +405,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                                     navController, name, location, description, maxOccupancy, pricePerNight,
                                     rulesAndPolicy,
                                     photo = pickedPhoto, // see [32.a] in Citation.md
+                                    tags = campsiteTags, // [12.h]
                                     pin = pin, // see [33.a] in Citation.md
                                 ) { success, photoError ->
                                     val message = when {
@@ -428,6 +446,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
         address = ""
         maxGuests = ""
         pricePerNight = ""
+        tags = "" // [12.h]
     }
 }
 

@@ -771,6 +771,7 @@ open class Model: ModelUpdater<View>{
         price: Double,
         rules: String = "",
         campsiteId: String = newCampsiteId(), // see [32.a] in Citation.md
+        tags: List<String> = emptyList(), // [12.h]
         latitude: Double? = null, // see [33.a] in Citation.md
         longitude: Double? = null,
         onResult: (Boolean) -> Unit
@@ -789,6 +790,7 @@ open class Model: ModelUpdater<View>{
                 maxOccupancy = maxOcc,
                 pricePerNight = price,
                 rulesAndPolicy = rules.trim(),
+                tags = tags, // [12.h]
                 latitude = latitude, // see [33.a] in Citation.md
                 longitude = longitude,
             )

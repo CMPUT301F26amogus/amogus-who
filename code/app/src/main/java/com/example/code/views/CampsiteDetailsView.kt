@@ -324,7 +324,13 @@ class CampsiteDetailsView(M:Model): View() {
                                     .height(70.dp)
                                     .background(light)
                             ) {
-                                Text(text = "Tags:", fontSize = 15.sp, color = textColor)
+                                // the campsites tags, or None if the owner hasnt added any [13.h]
+                                Text(
+                                    text = "Tags: ${campsite.tags.joinToString(", ").ifBlank { "None" }}",
+                                    fontSize = 15.sp,
+                                    color = textColor,
+                                    modifier = Modifier.testTag("campsiteDetailsTags"),
+                                )
                             }
                         }
                     }
@@ -562,7 +568,7 @@ class CampsiteDetailsView(M:Model): View() {
 fun CampsiteDetailsPreview() {
     val v = CampsiteDetailsView(Model())
     // the preview has no real campsite selected, so give it a sample one
-    v.campsiteToView = Campsite(name = "Sample Campsite", location = "Edmonton, AB")
+    v.campsiteToView = Campsite(name = "Sample Campsite", location = "Edmonton, AB", tags = listOf("lake", "pets"))
     CodeTheme {
         (
             v.ShowScreen(rememberNavController())
