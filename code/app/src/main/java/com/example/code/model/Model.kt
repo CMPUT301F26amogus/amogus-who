@@ -507,10 +507,12 @@ open class Model: ModelUpdater<View>{
      * delete a profile (any role) and everything that belongs to it
      *
      * removes, in this order:
-     *  - the lotteries the user owns, with their waitlists
-     *  - the campsites the user owns, active reservations other people had on them get rejected
-     *    and those people get a notification
-     *  - the users own waitlist entries, reservations and notifications
+     *  - the lotteries the user owns, with their waitlists. a lottery shared with other owners
+     *    is kept for them, the user and their campsites are just taken out of it
+     *  - the campsites the user owns, with their availability, ratings and pictures.
+     *    active reservations other people had on them get rejected and those people get a notification
+     *  - the users own waitlist entries, reservations, ratings, messages and notifications
+     *  - their profile picture
      *  - the user profile itself, last
      *
      * the profile goes last on purpose, if a step fails the profile still exists
@@ -518,14 +520,37 @@ open class Model: ModelUpdater<View>{
      *
      * @param onResult true if everything was deleted, false if a step failed
      */
-    fun deleteProfile(onResult: (Boolean) -> Unit = {}){
+    fun deleteProfile(onResult: (Boolean) -> Unit = {}) {
+        if (currentDeviceId.isBlank()) {
+            onResult(false)
+            return
+        }
+        val userDoc = usersRef.document(currentDeviceId)
 
-        usersRef.document(currentDeviceId).delete()
+        // lotteries go before campsites so shared lotteries still know which campsites to drop
+        leaveOrDeleteOwnedLotteries()
+            .onSuccessTask { deleteOwnedCampsites() }
+            .onSuccessTask { deleteMyWaitlistEntries() }
+            .onSuccessTask { deleteMyReservations() }
+            .onSuccessTask { deleteMyRatings() }
+            .onSuccessTask { deleteMyMessages() }
+            .onSuccessTask { deleteMyNotifications() }
+            .onSuccessTask { deleteStoredProfileImage(currentDeviceId) }
+            .onSuccessTask { userDoc.delete() }
             .addOnSuccessListener {
+                // nothing belongs to this device anymore so forget what the screens were showing
+                tempCampsite = null
+                theLottery = null
+                lotteryToReserve = null
+                messageReservationId = ""
+                messageTitle = ""
                 onResult(true)
                 notifyViews()
             }
-            .addOnFailureListener { onResult(false) }
+            .addOnFailureListener { error ->
+                Log.e("Model", "Deleting profile $currentDeviceId failed, it can be run again", error)
+                onResult(false)
+            }
     }
     //endregion
 
@@ -2896,8 +2921,28 @@ open class Model: ModelUpdater<View>{
     }
 
     // lotteries the user runs, their waitlists are inside them so they go too
-    fun deleteOwnedLotteries(): Task<Void> =
-        deleteQuery(lotteryRef.whereArrayContains("ownerId", currentDeviceId))
+    // a lottery with other owners is theirs too, so it stays and only loses this user and their campsites
+    fun leaveOrDeleteOwnedLotteries(): Task<Void> {
+        val myCampsites = campsiteRef.whereEqualTo("ownerId", currentDeviceId).get()
+        val myLotteries = lotteryRef.whereArrayContains("ownerId", currentDeviceId).get()
+        return Tasks.whenAllSuccess<QuerySnapshot>(myCampsites, myLotteries).onSuccessTask { snapshots ->
+            val myCampsiteIds = snapshots[0].documents.map { it.id }
+            val batch = db.batch()
+            snapshots[1].documents.forEach { lotteryDoc ->
+                @Suppress("UNCHECKED_CAST")
+                val owners = lotteryDoc.get("ownerId") as? List<String> ?: emptyList()
+                if (owners.any { it != currentDeviceId }) {
+                    batch.update(lotteryDoc.reference, "ownerId", FieldValue.arrayRemove(currentDeviceId))
+                    if (myCampsiteIds.isNotEmpty()) {
+                        batch.update(lotteryDoc.reference, "campsiteIds", FieldValue.arrayRemove(*myCampsiteIds.toTypedArray()))
+                    }
+                } else {
+                    batch.delete(lotteryDoc.reference)
+                }
+            }
+            batch.commit()
+        }
+    }
 
     // campsites the user owns
     fun deleteOwnedCampsites(): Task<Void> =
@@ -2905,8 +2950,28 @@ open class Model: ModelUpdater<View>{
             val campsites = snapshot.documents
             Tasks.whenAll(campsites.map { rejectActiveReservationsAt(it.id, it.getString("name") ?: "") })
                 .onSuccessTask { Tasks.whenAll(campsites.map { deleteQuery(availabilityRef(it.id)) }) }
+                .onSuccessTask { Tasks.whenAll(campsites.map { deleteQuery(ratingsRef(it.id)) }) }
+                .onSuccessTask {
+                    Tasks.whenAll(campsites.mapNotNull { it.getString("imageUrl") }
+                        .filter { it.isNotBlank() }
+                        .map { deleteCampsiteImageFile(it) })
+                }
                 .onSuccessTask { deleteDocs(campsites.map { it.reference }) }
         }
+
+    // ratings the user left on other peoples campsites, each one is saved under its campsite with the users id
+    // getAllRatings reads every ratings collection the same way, filtering here avoids needing a firestore index
+    fun deleteMyRatings(): Task<Void> =
+        db.collectionGroup("ratings").get().onSuccessTask { snapshot ->
+            deleteDocs(snapshot.documents.filter { it.getString("userId") == currentDeviceId }.map { it.reference })
+        }
+
+    // messages the user sent or got, the reservations they were about are deleted too
+    fun deleteMyMessages(): Task<Void> =
+        Tasks.whenAll(
+            deleteQuery(messageRef.whereEqualTo("senderId", currentDeviceId)),
+            deleteQuery(messageRef.whereEqualTo("recipientId", currentDeviceId)),
+        )
 
     // other people booked these stays so reject them and tell them instead of just deleting
     fun rejectActiveReservationsAt(campsiteId: String, campsiteName: String = ""): Task<Void> =
