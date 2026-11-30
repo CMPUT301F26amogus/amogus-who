@@ -3,11 +3,16 @@ package com.example.code
 import Model
 import android.annotation.SuppressLint
 import android.provider.Settings
+import android.os.SystemClock
+import android.location.LocationManager
+import android.location.Criteria
+import android.Manifest
 import java.io.File
 import android.net.Uri
 import android.graphics.Bitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -2475,6 +2480,204 @@ class UserStoryTests {
         composeTestRule.onNodeWithTag("campsiteDetailsPhoto").assertIsDisplayed()
         // the details say whose campsite it is, this device owns it
         waitForText("US Test OWNER")
+    }
+
+    // see [33.a] in Citation.md
+    // a campsite someone else owns with a pin in jasper, for the camper map tests
+    private fun seedPinnedCampsite(): Campsite {
+        val campsite = Campsite(
+            id = "us-01-01-05-pinned-site-$deviceId",
+            ownerId = "us-01-01-05-owner-$deviceId",
+            name = "US 01.01.05 Map Site",
+            location = "Jasper National Park",
+            maxOccupancy = 4,
+            latitude = 52.87,
+            longitude = -118.08,
+        )
+        await(campsiteRef.document(campsite.id).set(campsite))
+        return campsite
+    }
+
+    // see [34.a] in Citation.md
+    // the emulators location comes from test providers so the map knows where the camper is without real gps
+    private val locationManager by lazy {
+        InstrumentationRegistry.getInstrumentation().targetContext.getSystemService(LocationManager::class.java)
+    }
+    private val testProviders = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+    private var testLocation: Pair<Double, Double>? = null
+
+    // lets the app see where the camper is and puts them at a made up spot
+    @Suppress("DEPRECATION")
+    private fun useTestLocation(latitude: Double, longitude: Double) {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val app = InstrumentationRegistry.getInstrumentation().targetContext.packageName
+        automation.grantRuntimePermission(app, Manifest.permission.ACCESS_FINE_LOCATION)
+        automation.grantRuntimePermission(app, Manifest.permission.ACCESS_COARSE_LOCATION)
+        automation.executeShellCommand("appops set $app android:mock_location allow").close()
+        Thread.sleep(500)
+        testProviders.forEach { provider ->
+            runCatching { locationManager.removeTestProvider(provider) }
+            locationManager.addTestProvider(provider, false, false, false, false, true, true, true,
+                Criteria.POWER_LOW, Criteria.ACCURACY_FINE)
+            locationManager.setTestProviderEnabled(provider, true)
+        }
+        testLocation = latitude to longitude
+        pushTestLocation()
+    }
+
+    // sends the made up spot again, the app asks for a fresh location when the map opens
+    private fun pushTestLocation() {
+        val (latitude, longitude) = testLocation ?: return
+        testProviders.forEach { provider ->
+            runCatching {
+                locationManager.setTestProviderLocation(provider, android.location.Location(provider).apply {
+                    this.latitude = latitude
+                    this.longitude = longitude
+                    accuracy = 5f
+                    time = System.currentTimeMillis()
+                    elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
+                })
+            }
+        }
+    }
+
+    private fun stopTestLocation() {
+        testLocation = null
+        testProviders.forEach { runCatching { locationManager.removeTestProvider(it) } }
+    }
+
+    // goes from the camper home to the map and waits for a campsites card under it
+    // the camper stands at the campsite unless the test put them somewhere already
+    private fun openMapTo(campsite: Campsite) {
+        if (testLocation == null) useTestLocation(campsite.latitude!!, campsite.longitude!!)
+        waitForTag("Campsite Map")
+        composeTestRule.onNodeWithTag("Campsite Map").performClick()
+        waitForTag("Header: Campsite Map")
+        composeTestRule.waitUntil(15_000) {
+            pushTestLocation()
+            runCatching {
+                composeTestRule.onNodeWithTag("mapCampsiteList").performScrollToNode(hasTestTag("mapCard-${campsite.id}"))
+            }.isSuccess
+        }
+    }
+
+    // see [33.a] in Citation.md
+    // US 01.01.05
+    // campers see campsites with a pin on the map and a card for each opens its details, which show the pin too
+    @Test
+    fun us_01_01_05_camper_finds_campsite_on_map() {
+        val campsite = seedPinnedCampsite()
+        try {
+            openMapTo(campsite)
+            composeTestRule.onNodeWithTag("campsiteMap").assertIsDisplayed()
+            composeTestRule.onNodeWithTag("mapCount").assertTextContains("within 50 km", substring = true)
+
+            composeTestRule.onNodeWithTag("mapCard-${campsite.id}").performClick()
+            composeTestRule.onNodeWithTag("mapDetails-${campsite.id}").performClick()
+            waitForTag("campsiteMiniMap")
+            composeTestRule.onNodeWithText(campsite.name).assertExists()
+            composeTestRule.onNodeWithTag("viewOnMap").assertIsDisplayed()
+        } finally {
+            stopTestLocation()
+            await(campsiteRef.document(campsite.id).delete())
+        }
+    }
+
+    // see [33.a] in Citation.md
+    // US 01.01.05
+    // View on map on the details page opens the map on that campsite
+    @Test
+    fun us_01_01_05_view_on_map_opens_that_campsite() {
+        val campsite = seedPinnedCampsite()
+        try {
+            openMapTo(campsite)
+            composeTestRule.onNodeWithTag("mapDetails-${campsite.id}").performClick()
+            waitForTag("viewOnMap")
+            composeTestRule.onNodeWithTag("viewOnMap").performClick()
+
+            waitForTag("Header: Campsite Map")
+            waitForTag("mapCard-${campsite.id}")
+            composeTestRule.onNodeWithTag("mapCard-${campsite.id}").assertIsDisplayed()
+        } finally {
+            stopTestLocation()
+            await(campsiteRef.document(campsite.id).delete())
+        }
+    }
+
+    // see [34.a] in Citation.md
+    // three campsites around a made up spot in the northern bc wilderness so real campsites never count
+    // about 13 km north, 45 km east and 143 km south of it
+    private val wildSpot = 58.0 to -122.0
+    private fun seedRadiusCampsites(): List<Campsite> {
+        fun site(key: String, name: String, lat: Double, lng: Double) = Campsite(
+            id = "us-01-01-05-$key-$deviceId", ownerId = "us-01-01-05-owner-$deviceId", name = name,
+            location = "Northern Rockies", maxOccupancy = 4, latitude = lat, longitude = lng,
+        )
+        val sites = listOf(
+            site("near", "US 01.01.05 Near Site", 58.115, -122.0),
+            site("edge", "US 01.01.05 Edge Site", 58.0, -121.2364),
+            site("far", "US 01.01.05 Far Site", 56.71, -122.0),
+        )
+        sites.forEach { await(campsiteRef.document(it.id).set(it)) }
+        return sites
+    }
+
+    private fun mapCardShown(campsite: Campsite) =
+        composeTestRule.onAllNodesWithTag("mapCard-${campsite.id}").fetchSemanticsNodes().isNotEmpty()
+
+    // see [34.a] in Citation.md
+    // US 01.01.05 (map view wow factor)
+    // campers see the campsites within the distance they pick from where they are, nearest first with how far away
+    @Test
+    fun us_01_01_05_camper_sees_campsites_near_them() {
+        val (near, edge, far) = seedRadiusCampsites()
+        try {
+            useTestLocation(wildSpot.first, wildSpot.second)
+            openMapTo(near)
+            waitForTag("radiusPicker")
+
+            // 50 km to start with, the far one is too far
+            composeTestRule.onNodeWithTag("mapCount").assertTextEquals("2 campsites within 50 km")
+            composeTestRule.onNodeWithTag("mapDistance-${near.id}", useUnmergedTree = true).assertTextEquals("13 km away")
+            composeTestRule.onNodeWithTag("mapDistance-${edge.id}", useUnmergedTree = true).assertTextEquals("45 km away")
+            assertFalse(mapCardShown(far))
+            // nearest first
+            val nearLeft = composeTestRule.onNodeWithTag("mapCard-${near.id}").fetchSemanticsNode().boundsInRoot.left
+            val edgeLeft = composeTestRule.onNodeWithTag("mapCard-${edge.id}").fetchSemanticsNode().boundsInRoot.left
+            assertTrue(nearLeft < edgeLeft)
+
+            // looking further finds the far one
+            composeTestRule.onNodeWithTag("radius-250").performClick()
+            composeTestRule.waitUntil(10_000) { mapCardShown(far) || runCatching {
+                composeTestRule.onNodeWithTag("mapCampsiteList").performScrollToNode(hasTestTag("mapCard-${far.id}"))
+            }.isSuccess }
+            composeTestRule.onNodeWithTag("mapCount").assertTextEquals("3 campsites within 250 km")
+            composeTestRule.onNodeWithTag("mapDistance-${far.id}", useUnmergedTree = true).assertTextEquals("143 km away")
+
+            // looking closer leaves nothing
+            composeTestRule.onNodeWithTag("radius-10").performClick()
+            composeTestRule.onNodeWithTag("mapCount").assertTextEquals("No campsites within 10 km, try a bigger distance")
+            assertFalse(mapCardShown(near))
+        } finally {
+            stopTestLocation()
+            listOf(near, edge, far).forEach { await(campsiteRef.document(it.id).delete()) }
+        }
+    }
+
+    // see [33.a] in Citation.md
+    // US 02.01.04
+    // a campsite whose owner hasnt dropped a pin says so on its details instead of a map
+    @Test
+    fun us_02_01_04_campsite_without_pin_has_no_map() {
+        waitForTag("My Campsites")
+        composeTestRule.onNodeWithTag("My Campsites").performClick()
+        val details = hasTestTag("DetailButton") and hasAnyAncestor(hasTestTag("Card") and hasAnyDescendant(hasText(testCampsite.name)))
+        composeTestRule.waitUntil(15_000) {
+            runCatching { composeTestRule.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(details) }.isSuccess
+        }
+        composeTestRule.onNode(details).performClick()
+        waitForTag("noMiniMap")
+        assertTrue(composeTestRule.onAllNodesWithTag("campsiteMiniMap").fetchSemanticsNodes().isEmpty())
     }
 
     // see [31.a] in Citation.md

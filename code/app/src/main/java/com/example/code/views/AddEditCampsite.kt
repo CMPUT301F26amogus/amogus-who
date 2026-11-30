@@ -34,9 +34,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.code.controllers.MapController
 import com.example.code.controllers.OwnerEditCampsiteController
+import com.example.code.model.Location
 import com.example.code.model.AvailabilitySchedule
 import com.example.code.model.Campsite
 import com.example.code.ui.theme.CodeTheme
@@ -44,6 +47,7 @@ import com.example.code.ui.theme.CodeTheme
 class AddEditCampsite (model: Model): View(), InputFieldFunctions {
 
     val controller = OwnerEditCampsiteController(model)
+    private val mapController = MapController(model) // see [33.a] in Citation.md
 
     val bgColor = secondaryGreenColor
     val headerbgColor = ownerHeaderBackgroundColor
@@ -143,6 +147,17 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
             }
         }
         val photo = controller.photoToShow(pickedPhoto, photoRemoved, oldCampsite?.imageUrl)
+
+        // see [33.a] in Citation.md
+        // where the owner dropped the pin as latitude to longitude, starting from the saved one when editing
+        var pin by remember {
+            mutableStateOf(oldCampsite?.mapLocation()?.let { it.latitude to it.longitude })
+        }
+        // the map starts on the saved pin or on edmonton and then stays where the owner moves it
+        val mapStart = remember {
+            oldCampsite?.mapLocation() ?: MapController.DEFAULT_CENTER
+        }
+        val mapStartZoom = remember { if (pin != null) MapController.CLOSE_ZOOM else MapController.WIDE_ZOOM }
 
         Column() {
             Row() {
@@ -265,6 +280,40 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
 
                 Spacer(modifier = Modifier.height(10.dp))
 
+                // see [33.a] in Citation.md
+                // the owner taps the map to drop a pin where the campsite is, campers see it on the map (US 02.01.02)
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = fieldModifier) {
+                        Text("Map Location", color = headerbgColor)
+                        Text("Tap the map where the campsite is", fontSize = 12.sp)
+                        Spacer(modifier = Modifier.height(6.dp))
+                        OsmMap(
+                            pins = pin?.let {
+                                listOf(MapPin("pin", Location(it.first, it.second,
+                                    campsiteNameState.text.toString().ifBlank { "This campsite" })))
+                            } ?: emptyList(),
+                            center = mapStart,
+                            zoom = mapStartZoom,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(220.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .testTag("campsiteLocationPicker"),
+                            onMapTap = { latitude, longitude -> pin = latitude to longitude },
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = pin?.let { "Pin: " + mapController.coordinatesText(it.first, it.second) } ?: "No pin yet",
+                            fontSize = 13.sp,
+                            modifier = Modifier.testTag("campsitePinText"),
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
                 // max Guests input field
                 Row(
                     modifier = Modifier.fillMaxWidth()
@@ -369,7 +418,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                                         "maxOccupancy" to maxOccupancy,
                                         "pricePerNight" to pricePerNight,
                                         "availability.openNights" to bookingPeriod,
-                                    ),
+                                    ) + controller.pinUpdates(pin), // see [33.a] in Citation.md
                                     newPhoto = pickedPhoto, // see [32.a] in Citation.md
                                     removePhoto = photoRemoved,
                                 ) { success, error ->
@@ -386,6 +435,7 @@ class AddEditCampsite (model: Model): View(), InputFieldFunctions {
                                     AvailabilitySchedule(bookingPeriod, emptyList()),
                                     rulesAndPolicy,
                                     photo = pickedPhoto, // see [32.a] in Citation.md
+                                    pin = pin, // see [33.a] in Citation.md
                                 ) { success, photoError ->
                                     val message = when {
                                         !success -> "Could not register the campsite"
