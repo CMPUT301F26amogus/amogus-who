@@ -26,10 +26,9 @@ class ProfileDetailsController(private val model: Model) {
      * so they end up back at registration instead of on an admin screen they no longer have
      *
      * @param user the profile being looked at
-     * @param navController goes back once it's deleted
      * @param onResult a message to show the admin
      */
-    fun deleteProfile(user: User, navController: NavController, onResult: (String) -> Unit) {
+    fun deleteProfile(user: User, onResult: (String) -> Unit) {
         if (user.deviceId.isBlank()) {
             onResult("Couldn't find this profile")
             return
@@ -41,7 +40,6 @@ class ProfileDetailsController(private val model: Model) {
         model.deleteProfile(user.deviceId) { deleted ->
             if (deleted) {
                 onResult("${displayName(user)}'s profile was deleted")
-                navController.popBackStack()
             } else {
                 // the model doesnt say which, its either not allowed or a step failed and can be run again
                 onResult("Couldn't delete everything, please try again")
