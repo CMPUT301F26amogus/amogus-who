@@ -2887,6 +2887,46 @@ open class Model: ModelUpdater<View>{
                 onResult(emptyList())
             }
     }
+
+    /**
+     * gets every message a campsite owner sent to an entrant who reserved their campsite,
+     * for the admins message log (US 03.12.01)
+     *
+     * a message only keeps the reservation id, so this looks up the reservation and its
+     * campsite to tell which messages came from the owner, and fills in everyones names.
+     * messages whose reservation or campsite is gone are left out since theres no owner to check
+     *
+     * @param onResult gets the log newest first or an empty list if it failed
+     */
+    fun getMessageLogs(onResult: (List<MessageLog>) -> Unit) {
+        val messages = messageRef.get()
+        val users = usersRef.get()
+        val reservations = reservationRef.get()
+        val campsites = campsiteRef.get()
+        Tasks.whenAllSuccess<QuerySnapshot>(messages, users, reservations, campsites)
+            .addOnSuccessListener {
+                val names = users.result.documents.associate { it.id to (it.getString("name") ?: "") }
+                val campsiteOf = reservations.result.documents.associate { it.id to (it.getString("campsiteId") ?: "") }
+                val campsiteDocs = campsites.result.documents.associateBy { it.id }
+                // a deleted profile or one with no name still shows who it was
+                fun nameOf(id: String) = names[id]?.ifBlank { null } ?: id
+
+                val logs = messages.result.toObjects(Message::class.java).mapNotNull { message ->
+                    val campsite = campsiteDocs[campsiteOf[message.reservationId]] ?: return@mapNotNull null
+                    val ownerId = campsite.getString("ownerId") ?: return@mapNotNull null
+                    // only owner to entrant, the entrants replies arent part of this log
+                    if (message.senderId != ownerId) return@mapNotNull null
+                    MessageLog(
+                        message = message,
+                        ownerName = nameOf(message.senderId),
+                        entrantName = nameOf(message.recipientId),
+                        campsiteName = campsite.getString("name") ?: "",
+                    )
+                }
+                onResult(logs.sortedByDescending { it.message.timestamp })
+            }
+            .addOnFailureListener { onResult(emptyList()) }
+    }
     //endregion
 
 
