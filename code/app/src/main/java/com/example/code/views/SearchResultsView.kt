@@ -49,7 +49,7 @@ open class SearchResultsView(M:Model): View() {
     var footerTextColour = entrantFooterTextColor
     var footerBackgroundColor = entrantFooterBackgroundColor
     var footerButtonColor = entrantFooterButtonColor
-    var headerText = "Search Results"
+    open var headerText = "Search Results"
     var CampsiteList = mutableStateListOf<Campsite>()
 
     /**update
