@@ -2680,6 +2680,67 @@ class UserStoryTests {
         assertTrue(composeTestRule.onAllNodesWithTag("campsiteMiniMap").fetchSemanticsNodes().isEmpty())
     }
 
+    // see [35.a] in Citation.md
+    // scrolls the cards under the reservation map to one campsites card
+    private fun scrollToStayCard(campsiteId: String) {
+        composeTestRule.waitUntil(15_000) {
+            runCatching {
+                composeTestRule.onNodeWithTag("reservationMapList").performScrollToNode(hasTestTag("stayCard-$campsiteId"))
+            }.isSuccess
+        }
+    }
+
+    // see [35.a] in Citation.md
+    // US 01.06.01 01.06.02 (reservation map wow factor)
+    // the Map tab on My Reservations puts the campers upcoming and past stays on a map
+    // a campsite without a pin is still listed so no stay goes missing, and details opens from a card
+    @Test
+    fun us_01_06_01_camper_sees_reservations_on_map() {
+        val today = LocalDate.now()
+        fun site(key: String, name: String, lat: Double? = null, lng: Double? = null) = Campsite(
+            id = "us-01-06-map-$key-$deviceId", ownerId = "us-01-06-map-owner-$deviceId", name = name,
+            location = "Test Park", maxOccupancy = 4, latitude = lat, longitude = lng,
+        )
+        val upcomingSite = site("upcoming", "US 01.06.01 Map Lake", 52.3, -114.1)
+        val pastSite = site("past", "US 01.06.02 Map Pine", 52.87, -118.08)
+        val noPinSite = site("nopin", "US 01.06.01 No Pin Site")
+        fun stay(key: String, campsite: Campsite, from: Long, to: Long) = Reservation(
+            id = "us-01-06-map-$key-$deviceId", campsiteId = campsite.id, entrantId = deviceId,
+            checkIn = today.plusDays(from).toString(), checkOut = today.plusDays(to).toString(),
+            numGuests = 2, status = ReservationStatus.ACTIVE,
+        )
+        val stays = listOf(stay("r1", upcomingSite, 20, 23), stay("r2", pastSite, -30, -27), stay("r3", noPinSite, 40, 42))
+        try {
+            listOf(upcomingSite, pastSite, noPinSite).forEach { await(campsiteRef.document(it.id).set(it)) }
+            stays.forEach { await(reservationRef.document(it.id).set(it)) }
+
+            waitForTag("My Reservations")
+            composeTestRule.onNodeWithTag("My Reservations").performClick()
+            composeTestRule.onNodeWithText("Map").performClick()
+            waitForTag("reservationMap")
+            composeTestRule.onNodeWithTag("reservationMapLegend").assertIsDisplayed()
+            waitForText("2 campsites on the map")
+
+            scrollToStayCard(upcomingSite.id)
+            composeTestRule.onNode(hasText("Upcoming", substring = true) and hasAnyAncestor(hasTestTag("stayCard-${upcomingSite.id}")),
+                useUnmergedTree = true).assertExists()
+            scrollToStayCard(pastSite.id)
+            composeTestRule.onNode(hasText("Past", substring = true) and hasAnyAncestor(hasTestTag("stayCard-${pastSite.id}")),
+                useUnmergedTree = true).assertExists()
+            scrollToStayCard(noPinSite.id)
+            composeTestRule.onNodeWithTag("notOnMap-${noPinSite.id}", useUnmergedTree = true).assertExists()
+
+            // a card opens the campsites details
+            scrollToStayCard(upcomingSite.id)
+            composeTestRule.onNodeWithTag("stayDetails-${upcomingSite.id}").performClick()
+            waitForTag("campsiteMiniMap")
+            composeTestRule.onNodeWithText(upcomingSite.name).assertExists()
+        } finally {
+            stays.forEach { await(reservationRef.document(it.id).delete()) }
+            listOf(upcomingSite, pastSite, noPinSite).forEach { await(campsiteRef.document(it.id).delete()) }
+        }
+    }
+
     // see [31.a] in Citation.md
     // US 01.07.03
     // the users own profile settings show their picture above their info

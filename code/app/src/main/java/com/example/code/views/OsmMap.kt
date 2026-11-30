@@ -33,8 +33,18 @@ import android.graphics.drawable.GradientDrawable
  * @property id what the pin is for, eg the campsite id, so a tap knows which one it was
  * @property location where it goes, its display name shows when the pin is tapped
  * @property subtitle a second line under the name, eg the park
+ * @property color draws the pin as a dot this colour instead of the usual marker, see [35.a] in Citation.md
  */
-data class MapPin(val id: String, val location: Location, val subtitle: String = "")
+data class MapPin(val id: String, val location: Location, val subtitle: String = "", val color: Int? = null)
+
+// see [35.a] in Citation.md
+// a round dot with a white ring, for coloured pins and the campers own location
+private fun dot(color: Int, size: Int) = GradientDrawable().apply {
+    shape = GradientDrawable.OVAL
+    setColor(color)
+    setStroke(6, 0xFFFFFFFF.toInt())
+    setSize(size, size)
+}
 
 // what the app calls itself when it asks openstreetmap for map tiles
 // openstreetmap blocks apps that dont say who they are or that look like a sample app, eg com.example.code
@@ -157,7 +167,12 @@ fun OsmMap(
                     position = GeoPoint(pin.location.latitude, pin.location.longitude)
                     title = pin.location.displayName
                     snippet = pin.subtitle
-                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                    if (pin.color != null) {
+                        icon = dot(pin.color, 56)
+                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                    } else {
+                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                    }
                     setOnMarkerClickListener { marker, _ ->
                         marker.showInfoWindow()
                         onPinClick(pin)
@@ -170,12 +185,7 @@ fun OsmMap(
                 map.overlays.add(Marker(map).apply {
                     position = GeoPoint(me.latitude, me.longitude)
                     title = "You are here"
-                    icon = GradientDrawable().apply {
-                        shape = GradientDrawable.OVAL
-                        setColor(0xFF1E6FD9.toInt())
-                        setStroke(6, 0xFFFFFFFF.toInt())
-                        setSize(48, 48)
-                    }
+                    icon = dot(0xFF1E6FD9.toInt(), 48)
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                 })
             }
