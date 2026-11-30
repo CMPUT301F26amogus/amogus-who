@@ -1656,14 +1656,6 @@ open class Model: ModelUpdater<View>{
     }
 
     /**
-     * gets the lotteries an owner runs or co-owns
-     *
-     * Lottery.ownerId is a list so an owner who accepted an invite is found too
-     *
-     * @param ownerId device id of the owner, the current user by default
-     * @param onResult gets the lotteries or an empty list if it failed
-     */
-    /**
      * gets every lottery a campsite is in, a lottery lists its campsites in campsiteIds
      *
      * @param campsiteId id of the campsite
@@ -1688,6 +1680,14 @@ open class Model: ModelUpdater<View>{
             .addOnFailureListener { onResult(emptyList()) }
     }
 
+    /**
+     * gets the lotteries an owner runs or co-owns
+     *
+     * Lottery.ownerId is a list so an owner who accepted an invite is found too
+     *
+     * @param ownerId device id of the owner, the current user by default
+     * @param onResult gets the lotteries or an empty list if it failed
+     */
     fun getLotteriesByOwner(ownerId: String = currentDeviceId, onResult: (List<Lottery>) -> Unit) {
         if (ownerId.isBlank()) {
             onResult(emptyList())

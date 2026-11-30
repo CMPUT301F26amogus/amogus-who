@@ -211,7 +211,7 @@ class CampsiteDetailsView(M:Model): View() {
                                             )
                                     }
                                     IconButton(
-                                        onPress = { controller.onReviews(campID = (campsiteToView?.name ?: "0"), navController)},
+                                        onPress = { controller.onReviews(campID = campsite.id, navController)},
                                         fillColour = primaryPurple,
                                         textColor = secondaryPurple,
                                         label = if (campsite.averageRating != null) campsite.ratingText else "0.0",
