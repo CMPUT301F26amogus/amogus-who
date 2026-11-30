@@ -153,10 +153,12 @@ abstract class ViewCard(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
                     .background(
                         color = colourSecondary,
-                        shape = RoundedCornerShape(bottomStart = 8.dp, bottomEnd = 8.dp)),
+                        shape = RoundedCornerShape(bottomStart = 8.dp, bottomEnd = 8.dp)
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
             ){
                 DrawActionButtons()
@@ -205,15 +207,15 @@ open class ProfileCard(
     title: String,
     email: String,
     phoneNumber: String,
-    onRemove: () -> Unit = {},
-    onDetails: () -> Unit,
     val profilePic: @Composable () -> Unit,
     colourPrimary: Color,
     colourSecondary: Color,
     colourTitleText: Color,
     colourActionText: Color,
     tag: String,
-    val showRemove: Boolean = false
+    onRemove: () -> Unit = {},
+    onDetails: () -> Unit = {},
+    showButtons: Boolean = false
 ) : CampsiteCard(
     title = title,
     subtitle = email,
@@ -229,7 +231,7 @@ open class ProfileCard(
         }
     ),
     actionButtons =
-        if (showRemove) {
+        if (showButtons) {
             List<ActionButton> (
                 size = 2,
                 init = {
@@ -259,17 +261,12 @@ open class ProfileCard(
             List<ActionButton> (
                 size = 1,
                 init = {
-                    IconButton(
-                        onPress = onDetails,
-                        fillColour = colourSecondary,
-                        label = "Details",
-                        icon = {
-                            Icon(
-                                imageVector = Icons.Filled.KeyboardArrowRight,
-                                contentDescription = "RightArrow"
-                            )
-                        },
-                        tag = "DetailsButton"
+                    ActionButton(
+                        onPress = { },
+                        fillColour = Color.Transparent,
+                        textColor = Color.Transparent,
+                        label = "",
+                        tag = ""
                     )
                 }
             )
@@ -714,10 +711,11 @@ open class ActionButton(
                     )
                     .background(
                         color =
-                            if (fillColour != null)
-                            {fillColour}
-                            else
-                            {PurpleGrey80},
+                            if (fillColour != null) {
+                                fillColour
+                            } else {
+                                PurpleGrey80
+                            },
                         shape = CircleShape
                     )
             ){
