@@ -1,0 +1,7425 @@
+{
+ "collections": {
+  "campsites": {
+   "75qXGZpL6O32OpcvORew": {
+    "amenities": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "Showers"
+       },
+       {
+        "stringValue": "Flush toilets"
+       },
+       {
+        "stringValue": "Fire pits"
+       },
+       {
+        "stringValue": "Canoe launch"
+       },
+       {
+        "stringValue": "oTENTik cabins"
+       }
+      ]
+     }
+    },
+    "description": {
+     "stringValue": "Small lakeside sites right on the shore of Two Jack Lake with Mount Rundle across the water. Perfect for sunrise paddles, and only 15 minutes from Banff."
+    },
+    "id": {
+     "stringValue": "75qXGZpL6O32OpcvORew"
+    },
+    "imageUrl": {
+     "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/campsiteImages%2F75qXGZpL6O32OpcvORew?alt=media&token=36881816-ef6a-4dc2-9c6a-c03347134d1e"
+    },
+    "latitude": {
+     "doubleValue": 51.2316
+    },
+    "location": {
+     "stringValue": "Lake Minnewanka Scenic Dr, Banff, AB, Canada"
+    },
+    "longitude": {
+     "doubleValue": -115.4985
+    },
+    "lotteryId": {
+     "stringValue": ""
+    },
+    "maxOccupancy": {
+     "integerValue": "6"
+    },
+    "name": {
+     "stringValue": "Two Jack Lakeside"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "pendingLotteryId": {
+     "stringValue": ""
+    },
+    "pricePerNight": {
+     "doubleValue": 40
+    },
+    "rulesAndPolicy": {
+     "stringValue": "Quiet hours 11pm to 7am. Keep a bear-safe site: store all food, coolers and scented items in your vehicle or a food locker. Fires only in the provided fire pits and never during a fire ban. Pack out what you pack in. Pets must stay on a leash.\n\nCancellation: full refund up to 7 days before check-in, first night is non-refundable after that. The owner may cancel and fully refund any stay for safety reasons such as wildfire or flooding."
+    },
+    "tagList": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "banff"
+       },
+       {
+        "stringValue": "lake"
+       },
+       {
+        "stringValue": "tents"
+       },
+       {
+        "stringValue": "canoeing"
+       }
+      ]
+     }
+    },
+    "tags": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "banff"
+       },
+       {
+        "stringValue": "lake"
+       },
+       {
+        "stringValue": "tents"
+       },
+       {
+        "stringValue": "canoeing"
+       }
+      ]
+     }
+    }
+   },
+   "7wdEKwdY2hJN09gytfFC": {
+    "amenities": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "Showers"
+       },
+       {
+        "stringValue": "Flush toilets"
+       },
+       {
+        "stringValue": "Electrical hookups"
+       },
+       {
+        "stringValue": "Kitchen shelter"
+       }
+      ]
+     }
+    },
+    "description": {
+     "stringValue": "On the shore of Upper Waterton Lake, steps from the townsite shops and the Bertha Falls trailhead. Windy, wild and beautiful, where the prairies meet the mountains."
+    },
+    "id": {
+     "stringValue": "7wdEKwdY2hJN09gytfFC"
+    },
+    "imageUrl": {
+     "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/campsiteImages%2F7wdEKwdY2hJN09gytfFC?alt=media&token=181b0e15-ff63-468d-a89d-cf54a2b02b0c"
+    },
+    "latitude": {
+     "doubleValue": 49.0493
+    },
+    "location": {
+     "stringValue": "Waterton Park, AB, Canada"
+    },
+    "longitude": {
+     "doubleValue": -113.9138
+    },
+    "lotteryId": {
+     "stringValue": ""
+    },
+    "maxOccupancy": {
+     "integerValue": "6"
+    },
+    "name": {
+     "stringValue": "Waterton Townsite Campground"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "pendingLotteryId": {
+     "stringValue": ""
+    },
+    "pricePerNight": {
+     "doubleValue": 45
+    },
+    "rulesAndPolicy": {
+     "stringValue": "Quiet hours 11pm to 7am. Keep a bear-safe site: store all food, coolers and scented items in your vehicle or a food locker. Fires only in the provided fire pits and never during a fire ban. Pack out what you pack in. Pets must stay on a leash.\n\nCancellation: full refund up to 7 days before check-in, first night is non-refundable after that. The owner may cancel and fully refund any stay for safety reasons such as wildfire or flooding."
+    },
+    "tagList": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "waterton"
+       },
+       {
+        "stringValue": "lake"
+       },
+       {
+        "stringValue": "hiking"
+       }
+      ]
+     }
+    },
+    "tags": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "waterton"
+       },
+       {
+        "stringValue": "lake"
+       },
+       {
+        "stringValue": "hiking"
+       }
+      ]
+     }
+    }
+   },
+   "IdCfMnBbB3mVu8WVYDOq": {
+    "amenities": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "Showers"
+       },
+       {
+        "stringValue": "Flush toilets"
+       },
+       {
+        "stringValue": "Electrical hookups"
+       },
+       {
+        "stringValue": "Boat launch"
+       }
+      ]
+     }
+    },
+    "description": {
+     "stringValue": "Pine-covered hills rising out of the prairie, with sites a short walk from Elkwater Lake and the town boardwalk. Part of a dark sky preserve with some of the clearest skies in Canada."
+    },
+    "id": {
+     "stringValue": "IdCfMnBbB3mVu8WVYDOq"
+    },
+    "imageUrl": {
+     "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/campsiteImages%2FIdCfMnBbB3mVu8WVYDOq?alt=media&token=87c57405-ceb1-4597-a1f4-95d64ea5c1c1"
+    },
+    "latitude": {
+     "doubleValue": 49.6658
+    },
+    "location": {
+     "stringValue": "Elkwater, Cypress Hills Interprovincial Park, AB, Canada"
+    },
+    "longitude": {
+     "doubleValue": -110.2862
+    },
+    "lotteryId": {
+     "stringValue": ""
+    },
+    "maxOccupancy": {
+     "integerValue": "8"
+    },
+    "name": {
+     "stringValue": "Elkwater Lakeside"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "pendingLotteryId": {
+     "stringValue": ""
+    },
+    "pricePerNight": {
+     "doubleValue": 38
+    },
+    "rulesAndPolicy": {
+     "stringValue": "Quiet hours 11pm to 7am. Keep a bear-safe site: store all food, coolers and scented items in your vehicle or a food locker. Fires only in the provided fire pits and never during a fire ban. Pack out what you pack in. Pets must stay on a leash.\n\nCancellation: full refund up to 7 days before check-in, first night is non-refundable after that. The owner may cancel and fully refund any stay for safety reasons such as wildfire or flooding."
+    },
+    "tagList": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "lake"
+       },
+       {
+        "stringValue": "dark sky"
+       },
+       {
+        "stringValue": "hills"
+       }
+      ]
+     }
+    },
+    "tags": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "lake"
+       },
+       {
+        "stringValue": "dark sky"
+       },
+       {
+        "stringValue": "hills"
+       }
+      ]
+     }
+    }
+   },
+   "bNdAd1nNZBi3jATIAh5l": {
+    "amenities": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "Showers"
+       },
+       {
+        "stringValue": "Flush toilets"
+       },
+       {
+        "stringValue": "Full hookups"
+       },
+       {
+        "stringValue": "Playground"
+       },
+       {
+        "stringValue": "Fire pits"
+       }
+      ]
+     }
+    },
+    "description": {
+     "stringValue": "The largest campground in Jasper National Park, just south of town near the Jasper SkyTram. Lots of space for families and RVs, with elk and deer common around the sites."
+    },
+    "id": {
+     "stringValue": "bNdAd1nNZBi3jATIAh5l"
+    },
+    "imageUrl": {
+     "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/campsiteImages%2FbNdAd1nNZBi3jATIAh5l?alt=media&token=305c35d4-20e7-4ae1-9a54-32888ecb551f"
+    },
+    "latitude": {
+     "doubleValue": 52.8486
+    },
+    "location": {
+     "stringValue": "Whistlers Rd, Jasper, AB, Canada"
+    },
+    "longitude": {
+     "doubleValue": -118.0794
+    },
+    "lotteryId": {
+     "stringValue": ""
+    },
+    "maxOccupancy": {
+     "integerValue": "8"
+    },
+    "name": {
+     "stringValue": "Whistlers Campground"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "pendingLotteryId": {
+     "stringValue": ""
+    },
+    "pricePerNight": {
+     "doubleValue": 55
+    },
+    "rulesAndPolicy": {
+     "stringValue": "Quiet hours 11pm to 7am. Keep a bear-safe site: store all food, coolers and scented items in your vehicle or a food locker. Fires only in the provided fire pits and never during a fire ban. Pack out what you pack in. Pets must stay on a leash.\n\nCancellation: full refund up to 7 days before check-in, first night is non-refundable after that. The owner may cancel and fully refund any stay for safety reasons such as wildfire or flooding."
+    },
+    "tagList": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "jasper"
+       },
+       {
+        "stringValue": "rv"
+       },
+       {
+        "stringValue": "family"
+       },
+       {
+        "stringValue": "wildlife"
+       }
+      ]
+     }
+    },
+    "tags": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "jasper"
+       },
+       {
+        "stringValue": "rv"
+       },
+       {
+        "stringValue": "family"
+       },
+       {
+        "stringValue": "wildlife"
+       }
+      ]
+     }
+    }
+   },
+   "g6D72JatpoLUbJSlauFz": {
+    "amenities": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "Flush toilets"
+       },
+       {
+        "stringValue": "Kitchen shelter"
+       },
+       {
+        "stringValue": "Fire pits"
+       },
+       {
+        "stringValue": "Beach"
+       }
+      ]
+     }
+    },
+    "description": {
+     "stringValue": "Lakeside camping 40 minutes east of Edmonton in a dark sky preserve, where plains bison roam free. Bring binoculars for the bison and a blanket for the stars."
+    },
+    "id": {
+     "stringValue": "g6D72JatpoLUbJSlauFz"
+    },
+    "imageUrl": {
+     "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/campsiteImages%2Fg6D72JatpoLUbJSlauFz?alt=media&token=7b7b4f94-1113-4092-bfca-2cc9bb3cd424"
+    },
+    "latitude": {
+     "doubleValue": 53.6107
+    },
+    "location": {
+     "stringValue": "Elk Island National Park, Fort Saskatchewan, AB, Canada"
+    },
+    "longitude": {
+     "doubleValue": -112.8559
+    },
+    "lotteryId": {
+     "stringValue": ""
+    },
+    "maxOccupancy": {
+     "integerValue": "6"
+    },
+    "name": {
+     "stringValue": "Astotin Lake"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "pendingLotteryId": {
+     "stringValue": ""
+    },
+    "pricePerNight": {
+     "doubleValue": 35
+    },
+    "rulesAndPolicy": {
+     "stringValue": "Quiet hours 11pm to 7am. Keep a bear-safe site: store all food, coolers and scented items in your vehicle or a food locker. Fires only in the provided fire pits and never during a fire ban. Pack out what you pack in. Pets must stay on a leash.\n\nCancellation: full refund up to 7 days before check-in, first night is non-refundable after that. The owner may cancel and fully refund any stay for safety reasons such as wildfire or flooding."
+    },
+    "tagList": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "bison"
+       },
+       {
+        "stringValue": "lake"
+       },
+       {
+        "stringValue": "dark sky"
+       },
+       {
+        "stringValue": "near edmonton"
+       }
+      ]
+     }
+    },
+    "tags": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "bison"
+       },
+       {
+        "stringValue": "lake"
+       },
+       {
+        "stringValue": "dark sky"
+       },
+       {
+        "stringValue": "near edmonton"
+       }
+      ]
+     }
+    }
+   },
+   "gIiRP4uPtw7cu9xTotiF": {
+    "amenities": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "Showers"
+       },
+       {
+        "stringValue": "Flush toilets"
+       },
+       {
+        "stringValue": "Electrical hookups"
+       },
+       {
+        "stringValue": "Fire pits"
+       },
+       {
+        "stringValue": "Picnic tables"
+       }
+      ]
+     }
+    },
+    "description": {
+     "stringValue": "A big wooded campground on the side of Tunnel Mountain, a 5 minute drive from downtown Banff. Great views of Mount Rundle and the Bow Valley hoodoos, and elk often wander through the loops."
+    },
+    "id": {
+     "stringValue": "gIiRP4uPtw7cu9xTotiF"
+    },
+    "imageUrl": {
+     "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/campsiteImages%2FgIiRP4uPtw7cu9xTotiF?alt=media&token=8f43b4fa-0ef8-4dd9-9746-63ea83f8aae5"
+    },
+    "latitude": {
+     "doubleValue": 51.188
+    },
+    "location": {
+     "stringValue": "Tunnel Mountain Rd, Banff, AB, Canada"
+    },
+    "longitude": {
+     "doubleValue": -115.5428
+    },
+    "lotteryId": {
+     "stringValue": ""
+    },
+    "maxOccupancy": {
+     "integerValue": "6"
+    },
+    "name": {
+     "stringValue": "Tunnel Mountain Village"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "pendingLotteryId": {
+     "stringValue": ""
+    },
+    "pricePerNight": {
+     "doubleValue": 48
+    },
+    "rulesAndPolicy": {
+     "stringValue": "Quiet hours 11pm to 7am. Keep a bear-safe site: store all food, coolers and scented items in your vehicle or a food locker. Fires only in the provided fire pits and never during a fire ban. Pack out what you pack in. Pets must stay on a leash.\n\nCancellation: full refund up to 7 days before check-in, first night is non-refundable after that. The owner may cancel and fully refund any stay for safety reasons such as wildfire or flooding."
+    },
+    "tagList": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "banff"
+       },
+       {
+        "stringValue": "mountains"
+       },
+       {
+        "stringValue": "rv"
+       },
+       {
+        "stringValue": "family"
+       }
+      ]
+     }
+    },
+    "tags": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "banff"
+       },
+       {
+        "stringValue": "mountains"
+       },
+       {
+        "stringValue": "rv"
+       },
+       {
+        "stringValue": "family"
+       }
+      ]
+     }
+    }
+   },
+   "hl6lOHF1KDpFAsYqeKp0": {
+    "amenities": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "Showers"
+       },
+       {
+        "stringValue": "Flush toilets"
+       },
+       {
+        "stringValue": "Bike trails"
+       },
+       {
+        "stringValue": "Camp store"
+       },
+       {
+        "stringValue": "Fire pits"
+       }
+      ]
+     }
+    },
+    "description": {
+     "stringValue": "Shaded sites along Boulton Creek in Peter Lougheed Provincial Park, close to the Kananaskis Lakes. Paved bike paths, a trading post and easy hikes make it great for kids."
+    },
+    "id": {
+     "stringValue": "hl6lOHF1KDpFAsYqeKp0"
+    },
+    "imageUrl": {
+     "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/campsiteImages%2Fhl6lOHF1KDpFAsYqeKp0?alt=media&token=e81b7ddf-e225-461b-a84d-4d87d67c3bf7"
+    },
+    "latitude": {
+     "doubleValue": 50.6402
+    },
+    "location": {
+     "stringValue": "Kananaskis Lakes Trail, Kananaskis, AB, Canada"
+    },
+    "longitude": {
+     "doubleValue": -115.1166
+    },
+    "lotteryId": {
+     "stringValue": ""
+    },
+    "maxOccupancy": {
+     "integerValue": "8"
+    },
+    "name": {
+     "stringValue": "Boulton Creek"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "pendingLotteryId": {
+     "stringValue": ""
+    },
+    "pricePerNight": {
+     "doubleValue": 38
+    },
+    "rulesAndPolicy": {
+     "stringValue": "Quiet hours 11pm to 7am. Keep a bear-safe site: store all food, coolers and scented items in your vehicle or a food locker. Fires only in the provided fire pits and never during a fire ban. Pack out what you pack in. Pets must stay on a leash.\n\nCancellation: full refund up to 7 days before check-in, first night is non-refundable after that. The owner may cancel and fully refund any stay for safety reasons such as wildfire or flooding."
+    },
+    "tagList": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "kananaskis"
+       },
+       {
+        "stringValue": "creek"
+       },
+       {
+        "stringValue": "biking"
+       },
+       {
+        "stringValue": "family"
+       }
+      ]
+     }
+    },
+    "tags": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "kananaskis"
+       },
+       {
+        "stringValue": "creek"
+       },
+       {
+        "stringValue": "biking"
+       },
+       {
+        "stringValue": "family"
+       }
+      ]
+     }
+    }
+   },
+   "k9PaAfu4Yp6r8t6qTzuN": {
+    "amenities": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "Full hookups"
+       },
+       {
+        "stringValue": "Showers"
+       },
+       {
+        "stringValue": "Tennis court"
+       },
+       {
+        "stringValue": "Cookhouse"
+       },
+       {
+        "stringValue": "Laundry"
+       }
+      ]
+     }
+    },
+    "description": {
+     "stringValue": "A full-service park under the cliffs of Mount Kidd along the Kananaskis River. Has an on-site tennis court, a cookhouse and paved trails to the village."
+    },
+    "id": {
+     "stringValue": "k9PaAfu4Yp6r8t6qTzuN"
+    },
+    "imageUrl": {
+     "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/campsiteImages%2Fk9PaAfu4Yp6r8t6qTzuN?alt=media&token=362dab38-e002-4b63-9578-5caad40c83e7"
+    },
+    "latitude": {
+     "doubleValue": 50.8835
+    },
+    "location": {
+     "stringValue": "Kananaskis Trail, Kananaskis, AB, Canada"
+    },
+    "longitude": {
+     "doubleValue": -115.1795
+    },
+    "lotteryId": {
+     "stringValue": ""
+    },
+    "maxOccupancy": {
+     "integerValue": "8"
+    },
+    "name": {
+     "stringValue": "Mount Kidd RV Park"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "pendingLotteryId": {
+     "stringValue": ""
+    },
+    "pricePerNight": {
+     "doubleValue": 62
+    },
+    "rulesAndPolicy": {
+     "stringValue": "Quiet hours 11pm to 7am. Keep a bear-safe site: store all food, coolers and scented items in your vehicle or a food locker. Fires only in the provided fire pits and never during a fire ban. Pack out what you pack in. Pets must stay on a leash.\n\nCancellation: full refund up to 7 days before check-in, first night is non-refundable after that. The owner may cancel and fully refund any stay for safety reasons such as wildfire or flooding."
+    },
+    "tagList": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "kananaskis"
+       },
+       {
+        "stringValue": "rv"
+       },
+       {
+        "stringValue": "tennis"
+       }
+      ]
+     }
+    },
+    "tags": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "kananaskis"
+       },
+       {
+        "stringValue": "rv"
+       },
+       {
+        "stringValue": "tennis"
+       }
+      ]
+     }
+    }
+   },
+   "l0EyZjXUFBuLDdog1nny": {
+    "amenities": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "Showers"
+       },
+       {
+        "stringValue": "Flush toilets"
+       },
+       {
+        "stringValue": "River access"
+       },
+       {
+        "stringValue": "Shade shelters"
+       }
+      ]
+     }
+    },
+    "description": {
+     "stringValue": "Grassy sites along the Milk River surrounded by sandstone hoodoos and Blackfoot rock art. Float the river by day and watch the stars over the prairie at night."
+    },
+    "id": {
+     "stringValue": "l0EyZjXUFBuLDdog1nny"
+    },
+    "imageUrl": {
+     "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/campsiteImages%2Fl0EyZjXUFBuLDdog1nny?alt=media&token=a9953b0d-2891-440c-b0f4-25104b0ac4f3"
+    },
+    "latitude": {
+     "doubleValue": 49.0858
+    },
+    "location": {
+     "stringValue": "Writing-on-Stone Provincial Park, Milk River, AB, Canada"
+    },
+    "longitude": {
+     "doubleValue": -111.6233
+    },
+    "lotteryId": {
+     "stringValue": ""
+    },
+    "maxOccupancy": {
+     "integerValue": "6"
+    },
+    "name": {
+     "stringValue": "Writing-on-Stone Riverside"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "pendingLotteryId": {
+     "stringValue": ""
+    },
+    "pricePerNight": {
+     "doubleValue": 36
+    },
+    "rulesAndPolicy": {
+     "stringValue": "Quiet hours 11pm to 7am. Keep a bear-safe site: store all food, coolers and scented items in your vehicle or a food locker. Fires only in the provided fire pits and never during a fire ban. Pack out what you pack in. Pets must stay on a leash.\n\nCancellation: full refund up to 7 days before check-in, first night is non-refundable after that. The owner may cancel and fully refund any stay for safety reasons such as wildfire or flooding."
+    },
+    "tagList": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "hoodoos"
+       },
+       {
+        "stringValue": "river"
+       },
+       {
+        "stringValue": "history"
+       },
+       {
+        "stringValue": "prairies"
+       }
+      ]
+     }
+    },
+    "tags": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "hoodoos"
+       },
+       {
+        "stringValue": "river"
+       },
+       {
+        "stringValue": "history"
+       },
+       {
+        "stringValue": "prairies"
+       }
+      ]
+     }
+    }
+   },
+   "vXwhNXdaFEKSIR8BEXEf": {
+    "amenities": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "Showers"
+       },
+       {
+        "stringValue": "Flush toilets"
+       },
+       {
+        "stringValue": "Bear fence"
+       },
+       {
+        "stringValue": "Fire pits"
+       },
+       {
+        "stringValue": "Shuttle stop"
+       }
+      ]
+     }
+    },
+    "description": {
+     "stringValue": "Forested sites along the Bow River, a short walk from Lake Louise village. Electric bear fence around the tent loop and trails straight to Lake Louise and Moraine Lake shuttles."
+    },
+    "id": {
+     "stringValue": "vXwhNXdaFEKSIR8BEXEf"
+    },
+    "imageUrl": {
+     "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/campsiteImages%2FvXwhNXdaFEKSIR8BEXEf?alt=media&token=a3519466-f746-412f-8b8e-986cff0afb29"
+    },
+    "latitude": {
+     "doubleValue": 51.418
+    },
+    "location": {
+     "stringValue": "Fairview Rd, Lake Louise, AB, Canada"
+    },
+    "longitude": {
+     "doubleValue": -116.1767
+    },
+    "lotteryId": {
+     "stringValue": ""
+    },
+    "maxOccupancy": {
+     "integerValue": "6"
+    },
+    "name": {
+     "stringValue": "Lake Louise Campground"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "pendingLotteryId": {
+     "stringValue": ""
+    },
+    "pricePerNight": {
+     "doubleValue": 45
+    },
+    "rulesAndPolicy": {
+     "stringValue": "Quiet hours 11pm to 7am. Keep a bear-safe site: store all food, coolers and scented items in your vehicle or a food locker. Fires only in the provided fire pits and never during a fire ban. Pack out what you pack in. Pets must stay on a leash.\n\nCancellation: full refund up to 7 days before check-in, first night is non-refundable after that. The owner may cancel and fully refund any stay for safety reasons such as wildfire or flooding."
+    },
+    "tagList": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "lake louise"
+       },
+       {
+        "stringValue": "river"
+       },
+       {
+        "stringValue": "hiking"
+       }
+      ]
+     }
+    },
+    "tags": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "lake louise"
+       },
+       {
+        "stringValue": "river"
+       },
+       {
+        "stringValue": "hiking"
+       }
+      ]
+     }
+    }
+   },
+   "x9fIv6XptAQHMhSf9VSD": {
+    "amenities": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "Showers"
+       },
+       {
+        "stringValue": "Flush toilets"
+       },
+       {
+        "stringValue": "Beach"
+       },
+       {
+        "stringValue": "Playground"
+       },
+       {
+        "stringValue": "Yurts"
+       }
+      ]
+     }
+    },
+    "description": {
+     "stringValue": "Under an hour from Edmonton, with a sandy beach, a calm lake and a quiet aspen forest full of birds. A great first camping trip for families."
+    },
+    "id": {
+     "stringValue": "x9fIv6XptAQHMhSf9VSD"
+    },
+    "imageUrl": {
+     "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/campsiteImages%2Fx9fIv6XptAQHMhSf9VSD?alt=media&token=f600a556-0c6b-497d-b439-4eea6a3e2308"
+    },
+    "latitude": {
+     "doubleValue": 53.2468
+    },
+    "location": {
+     "stringValue": "Miquelon Lake Provincial Park, Camrose County, AB, Canada"
+    },
+    "longitude": {
+     "doubleValue": -112.8924
+    },
+    "lotteryId": {
+     "stringValue": ""
+    },
+    "maxOccupancy": {
+     "integerValue": "8"
+    },
+    "name": {
+     "stringValue": "Miquelon Lake"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "pendingLotteryId": {
+     "stringValue": ""
+    },
+    "pricePerNight": {
+     "doubleValue": 35
+    },
+    "rulesAndPolicy": {
+     "stringValue": "Quiet hours 11pm to 7am. Keep a bear-safe site: store all food, coolers and scented items in your vehicle or a food locker. Fires only in the provided fire pits and never during a fire ban. Pack out what you pack in. Pets must stay on a leash.\n\nCancellation: full refund up to 7 days before check-in, first night is non-refundable after that. The owner may cancel and fully refund any stay for safety reasons such as wildfire or flooding."
+    },
+    "tagList": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "lake"
+       },
+       {
+        "stringValue": "beach"
+       },
+       {
+        "stringValue": "near edmonton"
+       },
+       {
+        "stringValue": "family"
+       }
+      ]
+     }
+    },
+    "tags": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "lake"
+       },
+       {
+        "stringValue": "beach"
+       },
+       {
+        "stringValue": "near edmonton"
+       },
+       {
+        "stringValue": "family"
+       }
+      ]
+     }
+    }
+   },
+   "ycy0xEVzVrJZg5V5LxH8": {
+    "amenities": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "Showers"
+       },
+       {
+        "stringValue": "Flush toilets"
+       },
+       {
+        "stringValue": "Electrical hookups"
+       },
+       {
+        "stringValue": "Cafe"
+       },
+       {
+        "stringValue": "Fire pits"
+       }
+      ]
+     }
+    },
+    "description": {
+     "stringValue": "Cottonwood-shaded sites in the Red Deer River valley, deep in the badlands where some of the worlds best dinosaur fossils have been found. Guided fossil tours leave from nearby."
+    },
+    "id": {
+     "stringValue": "ycy0xEVzVrJZg5V5LxH8"
+    },
+    "imageUrl": {
+     "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/campsiteImages%2Fycy0xEVzVrJZg5V5LxH8?alt=media&token=62de122d-059e-4f89-97d3-ef93aab83bbe"
+    },
+    "latitude": {
+     "doubleValue": 50.757
+    },
+    "location": {
+     "stringValue": "Dinosaur Provincial Park, Patricia, AB, Canada"
+    },
+    "longitude": {
+     "doubleValue": -111.5137
+    },
+    "lotteryId": {
+     "stringValue": ""
+    },
+    "maxOccupancy": {
+     "integerValue": "6"
+    },
+    "name": {
+     "stringValue": "Dinosaur Badlands Campground"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "pendingLotteryId": {
+     "stringValue": ""
+    },
+    "pricePerNight": {
+     "doubleValue": 40
+    },
+    "rulesAndPolicy": {
+     "stringValue": "Quiet hours 11pm to 7am. Keep a bear-safe site: store all food, coolers and scented items in your vehicle or a food locker. Fires only in the provided fire pits and never during a fire ban. Pack out what you pack in. Pets must stay on a leash.\n\nCancellation: full refund up to 7 days before check-in, first night is non-refundable after that. The owner may cancel and fully refund any stay for safety reasons such as wildfire or flooding."
+    },
+    "tagList": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "badlands"
+       },
+       {
+        "stringValue": "fossils"
+       },
+       {
+        "stringValue": "river"
+       }
+      ]
+     }
+    },
+    "tags": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "badlands"
+       },
+       {
+        "stringValue": "fossils"
+       },
+       {
+        "stringValue": "river"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "lotteries": {
+   "8mdSo6w0mwtQvkvPBSSX": {
+    "bookingEnd": {
+     "stringValue": "2027-02-28"
+    },
+    "bookingStart": {
+     "stringValue": "2026-11-27"
+    },
+    "campsiteIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "x9fIv6XptAQHMhSf9VSD"
+       }
+      ]
+     }
+    },
+    "entrantIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "2349acaea81469af"
+       },
+       {
+        "stringValue": "d60a2373a2add8df"
+       },
+       {
+        "stringValue": "6d28d8bdad018bc2"
+       },
+       {
+        "stringValue": "7ba1fb999a221ee7"
+       },
+       {
+        "stringValue": "7834b918f1598253"
+       }
+      ]
+     }
+    },
+    "id": {
+     "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+    },
+    "name": {
+     "stringValue": "Miquelon Winter Weekends"
+    },
+    "numWinners": {
+     "integerValue": "3"
+    },
+    "ownerId": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "a9c2f991afb048dd"
+       }
+      ]
+     }
+    },
+    "pendingCampsiteIds": {
+     "arrayValue": {}
+    },
+    "registrationEnd": {
+     "stringValue": "2026-11-25"
+    },
+    "registrationStart": {
+     "stringValue": "2026-11-15"
+    },
+    "status": {
+     "stringValue": "DRAWN"
+    },
+    "waitlist": {
+     "arrayValue": {
+      "values": [
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "2349acaea81469af"
+          },
+          "lotteryId": {
+           "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+          },
+          "status": {
+           "stringValue": "SELECTED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "d60a2373a2add8df"
+          },
+          "lotteryId": {
+           "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+          },
+          "status": {
+           "stringValue": "RESERVED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "6d28d8bdad018bc2"
+          },
+          "lotteryId": {
+           "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+          },
+          "status": {
+           "stringValue": "RESERVED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "7ba1fb999a221ee7"
+          },
+          "lotteryId": {
+           "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+          },
+          "status": {
+           "stringValue": "NOT_SELECTED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "7834b918f1598253"
+          },
+          "lotteryId": {
+           "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+          },
+          "status": {
+           "stringValue": "NOT_SELECTED"
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "waitlistCapacity": {
+     "integerValue": "0"
+    },
+    "winnerIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "2349acaea81469af"
+       },
+       {
+        "stringValue": "d60a2373a2add8df"
+       },
+       {
+        "stringValue": "6d28d8bdad018bc2"
+       }
+      ]
+     }
+    }
+   },
+   "9VFK19KBQeqy8ovILzgt": {
+    "bookingEnd": {
+     "stringValue": "2026-09-15"
+    },
+    "bookingStart": {
+     "stringValue": "2026-06-15"
+    },
+    "campsiteIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "7wdEKwdY2hJN09gytfFC"
+       }
+      ]
+     }
+    },
+    "entrantIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "2349acaea81469af"
+       },
+       {
+        "stringValue": "b94370e472bc86d1"
+       },
+       {
+        "stringValue": "d60a2373a2add8df"
+       }
+      ]
+     }
+    },
+    "id": {
+     "stringValue": "9VFK19KBQeqy8ovILzgt"
+    },
+    "name": {
+     "stringValue": "Waterton Summer 2026"
+    },
+    "numWinners": {
+     "integerValue": "2"
+    },
+    "ownerId": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "general-admin"
+       }
+      ]
+     }
+    },
+    "pendingCampsiteIds": {
+     "arrayValue": {}
+    },
+    "registrationEnd": {
+     "stringValue": "2026-05-15"
+    },
+    "registrationStart": {
+     "stringValue": "2026-05-01"
+    },
+    "status": {
+     "stringValue": "DRAWN"
+    },
+    "waitlist": {
+     "arrayValue": {
+      "values": [
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "2349acaea81469af"
+          },
+          "lotteryId": {
+           "stringValue": "9VFK19KBQeqy8ovILzgt"
+          },
+          "status": {
+           "stringValue": "RESERVED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "b94370e472bc86d1"
+          },
+          "lotteryId": {
+           "stringValue": "9VFK19KBQeqy8ovILzgt"
+          },
+          "status": {
+           "stringValue": "NOT_SELECTED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "d60a2373a2add8df"
+          },
+          "lotteryId": {
+           "stringValue": "9VFK19KBQeqy8ovILzgt"
+          },
+          "status": {
+           "stringValue": "RESERVED"
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "waitlistCapacity": {
+     "integerValue": "0"
+    },
+    "winnerIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "2349acaea81469af"
+       },
+       {
+        "stringValue": "d60a2373a2add8df"
+       }
+      ]
+     }
+    }
+   },
+   "AtLRYIqcixU5mFFhEzWu": {
+    "bookingEnd": {
+     "stringValue": "2027-03-31"
+    },
+    "bookingStart": {
+     "stringValue": "2027-01-05"
+    },
+    "campsiteIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "g6D72JatpoLUbJSlauFz"
+       }
+      ]
+     }
+    },
+    "entrantIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "d60a2373a2add8df"
+       },
+       {
+        "stringValue": "6d28d8bdad018bc2"
+       }
+      ]
+     }
+    },
+    "id": {
+     "stringValue": "AtLRYIqcixU5mFFhEzWu"
+    },
+    "name": {
+     "stringValue": "Elk Island Dark Sky Nights"
+    },
+    "numWinners": {
+     "integerValue": "4"
+    },
+    "ownerId": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "general-admin"
+       }
+      ]
+     }
+    },
+    "pendingCampsiteIds": {
+     "arrayValue": {}
+    },
+    "registrationEnd": {
+     "stringValue": "2026-12-18"
+    },
+    "registrationStart": {
+     "stringValue": "2026-12-01"
+    },
+    "status": {
+     "stringValue": "OPEN"
+    },
+    "waitlist": {
+     "arrayValue": {
+      "values": [
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "d60a2373a2add8df"
+          },
+          "lotteryId": {
+           "stringValue": "AtLRYIqcixU5mFFhEzWu"
+          },
+          "status": {
+           "stringValue": "WAITING"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "6d28d8bdad018bc2"
+          },
+          "lotteryId": {
+           "stringValue": "AtLRYIqcixU5mFFhEzWu"
+          },
+          "status": {
+           "stringValue": "WAITING"
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "waitlistCapacity": {
+     "integerValue": "0"
+    }
+   },
+   "BwcO7oF8V7VfPwx7AHzj": {
+    "bookingEnd": {
+     "stringValue": "2027-01-31"
+    },
+    "bookingStart": {
+     "stringValue": "2026-12-12"
+    },
+    "campsiteIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "hl6lOHF1KDpFAsYqeKp0"
+       }
+      ]
+     }
+    },
+    "entrantIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "2349acaea81469af"
+       },
+       {
+        "stringValue": "7834b918f1598253"
+       },
+       {
+        "stringValue": "b94370e472bc86d1"
+       }
+      ]
+     }
+    },
+    "id": {
+     "stringValue": "BwcO7oF8V7VfPwx7AHzj"
+    },
+    "name": {
+     "stringValue": "Boulton Creek Winter Camping"
+    },
+    "numWinners": {
+     "integerValue": "2"
+    },
+    "ownerId": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "a9c2f991afb048dd"
+       }
+      ]
+     }
+    },
+    "pendingCampsiteIds": {
+     "arrayValue": {}
+    },
+    "registrationEnd": {
+     "stringValue": "2026-11-10"
+    },
+    "registrationStart": {
+     "stringValue": "2026-11-01"
+    },
+    "status": {
+     "stringValue": "DRAWN"
+    },
+    "waitlist": {
+     "arrayValue": {
+      "values": [
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "2349acaea81469af"
+          },
+          "lotteryId": {
+           "stringValue": "BwcO7oF8V7VfPwx7AHzj"
+          },
+          "status": {
+           "stringValue": "RESERVED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "7834b918f1598253"
+          },
+          "lotteryId": {
+           "stringValue": "BwcO7oF8V7VfPwx7AHzj"
+          },
+          "status": {
+           "stringValue": "RESERVED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "b94370e472bc86d1"
+          },
+          "lotteryId": {
+           "stringValue": "BwcO7oF8V7VfPwx7AHzj"
+          },
+          "status": {
+           "stringValue": "NOT_SELECTED"
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "waitlistCapacity": {
+     "integerValue": "0"
+    },
+    "winnerIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "2349acaea81469af"
+       },
+       {
+        "stringValue": "7834b918f1598253"
+       }
+      ]
+     }
+    }
+   },
+   "HnJ3od6duNOhu4Oydc4F": {
+    "bookingEnd": {
+     "stringValue": "2027-03-31"
+    },
+    "bookingStart": {
+     "stringValue": "2027-01-01"
+    },
+    "campsiteIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "k9PaAfu4Yp6r8t6qTzuN"
+       }
+      ]
+     }
+    },
+    "entrantIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "2349acaea81469af"
+       },
+       {
+        "stringValue": "b94370e472bc86d1"
+       },
+       {
+        "stringValue": "d60a2373a2add8df"
+       },
+       {
+        "stringValue": "6d28d8bdad018bc2"
+       }
+      ]
+     }
+    },
+    "id": {
+     "stringValue": "HnJ3od6duNOhu4Oydc4F"
+    },
+    "name": {
+     "stringValue": "Mount Kidd Winter Weekends"
+    },
+    "numWinners": {
+     "integerValue": "3"
+    },
+    "ownerId": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "a9c2f991afb048dd"
+       }
+      ]
+     }
+    },
+    "pendingCampsiteIds": {
+     "arrayValue": {}
+    },
+    "registrationEnd": {
+     "stringValue": "2026-11-30"
+    },
+    "registrationStart": {
+     "stringValue": "2026-11-20"
+    },
+    "status": {
+     "stringValue": "DRAWN"
+    },
+    "waitlist": {
+     "arrayValue": {
+      "values": [
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "2349acaea81469af"
+          },
+          "lotteryId": {
+           "stringValue": "HnJ3od6duNOhu4Oydc4F"
+          },
+          "status": {
+           "stringValue": "SELECTED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "b94370e472bc86d1"
+          },
+          "lotteryId": {
+           "stringValue": "HnJ3od6duNOhu4Oydc4F"
+          },
+          "status": {
+           "stringValue": "RESERVED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "d60a2373a2add8df"
+          },
+          "lotteryId": {
+           "stringValue": "HnJ3od6duNOhu4Oydc4F"
+          },
+          "status": {
+           "stringValue": "SELECTED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "6d28d8bdad018bc2"
+          },
+          "lotteryId": {
+           "stringValue": "HnJ3od6duNOhu4Oydc4F"
+          },
+          "status": {
+           "stringValue": "NOT_SELECTED"
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "waitlistCapacity": {
+     "integerValue": "0"
+    },
+    "winnerIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "2349acaea81469af"
+       },
+       {
+        "stringValue": "b94370e472bc86d1"
+       },
+       {
+        "stringValue": "d60a2373a2add8df"
+       }
+      ]
+     }
+    }
+   },
+   "La9rqTp5ntL7fw6q9DXL": {
+    "bookingEnd": {
+     "stringValue": "2027-08-31"
+    },
+    "bookingStart": {
+     "stringValue": "2027-06-01"
+    },
+    "campsiteIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "hl6lOHF1KDpFAsYqeKp0"
+       },
+       {
+        "stringValue": "k9PaAfu4Yp6r8t6qTzuN"
+       }
+      ]
+     }
+    },
+    "entrantIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "6342d3e76e71c06d"
+       },
+       {
+        "stringValue": "7ba1fb999a221ee7"
+       },
+       {
+        "stringValue": "7834b918f1598253"
+       },
+       {
+        "stringValue": "d60a2373a2add8df"
+       },
+       {
+        "stringValue": "6d28d8bdad018bc2"
+       }
+      ]
+     }
+    },
+    "id": {
+     "stringValue": "La9rqTp5ntL7fw6q9DXL"
+    },
+    "name": {
+     "stringValue": "Kananaskis Summer Weekends"
+    },
+    "numWinners": {
+     "integerValue": "3"
+    },
+    "ownerId": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "a9c2f991afb048dd"
+       }
+      ]
+     }
+    },
+    "pendingCampsiteIds": {
+     "arrayValue": {}
+    },
+    "registrationEnd": {
+     "stringValue": "2026-12-18"
+    },
+    "registrationStart": {
+     "stringValue": "2026-11-25"
+    },
+    "status": {
+     "stringValue": "OPEN"
+    },
+    "waitlist": {
+     "arrayValue": {
+      "values": [
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "6342d3e76e71c06d"
+          },
+          "lotteryId": {
+           "stringValue": "La9rqTp5ntL7fw6q9DXL"
+          },
+          "status": {
+           "stringValue": "WAITING"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "7ba1fb999a221ee7"
+          },
+          "lotteryId": {
+           "stringValue": "La9rqTp5ntL7fw6q9DXL"
+          },
+          "status": {
+           "stringValue": "WAITING"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "7834b918f1598253"
+          },
+          "lotteryId": {
+           "stringValue": "La9rqTp5ntL7fw6q9DXL"
+          },
+          "status": {
+           "stringValue": "WAITING"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "d60a2373a2add8df"
+          },
+          "lotteryId": {
+           "stringValue": "La9rqTp5ntL7fw6q9DXL"
+          },
+          "status": {
+           "stringValue": "WAITING"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "6d28d8bdad018bc2"
+          },
+          "lotteryId": {
+           "stringValue": "La9rqTp5ntL7fw6q9DXL"
+          },
+          "status": {
+           "stringValue": "WAITING"
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "waitlistCapacity": {
+     "integerValue": "20"
+    }
+   },
+   "c7khAoQpePq0JZq3DbfO": {
+    "bookingEnd": {
+     "stringValue": "2027-03-31"
+    },
+    "bookingStart": {
+     "stringValue": "2026-10-15"
+    },
+    "campsiteIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "bNdAd1nNZBi3jATIAh5l"
+       }
+      ]
+     }
+    },
+    "entrantIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "2349acaea81469af"
+       },
+       {
+        "stringValue": "7ba1fb999a221ee7"
+       }
+      ]
+     }
+    },
+    "id": {
+     "stringValue": "c7khAoQpePq0JZq3DbfO"
+    },
+    "name": {
+     "stringValue": "Jasper Long Weekends"
+    },
+    "numWinners": {
+     "integerValue": "1"
+    },
+    "ownerId": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "general-admin"
+       }
+      ]
+     }
+    },
+    "pendingCampsiteIds": {
+     "arrayValue": {}
+    },
+    "registrationEnd": {
+     "stringValue": "2026-10-10"
+    },
+    "registrationStart": {
+     "stringValue": "2026-10-01"
+    },
+    "status": {
+     "stringValue": "DRAWN"
+    },
+    "waitlist": {
+     "arrayValue": {
+      "values": [
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "2349acaea81469af"
+          },
+          "lotteryId": {
+           "stringValue": "c7khAoQpePq0JZq3DbfO"
+          },
+          "status": {
+           "stringValue": "NOT_SELECTED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "7ba1fb999a221ee7"
+          },
+          "lotteryId": {
+           "stringValue": "c7khAoQpePq0JZq3DbfO"
+          },
+          "status": {
+           "stringValue": "RESERVED"
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "waitlistCapacity": {
+     "integerValue": "0"
+    },
+    "winnerIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "7ba1fb999a221ee7"
+       }
+      ]
+     }
+    }
+   },
+   "cfT2X2wk2YhsaQxoQlIg": {
+    "bookingEnd": {
+     "stringValue": "2027-06-30"
+    },
+    "bookingStart": {
+     "stringValue": "2027-04-30"
+    },
+    "campsiteIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "75qXGZpL6O32OpcvORew"
+       },
+       {
+        "stringValue": "k9PaAfu4Yp6r8t6qTzuN"
+       }
+      ]
+     }
+    },
+    "entrantIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "6342d3e76e71c06d"
+       },
+       {
+        "stringValue": "7834b918f1598253"
+       },
+       {
+        "stringValue": "b94370e472bc86d1"
+       },
+       {
+        "stringValue": "7ba1fb999a221ee7"
+       }
+      ]
+     }
+    },
+    "id": {
+     "stringValue": "cfT2X2wk2YhsaQxoQlIg"
+    },
+    "name": {
+     "stringValue": "Rockies Spring Getaways"
+    },
+    "numWinners": {
+     "integerValue": "3"
+    },
+    "ownerId": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "a9c2f991afb048dd"
+       }
+      ]
+     }
+    },
+    "pendingCampsiteIds": {
+     "arrayValue": {}
+    },
+    "registrationEnd": {
+     "stringValue": "2026-11-28"
+    },
+    "registrationStart": {
+     "stringValue": "2026-11-18"
+    },
+    "status": {
+     "stringValue": "DRAWN"
+    },
+    "waitlist": {
+     "arrayValue": {
+      "values": [
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "6342d3e76e71c06d"
+          },
+          "lotteryId": {
+           "stringValue": "cfT2X2wk2YhsaQxoQlIg"
+          },
+          "status": {
+           "stringValue": "RESERVED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "7834b918f1598253"
+          },
+          "lotteryId": {
+           "stringValue": "cfT2X2wk2YhsaQxoQlIg"
+          },
+          "status": {
+           "stringValue": "SELECTED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "b94370e472bc86d1"
+          },
+          "lotteryId": {
+           "stringValue": "cfT2X2wk2YhsaQxoQlIg"
+          },
+          "status": {
+           "stringValue": "NOT_SELECTED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "7ba1fb999a221ee7"
+          },
+          "lotteryId": {
+           "stringValue": "cfT2X2wk2YhsaQxoQlIg"
+          },
+          "status": {
+           "stringValue": "NOT_SELECTED"
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "waitlistCapacity": {
+     "integerValue": "0"
+    },
+    "winnerIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "6342d3e76e71c06d"
+       },
+       {
+        "stringValue": "7834b918f1598253"
+       }
+      ]
+     }
+    }
+   },
+   "e1zizeFo6MtLsZDcDWLP": {
+    "bookingEnd": {
+     "stringValue": "2027-09-15"
+    },
+    "bookingStart": {
+     "stringValue": "2027-06-15"
+    },
+    "campsiteIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "vXwhNXdaFEKSIR8BEXEf"
+       }
+      ]
+     }
+    },
+    "entrantIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "7ba1fb999a221ee7"
+       },
+       {
+        "stringValue": "b94370e472bc86d1"
+       }
+      ]
+     }
+    },
+    "id": {
+     "stringValue": "e1zizeFo6MtLsZDcDWLP"
+    },
+    "name": {
+     "stringValue": "Lake Louise Summer 2027"
+    },
+    "numWinners": {
+     "integerValue": "5"
+    },
+    "ownerId": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "general-admin"
+       }
+      ]
+     }
+    },
+    "pendingCampsiteIds": {
+     "arrayValue": {}
+    },
+    "registrationEnd": {
+     "stringValue": "2026-12-18"
+    },
+    "registrationStart": {
+     "stringValue": "2026-11-20"
+    },
+    "status": {
+     "stringValue": "OPEN"
+    },
+    "waitlist": {
+     "arrayValue": {
+      "values": [
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "7ba1fb999a221ee7"
+          },
+          "lotteryId": {
+           "stringValue": "e1zizeFo6MtLsZDcDWLP"
+          },
+          "status": {
+           "stringValue": "WAITING"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "b94370e472bc86d1"
+          },
+          "lotteryId": {
+           "stringValue": "e1zizeFo6MtLsZDcDWLP"
+          },
+          "status": {
+           "stringValue": "WAITING"
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "waitlistCapacity": {
+     "integerValue": "0"
+    }
+   },
+   "lwV9pMMXiV5sr0pYFuV3": {
+    "bookingEnd": {
+     "stringValue": "2026-10-15"
+    },
+    "bookingStart": {
+     "stringValue": "2026-09-01"
+    },
+    "campsiteIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "hl6lOHF1KDpFAsYqeKp0"
+       },
+       {
+        "stringValue": "k9PaAfu4Yp6r8t6qTzuN"
+       }
+      ]
+     }
+    },
+    "entrantIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "2349acaea81469af"
+       },
+       {
+        "stringValue": "b94370e472bc86d1"
+       },
+       {
+        "stringValue": "6d28d8bdad018bc2"
+       },
+       {
+        "stringValue": "6342d3e76e71c06d"
+       },
+       {
+        "stringValue": "7ba1fb999a221ee7"
+       }
+      ]
+     }
+    },
+    "id": {
+     "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+    },
+    "name": {
+     "stringValue": "Kananaskis Fall Getaways"
+    },
+    "numWinners": {
+     "integerValue": "4"
+    },
+    "ownerId": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "a9c2f991afb048dd"
+       }
+      ]
+     }
+    },
+    "pendingCampsiteIds": {
+     "arrayValue": {}
+    },
+    "registrationEnd": {
+     "stringValue": "2026-08-15"
+    },
+    "registrationStart": {
+     "stringValue": "2026-08-01"
+    },
+    "status": {
+     "stringValue": "DRAWN"
+    },
+    "waitlist": {
+     "arrayValue": {
+      "values": [
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "2349acaea81469af"
+          },
+          "lotteryId": {
+           "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+          },
+          "status": {
+           "stringValue": "RESERVED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "b94370e472bc86d1"
+          },
+          "lotteryId": {
+           "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+          },
+          "status": {
+           "stringValue": "RESERVED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "6d28d8bdad018bc2"
+          },
+          "lotteryId": {
+           "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+          },
+          "status": {
+           "stringValue": "RESERVED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "6342d3e76e71c06d"
+          },
+          "lotteryId": {
+           "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+          },
+          "status": {
+           "stringValue": "DECLINED"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "7ba1fb999a221ee7"
+          },
+          "lotteryId": {
+           "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+          },
+          "status": {
+           "stringValue": "NOT_SELECTED"
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "waitlistCapacity": {
+     "integerValue": "0"
+    },
+    "winnerIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "2349acaea81469af"
+       },
+       {
+        "stringValue": "b94370e472bc86d1"
+       },
+       {
+        "stringValue": "6d28d8bdad018bc2"
+       },
+       {
+        "stringValue": "6342d3e76e71c06d"
+       }
+      ]
+     }
+    }
+   },
+   "uQWl2CMT4nPnz1Ma3AdO": {
+    "bookingEnd": {
+     "stringValue": "2027-08-31"
+    },
+    "bookingStart": {
+     "stringValue": "2027-07-01"
+    },
+    "campsiteIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "75qXGZpL6O32OpcvORew"
+       }
+      ]
+     }
+    },
+    "entrantIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "b94370e472bc86d1"
+       },
+       {
+        "stringValue": "6d28d8bdad018bc2"
+       },
+       {
+        "stringValue": "6342d3e76e71c06d"
+       },
+       {
+        "stringValue": "2349acaea81469af"
+       }
+      ]
+     }
+    },
+    "id": {
+     "stringValue": "uQWl2CMT4nPnz1Ma3AdO"
+    },
+    "name": {
+     "stringValue": "Two Jack Summer 2027"
+    },
+    "numWinners": {
+     "integerValue": "4"
+    },
+    "ownerId": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "a9c2f991afb048dd"
+       }
+      ]
+     }
+    },
+    "pendingCampsiteIds": {
+     "arrayValue": {}
+    },
+    "registrationEnd": {
+     "stringValue": "2026-12-18"
+    },
+    "registrationStart": {
+     "stringValue": "2026-11-28"
+    },
+    "status": {
+     "stringValue": "OPEN"
+    },
+    "waitlist": {
+     "arrayValue": {
+      "values": [
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "b94370e472bc86d1"
+          },
+          "lotteryId": {
+           "stringValue": "uQWl2CMT4nPnz1Ma3AdO"
+          },
+          "status": {
+           "stringValue": "WAITING"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "6d28d8bdad018bc2"
+          },
+          "lotteryId": {
+           "stringValue": "uQWl2CMT4nPnz1Ma3AdO"
+          },
+          "status": {
+           "stringValue": "WAITING"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "6342d3e76e71c06d"
+          },
+          "lotteryId": {
+           "stringValue": "uQWl2CMT4nPnz1Ma3AdO"
+          },
+          "status": {
+           "stringValue": "WAITING"
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "deviceId": {
+           "stringValue": "2349acaea81469af"
+          },
+          "lotteryId": {
+           "stringValue": "uQWl2CMT4nPnz1Ma3AdO"
+          },
+          "status": {
+           "stringValue": "WAITING"
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "waitlistCapacity": {
+     "integerValue": "0"
+    }
+   },
+   "ugk8AoCdiMGchaQOqaz6": {
+    "bookingEnd": {
+     "stringValue": "2027-05-31"
+    },
+    "bookingStart": {
+     "stringValue": "2027-04-15"
+    },
+    "campsiteIds": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "k9PaAfu4Yp6r8t6qTzuN"
+       }
+      ]
+     }
+    },
+    "entrantIds": {
+     "arrayValue": {}
+    },
+    "id": {
+     "stringValue": "ugk8AoCdiMGchaQOqaz6"
+    },
+    "name": {
+     "stringValue": "Mount Kidd Spring Opening"
+    },
+    "numWinners": {
+     "integerValue": "5"
+    },
+    "ownerId": {
+     "arrayValue": {
+      "values": [
+       {
+        "stringValue": "a9c2f991afb048dd"
+       }
+      ]
+     }
+    },
+    "pendingCampsiteIds": {
+     "arrayValue": {}
+    },
+    "registrationEnd": {
+     "stringValue": "2027-02-15"
+    },
+    "registrationStart": {
+     "stringValue": "2027-01-15"
+    },
+    "status": {
+     "stringValue": "INACTIVE"
+    },
+    "waitlist": {
+     "arrayValue": {}
+    },
+    "waitlistCapacity": {
+     "integerValue": "30"
+    }
+   }
+  },
+  "messages": {
+   "ACREzP0cClRtWBT6ds8s": {
+    "contents": {
+     "stringValue": "Perfect, thanks! Is the creek trail usually packed down enough to snowshoe?"
+    },
+    "id": {
+     "stringValue": "ACREzP0cClRtWBT6ds8s"
+    },
+    "recipientId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "reservationId": {
+     "stringValue": "Dw4xfEixaGXUzyImzU9V"
+    },
+    "senderId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-13T08:15:48"
+    }
+   },
+   "CkNGErJ1ORr05B1ce99a": {
+    "contents": {
+     "stringValue": "It is, and there are snowshoe rentals at the trading post too. See you on the 19th!"
+    },
+    "id": {
+     "stringValue": "CkNGErJ1ORr05B1ce99a"
+    },
+    "recipientId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "reservationId": {
+     "stringValue": "Dw4xfEixaGXUzyImzU9V"
+    },
+    "senderId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-13T09:02:31"
+    }
+   },
+   "QlXbGwSXBDSOist9kwfP": {
+    "contents": {
+     "stringValue": "Hi John! Is there firewood for sale at the campground, or should we bring our own?"
+    },
+    "id": {
+     "stringValue": "QlXbGwSXBDSOist9kwfP"
+    },
+    "recipientId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "reservationId": {
+     "stringValue": "Dw4xfEixaGXUzyImzU9V"
+    },
+    "senderId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-12T19:04:22"
+    }
+   },
+   "vunsZYQJPI9d8QKTeOPv": {
+    "contents": {
+     "stringValue": "Hi Chad, the trading post sells firewood bundles for $10. The loops get plowed every morning so you can drive right to your site."
+    },
+    "id": {
+     "stringValue": "vunsZYQJPI9d8QKTeOPv"
+    },
+    "recipientId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "reservationId": {
+     "stringValue": "Dw4xfEixaGXUzyImzU9V"
+    },
+    "senderId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-12T20:37:05"
+    }
+   }
+  },
+  "notifications": {
+   "042GgCOlLFmCsJGh9Ygl": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You won the Mount Kidd Winter Weekends lottery, you can book your dates now"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "042GgCOlLFmCsJGh9Ygl"
+    },
+    "lotteryId": {
+     "stringValue": "HnJ3od6duNOhu4Oydc4F"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-30T08:00:03"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "1hwIx4R1QBVFrGfMCVCK": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You were not selected in the Boulton Creek Winter Camping lottery this time"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "b94370e472bc86d1"
+    },
+    "id": {
+     "stringValue": "1hwIx4R1QBVFrGfMCVCK"
+    },
+    "lotteryId": {
+     "stringValue": "BwcO7oF8V7VfPwx7AHzj"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-10T08:00:04"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "1r6OomdAuGgtyMQthufz": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You were not selected in the Miquelon Winter Weekends lottery this time"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7834b918f1598253"
+    },
+    "id": {
+     "stringValue": "1r6OomdAuGgtyMQthufz"
+    },
+    "lotteryId": {
+     "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-25T08:00:03"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "2d51mu1xggLHIXBb2cmZ": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Kananaskis Fall Getaways lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6d28d8bdad018bc2"
+    },
+    "id": {
+     "stringValue": "2d51mu1xggLHIXBb2cmZ"
+    },
+    "lotteryId": {
+     "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-08-05T20:02:54"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "3NQhadcPpKdPfCfkXfSl": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": "Two Jack Lakeside"
+    },
+    "content": {
+     "stringValue": "Your reservation at Two Jack Lakeside from 2027-05-21 to 2027-05-24 is confirmed"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6342d3e76e71c06d"
+    },
+    "id": {
+     "stringValue": "3NQhadcPpKdPfCfkXfSl"
+    },
+    "lotteryId": {
+     "stringValue": "cfT2X2wk2YhsaQxoQlIg"
+    },
+    "ownerId": {
+     "stringValue": ""
+    },
+    "timestamp": {
+     "stringValue": "2026-11-28T11:26:45"
+    },
+    "type": {
+     "stringValue": "RESERVATION"
+    }
+   },
+   "4SEFhSxGd9khYKkX0UbN": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Kananaskis Fall Getaways lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6342d3e76e71c06d"
+    },
+    "id": {
+     "stringValue": "4SEFhSxGd9khYKkX0UbN"
+    },
+    "lotteryId": {
+     "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-08-08T13:33:16"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "56dy1irLFyS01bJIGu2P": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Mount Kidd Winter Weekends lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6d28d8bdad018bc2"
+    },
+    "id": {
+     "stringValue": "56dy1irLFyS01bJIGu2P"
+    },
+    "lotteryId": {
+     "stringValue": "HnJ3od6duNOhu4Oydc4F"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-27T13:57:02"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "5EHnwx2labu40m7y23kM": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Miquelon Winter Weekends lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7ba1fb999a221ee7"
+    },
+    "id": {
+     "stringValue": "5EHnwx2labu40m7y23kM"
+    },
+    "lotteryId": {
+     "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-19T17:26:33"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "6p8arYyMROqHCk4EadZw": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Elk Island Dark Sky Nights lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6d28d8bdad018bc2"
+    },
+    "id": {
+     "stringValue": "6p8arYyMROqHCk4EadZw"
+    },
+    "lotteryId": {
+     "stringValue": "AtLRYIqcixU5mFFhEzWu"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "timestamp": {
+     "stringValue": "2026-12-01T20:06:57"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "7YgL9ITFop6WCT7eDKrC": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "Reminder: registration for Two Jack Summer 2027 closes on December 18 and winners are drawn that day. Good luck!"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "7YgL9ITFop6WCT7eDKrC"
+    },
+    "lotteryId": {
+     "stringValue": "uQWl2CMT4nPnz1Ma3AdO"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-12-01T10:00:00"
+    },
+    "type": {
+     "stringValue": "WAITLIST"
+    }
+   },
+   "8HGUvL0QQykHYVT6SLAe": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": "Miquelon Lake"
+    },
+    "content": {
+     "stringValue": "Your reservation at Miquelon Lake from 2027-02-06 to 2027-02-08 is confirmed"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6d28d8bdad018bc2"
+    },
+    "id": {
+     "stringValue": "8HGUvL0QQykHYVT6SLAe"
+    },
+    "lotteryId": {
+     "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+    },
+    "ownerId": {
+     "stringValue": ""
+    },
+    "timestamp": {
+     "stringValue": "2026-11-26T09:14:02"
+    },
+    "type": {
+     "stringValue": "RESERVATION"
+    }
+   },
+   "8uGQ0ZiV4A4nmqtjxOdp": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Mount Kidd Winter Weekends lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "d60a2373a2add8df"
+    },
+    "id": {
+     "stringValue": "8uGQ0ZiV4A4nmqtjxOdp"
+    },
+    "lotteryId": {
+     "stringValue": "HnJ3od6duNOhu4Oydc4F"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-23T21:40:18"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "A9nocGwKEDYvRXX3jfbP": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You won the Kananaskis Fall Getaways lottery, you can book your dates now"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "A9nocGwKEDYvRXX3jfbP"
+    },
+    "lotteryId": {
+     "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-08-15T08:00:02"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "B0X0SSpyyUtgaLVxoZco": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You were not selected in the Rockies Spring Getaways lottery this time"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "b94370e472bc86d1"
+    },
+    "id": {
+     "stringValue": "B0X0SSpyyUtgaLVxoZco"
+    },
+    "lotteryId": {
+     "stringValue": "cfT2X2wk2YhsaQxoQlIg"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-28T08:00:02"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "DOv1wTYuPJliHWPuVM6j": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": "Boulton Creek"
+    },
+    "content": {
+     "stringValue": "New message about Boulton Creek: It is, and there are snowshoe rentals at the trading post too. See you on the 19th!"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "DOv1wTYuPJliHWPuVM6j"
+    },
+    "lotteryId": {
+     "stringValue": ""
+    },
+    "ownerId": {
+     "stringValue": ""
+    },
+    "timestamp": {
+     "stringValue": "2026-11-13T09:02:31"
+    },
+    "type": {
+     "stringValue": "MESSAGE"
+    }
+   },
+   "DUNF6Ct3PEBcXRTWWFVe": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": "Boulton Creek"
+    },
+    "content": {
+     "stringValue": "Your reservation at Boulton Creek from 2027-01-09 to 2027-01-11 was rejected by the campsite owner"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7834b918f1598253"
+    },
+    "id": {
+     "stringValue": "DUNF6Ct3PEBcXRTWWFVe"
+    },
+    "lotteryId": {
+     "stringValue": ""
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-29T14:20:08"
+    },
+    "type": {
+     "stringValue": "CANCELLATION"
+    }
+   },
+   "DbqZcIYDPQJE8zRInxmT": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You won the Mount Kidd Winter Weekends lottery, you can book your dates now"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "d60a2373a2add8df"
+    },
+    "id": {
+     "stringValue": "DbqZcIYDPQJE8zRInxmT"
+    },
+    "lotteryId": {
+     "stringValue": "HnJ3od6duNOhu4Oydc4F"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-30T08:00:03"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "DmI5LYDimgO6iuSrkloU": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Rockies Spring Getaways lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6342d3e76e71c06d"
+    },
+    "id": {
+     "stringValue": "DmI5LYDimgO6iuSrkloU"
+    },
+    "lotteryId": {
+     "stringValue": "cfT2X2wk2YhsaQxoQlIg"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-19T09:15:37"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "Ef8fC7RlpNQy4E1D7CPU": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Jasper Long Weekends lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "Ef8fC7RlpNQy4E1D7CPU"
+    },
+    "lotteryId": {
+     "stringValue": "c7khAoQpePq0JZq3DbfO"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "timestamp": {
+     "stringValue": "2026-10-02T17:29:50"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "EoPI6dFZAVelZZ2g3DTK": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Kananaskis Fall Getaways lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "b94370e472bc86d1"
+    },
+    "id": {
+     "stringValue": "EoPI6dFZAVelZZ2g3DTK"
+    },
+    "lotteryId": {
+     "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-08-03T09:41:37"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "FKjvMpwKIQzHveRacRus": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": "Mount Kidd RV Park"
+    },
+    "content": {
+     "stringValue": "Your reservation at Mount Kidd RV Park from 2026-09-18 to 2026-09-20 is confirmed"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "FKjvMpwKIQzHveRacRus"
+    },
+    "lotteryId": {
+     "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+    },
+    "ownerId": {
+     "stringValue": ""
+    },
+    "timestamp": {
+     "stringValue": "2026-08-15T19:22:48"
+    },
+    "type": {
+     "stringValue": "RESERVATION"
+    }
+   },
+   "IizMEyGm2PO2WOVMy6T5": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": "Waterton Townsite Campground"
+    },
+    "content": {
+     "stringValue": "Your reservation at Waterton Townsite Campground from 2026-08-01 to 2026-08-03 is confirmed"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "d60a2373a2add8df"
+    },
+    "id": {
+     "stringValue": "IizMEyGm2PO2WOVMy6T5"
+    },
+    "lotteryId": {
+     "stringValue": "9VFK19KBQeqy8ovILzgt"
+    },
+    "ownerId": {
+     "stringValue": ""
+    },
+    "timestamp": {
+     "stringValue": "2026-05-16T12:44:15"
+    },
+    "type": {
+     "stringValue": "RESERVATION"
+    }
+   },
+   "JQQTyiaYFy264jR7anxP": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Two Jack Summer 2027 lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "JQQTyiaYFy264jR7anxP"
+    },
+    "lotteryId": {
+     "stringValue": "uQWl2CMT4nPnz1Ma3AdO"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-30T21:32:14"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "KPUp0pEIeCivAhR3QL1P": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": "Whistlers Campground"
+    },
+    "content": {
+     "stringValue": "Your reservation at Whistlers Campground from 2027-02-13 to 2027-02-15 is confirmed"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7ba1fb999a221ee7"
+    },
+    "id": {
+     "stringValue": "KPUp0pEIeCivAhR3QL1P"
+    },
+    "lotteryId": {
+     "stringValue": "c7khAoQpePq0JZq3DbfO"
+    },
+    "ownerId": {
+     "stringValue": ""
+    },
+    "timestamp": {
+     "stringValue": "2026-10-11T08:52:17"
+    },
+    "type": {
+     "stringValue": "RESERVATION"
+    }
+   },
+   "KfXjc2ChhxmlB8XG4AQP": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": "Mount Kidd RV Park"
+    },
+    "content": {
+     "stringValue": "Your reservation at Mount Kidd RV Park from 2026-10-02 to 2026-10-04 was cancelled"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6d28d8bdad018bc2"
+    },
+    "id": {
+     "stringValue": "KfXjc2ChhxmlB8XG4AQP"
+    },
+    "lotteryId": {
+     "stringValue": ""
+    },
+    "ownerId": {
+     "stringValue": ""
+    },
+    "timestamp": {
+     "stringValue": "2026-09-20T17:03:51"
+    },
+    "type": {
+     "stringValue": "CANCELLATION"
+    }
+   },
+   "KkpZ50SErwsiyxVCgcfw": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": "Mount Kidd RV Park"
+    },
+    "content": {
+     "stringValue": "Your reservation at Mount Kidd RV Park from 2027-02-12 to 2027-02-14 is confirmed"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "b94370e472bc86d1"
+    },
+    "id": {
+     "stringValue": "KkpZ50SErwsiyxVCgcfw"
+    },
+    "lotteryId": {
+     "stringValue": "HnJ3od6duNOhu4Oydc4F"
+    },
+    "ownerId": {
+     "stringValue": ""
+    },
+    "timestamp": {
+     "stringValue": "2026-11-30T12:18:39"
+    },
+    "type": {
+     "stringValue": "RESERVATION"
+    }
+   },
+   "LDNUER2J3Wt72BvkBpMu": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": "Waterton Townsite Campground"
+    },
+    "content": {
+     "stringValue": "Your reservation at Waterton Townsite Campground from 2026-07-10 to 2026-07-13 is confirmed"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "LDNUER2J3Wt72BvkBpMu"
+    },
+    "lotteryId": {
+     "stringValue": "9VFK19KBQeqy8ovILzgt"
+    },
+    "ownerId": {
+     "stringValue": ""
+    },
+    "timestamp": {
+     "stringValue": "2026-05-15T21:06:39"
+    },
+    "type": {
+     "stringValue": "RESERVATION"
+    }
+   },
+   "Lb80jQlRV5gAqN7gMdI0": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Lake Louise Summer 2027 lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "b94370e472bc86d1"
+    },
+    "id": {
+     "stringValue": "Lb80jQlRV5gAqN7gMdI0"
+    },
+    "lotteryId": {
+     "stringValue": "e1zizeFo6MtLsZDcDWLP"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-24T19:20:45"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "LewfjLQ2XVh12fzniI15": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Kananaskis Fall Getaways lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7ba1fb999a221ee7"
+    },
+    "id": {
+     "stringValue": "LewfjLQ2XVh12fzniI15"
+    },
+    "lotteryId": {
+     "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-08-12T15:47:29"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "MW3fEfQRxbnu23GS879b": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Mount Kidd Winter Weekends lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "b94370e472bc86d1"
+    },
+    "id": {
+     "stringValue": "MW3fEfQRxbnu23GS879b"
+    },
+    "lotteryId": {
+     "stringValue": "HnJ3od6duNOhu4Oydc4F"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-21T10:05:33"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "MZPaAKr6Aki8STUn1bYA": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Waterton Summer 2026 lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "d60a2373a2add8df"
+    },
+    "id": {
+     "stringValue": "MZPaAKr6Aki8STUn1bYA"
+    },
+    "lotteryId": {
+     "stringValue": "9VFK19KBQeqy8ovILzgt"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "timestamp": {
+     "stringValue": "2026-05-09T16:38:02"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "NmK401AWQX9b96E0nyAJ": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You won the Kananaskis Fall Getaways lottery, you can book your dates now"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6342d3e76e71c06d"
+    },
+    "id": {
+     "stringValue": "NmK401AWQX9b96E0nyAJ"
+    },
+    "lotteryId": {
+     "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-08-15T08:00:02"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "OR2HcWDfsgzO7n316V4X": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Kananaskis Fall Getaways lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "OR2HcWDfsgzO7n316V4X"
+    },
+    "lotteryId": {
+     "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-08-02T18:20:11"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "P94jwFMGl4xeTXLdBqSz": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": "Boulton Creek"
+    },
+    "content": {
+     "stringValue": "Your reservation at Boulton Creek from 2027-01-09 to 2027-01-11 is confirmed"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7834b918f1598253"
+    },
+    "id": {
+     "stringValue": "P94jwFMGl4xeTXLdBqSz"
+    },
+    "lotteryId": {
+     "stringValue": "BwcO7oF8V7VfPwx7AHzj"
+    },
+    "ownerId": {
+     "stringValue": ""
+    },
+    "timestamp": {
+     "stringValue": "2026-11-11T09:16:55"
+    },
+    "type": {
+     "stringValue": "RESERVATION"
+    }
+   },
+   "POLIlxVaVy0QHZMM5KO7": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Elk Island Dark Sky Nights lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "d60a2373a2add8df"
+    },
+    "id": {
+     "stringValue": "POLIlxVaVy0QHZMM5KO7"
+    },
+    "lotteryId": {
+     "stringValue": "AtLRYIqcixU5mFFhEzWu"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "timestamp": {
+     "stringValue": "2026-12-01T11:48:30"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "Q7jR93durF60rNwj1ojI": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Two Jack Summer 2027 lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6342d3e76e71c06d"
+    },
+    "id": {
+     "stringValue": "Q7jR93durF60rNwj1ojI"
+    },
+    "lotteryId": {
+     "stringValue": "uQWl2CMT4nPnz1Ma3AdO"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-30T13:05:47"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "QpmZAS1NblPfiDvN5nl3": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You won the Rockies Spring Getaways lottery, you can book your dates now"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6342d3e76e71c06d"
+    },
+    "id": {
+     "stringValue": "QpmZAS1NblPfiDvN5nl3"
+    },
+    "lotteryId": {
+     "stringValue": "cfT2X2wk2YhsaQxoQlIg"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-28T08:00:02"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "QpwVut9xmuXq94sXA9P7": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": "Boulton Creek"
+    },
+    "content": {
+     "stringValue": "New message about Boulton Creek: Hi Chad, the trading post sells firewood bundles for $10. The loops get plowed every morning so you can drive right to your site."
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "QpwVut9xmuXq94sXA9P7"
+    },
+    "lotteryId": {
+     "stringValue": ""
+    },
+    "ownerId": {
+     "stringValue": ""
+    },
+    "timestamp": {
+     "stringValue": "2026-11-12T20:37:05"
+    },
+    "type": {
+     "stringValue": "MESSAGE"
+    }
+   },
+   "SP68N9NEkfSPP6AIRB26": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Miquelon Winter Weekends lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6d28d8bdad018bc2"
+    },
+    "id": {
+     "stringValue": "SP68N9NEkfSPP6AIRB26"
+    },
+    "lotteryId": {
+     "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-17T14:12:58"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "TxHT9nlUoD1xaaXu89hi": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You were not selected in the Kananaskis Fall Getaways lottery this time"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7ba1fb999a221ee7"
+    },
+    "id": {
+     "stringValue": "TxHT9nlUoD1xaaXu89hi"
+    },
+    "lotteryId": {
+     "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-08-15T08:00:02"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "TyVmSWhjzJWgxD2cKyoG": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Jasper Long Weekends lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7ba1fb999a221ee7"
+    },
+    "id": {
+     "stringValue": "TyVmSWhjzJWgxD2cKyoG"
+    },
+    "lotteryId": {
+     "stringValue": "c7khAoQpePq0JZq3DbfO"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "timestamp": {
+     "stringValue": "2026-10-04T10:13:26"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "UUNtVrg7EgxTsbX6umv1": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Kananaskis Summer Weekends lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7834b918f1598253"
+    },
+    "id": {
+     "stringValue": "UUNtVrg7EgxTsbX6umv1"
+    },
+    "lotteryId": {
+     "stringValue": "La9rqTp5ntL7fw6q9DXL"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-26T12:47:05"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "UlMispFSoF4Dx8nhpmqn": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "Reminder: registration for Two Jack Summer 2027 closes on December 18 and winners are drawn that day. Good luck!"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "b94370e472bc86d1"
+    },
+    "id": {
+     "stringValue": "UlMispFSoF4Dx8nhpmqn"
+    },
+    "lotteryId": {
+     "stringValue": "uQWl2CMT4nPnz1Ma3AdO"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-12-01T10:00:00"
+    },
+    "type": {
+     "stringValue": "WAITLIST"
+    }
+   },
+   "UvvqAJcjElzIyPHQsRsW": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Boulton Creek Winter Camping lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "b94370e472bc86d1"
+    },
+    "id": {
+     "stringValue": "UvvqAJcjElzIyPHQsRsW"
+    },
+    "lotteryId": {
+     "stringValue": "BwcO7oF8V7VfPwx7AHzj"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-06T08:27:31"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "VqN36LS15FZVHCUGvrx2": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You were not selected in the Jasper Long Weekends lottery this time"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "VqN36LS15FZVHCUGvrx2"
+    },
+    "lotteryId": {
+     "stringValue": "c7khAoQpePq0JZq3DbfO"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "timestamp": {
+     "stringValue": "2026-10-10T08:00:02"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "W73kL1JH9UsbakLsethQ": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You won the Rockies Spring Getaways lottery, you can book your dates now"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7834b918f1598253"
+    },
+    "id": {
+     "stringValue": "W73kL1JH9UsbakLsethQ"
+    },
+    "lotteryId": {
+     "stringValue": "cfT2X2wk2YhsaQxoQlIg"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-28T08:00:02"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "Wm5Fu51x8LRAL0wMxT3g": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": "Boulton Creek"
+    },
+    "content": {
+     "stringValue": "Your reservation at Boulton Creek from 2026-09-25 to 2026-09-27 is confirmed"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "b94370e472bc86d1"
+    },
+    "id": {
+     "stringValue": "Wm5Fu51x8LRAL0wMxT3g"
+    },
+    "lotteryId": {
+     "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+    },
+    "ownerId": {
+     "stringValue": ""
+    },
+    "timestamp": {
+     "stringValue": "2026-08-16T10:05:13"
+    },
+    "type": {
+     "stringValue": "RESERVATION"
+    }
+   },
+   "WnCOdRrAW2nxIDIjZmen": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You won the Waterton Summer 2026 lottery, you can book your dates now"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "WnCOdRrAW2nxIDIjZmen"
+    },
+    "lotteryId": {
+     "stringValue": "9VFK19KBQeqy8ovILzgt"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "timestamp": {
+     "stringValue": "2026-05-15T08:00:01"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "Wr4zhUoqqtzjNsdp3R5w": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Waterton Summer 2026 lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "b94370e472bc86d1"
+    },
+    "id": {
+     "stringValue": "Wr4zhUoqqtzjNsdp3R5w"
+    },
+    "lotteryId": {
+     "stringValue": "9VFK19KBQeqy8ovILzgt"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "timestamp": {
+     "stringValue": "2026-05-04T07:55:18"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "X2iiep8Bq8CBmm3Q7fDX": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Mount Kidd Winter Weekends lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "X2iiep8Bq8CBmm3Q7fDX"
+    },
+    "lotteryId": {
+     "stringValue": "HnJ3od6duNOhu4Oydc4F"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-20T18:22:47"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "XsS53FyCI5t73oUsV8vk": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Two Jack Summer 2027 lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6d28d8bdad018bc2"
+    },
+    "id": {
+     "stringValue": "XsS53FyCI5t73oUsV8vk"
+    },
+    "lotteryId": {
+     "stringValue": "uQWl2CMT4nPnz1Ma3AdO"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-29T16:40:02"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "ZmF7uL7Jw2yvWI8JrKwC": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Rockies Spring Getaways lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "b94370e472bc86d1"
+    },
+    "id": {
+     "stringValue": "ZmF7uL7Jw2yvWI8JrKwC"
+    },
+    "lotteryId": {
+     "stringValue": "cfT2X2wk2YhsaQxoQlIg"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-24T12:08:49"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "a9p0RqP8h5m0KbHNkS8q": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": "Boulton Creek"
+    },
+    "content": {
+     "stringValue": "New message about Boulton Creek: Hi John! Is there firewood for sale at the campground, or should we bring our own?"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "id": {
+     "stringValue": "a9p0RqP8h5m0KbHNkS8q"
+    },
+    "lotteryId": {
+     "stringValue": ""
+    },
+    "ownerId": {
+     "stringValue": ""
+    },
+    "timestamp": {
+     "stringValue": "2026-11-12T19:04:22"
+    },
+    "type": {
+     "stringValue": "MESSAGE"
+    }
+   },
+   "aHm1TLUVmiF9XLZHoJV6": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You won the Waterton Summer 2026 lottery, you can book your dates now"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "d60a2373a2add8df"
+    },
+    "id": {
+     "stringValue": "aHm1TLUVmiF9XLZHoJV6"
+    },
+    "lotteryId": {
+     "stringValue": "9VFK19KBQeqy8ovILzgt"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "timestamp": {
+     "stringValue": "2026-05-15T08:00:01"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "b5j4h1IYdWRD7xVd7Hin": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Miquelon Winter Weekends lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7834b918f1598253"
+    },
+    "id": {
+     "stringValue": "b5j4h1IYdWRD7xVd7Hin"
+    },
+    "lotteryId": {
+     "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-21T11:09:45"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "bd2iy61NzSYhAQDSIrbe": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You won the Kananaskis Fall Getaways lottery, you can book your dates now"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "b94370e472bc86d1"
+    },
+    "id": {
+     "stringValue": "bd2iy61NzSYhAQDSIrbe"
+    },
+    "lotteryId": {
+     "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-08-15T08:00:02"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "cN6PpkaT34z11b2Ud8wO": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": "Boulton Creek"
+    },
+    "content": {
+     "stringValue": "New message about Boulton Creek: Perfect, thanks! Is the creek trail usually packed down enough to snowshoe?"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "id": {
+     "stringValue": "cN6PpkaT34z11b2Ud8wO"
+    },
+    "lotteryId": {
+     "stringValue": ""
+    },
+    "ownerId": {
+     "stringValue": ""
+    },
+    "timestamp": {
+     "stringValue": "2026-11-13T08:15:48"
+    },
+    "type": {
+     "stringValue": "MESSAGE"
+    }
+   },
+   "cgupddOAgRULMbN8tdMI": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You were not selected in the Rockies Spring Getaways lottery this time"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7ba1fb999a221ee7"
+    },
+    "id": {
+     "stringValue": "cgupddOAgRULMbN8tdMI"
+    },
+    "lotteryId": {
+     "stringValue": "cfT2X2wk2YhsaQxoQlIg"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-28T08:00:02"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "d1lkhyzgDn2uKWg3LLlx": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Waterton Summer 2026 lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "d1lkhyzgDn2uKWg3LLlx"
+    },
+    "lotteryId": {
+     "stringValue": "9VFK19KBQeqy8ovILzgt"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "timestamp": {
+     "stringValue": "2026-05-02T20:11:43"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "d9apoAYFstrbRXqsjov2": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": "Miquelon Lake"
+    },
+    "content": {
+     "stringValue": "Your reservation at Miquelon Lake from 2027-01-15 to 2027-01-17 is confirmed"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "d60a2373a2add8df"
+    },
+    "id": {
+     "stringValue": "d9apoAYFstrbRXqsjov2"
+    },
+    "lotteryId": {
+     "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+    },
+    "ownerId": {
+     "stringValue": ""
+    },
+    "timestamp": {
+     "stringValue": "2026-11-25T12:31:20"
+    },
+    "type": {
+     "stringValue": "RESERVATION"
+    }
+   },
+   "dIUjy4bukd2fwWLWMqdy": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You won the Boulton Creek Winter Camping lottery, you can book your dates now"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "dIUjy4bukd2fwWLWMqdy"
+    },
+    "lotteryId": {
+     "stringValue": "BwcO7oF8V7VfPwx7AHzj"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-10T08:00:04"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "dXMVtRDed0iZ3sssKRYe": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "Reminder: registration for Two Jack Summer 2027 closes on December 18 and winners are drawn that day. Good luck!"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6d28d8bdad018bc2"
+    },
+    "id": {
+     "stringValue": "dXMVtRDed0iZ3sssKRYe"
+    },
+    "lotteryId": {
+     "stringValue": "uQWl2CMT4nPnz1Ma3AdO"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-12-01T10:00:00"
+    },
+    "type": {
+     "stringValue": "WAITLIST"
+    }
+   },
+   "dwcDN9YTLBxSj6sV7Upo": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": "Mount Kidd RV Park"
+    },
+    "content": {
+     "stringValue": "Your reservation at Mount Kidd RV Park from 2026-10-02 to 2026-10-04 is confirmed"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6d28d8bdad018bc2"
+    },
+    "id": {
+     "stringValue": "dwcDN9YTLBxSj6sV7Upo"
+    },
+    "lotteryId": {
+     "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+    },
+    "ownerId": {
+     "stringValue": ""
+    },
+    "timestamp": {
+     "stringValue": "2026-08-17T21:48:36"
+    },
+    "type": {
+     "stringValue": "RESERVATION"
+    }
+   },
+   "eo1o9JiDD794oaYGyKz7": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Miquelon Winter Weekends lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "eo1o9JiDD794oaYGyKz7"
+    },
+    "lotteryId": {
+     "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-15T19:44:10"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "fMP8kb3UhBGDtiWEv0IS": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Kananaskis Summer Weekends lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6342d3e76e71c06d"
+    },
+    "id": {
+     "stringValue": "fMP8kb3UhBGDtiWEv0IS"
+    },
+    "lotteryId": {
+     "stringValue": "La9rqTp5ntL7fw6q9DXL"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-25T09:12:40"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "fgUEFSqrrJmspH5WahhC": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Rockies Spring Getaways lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7834b918f1598253"
+    },
+    "id": {
+     "stringValue": "fgUEFSqrrJmspH5WahhC"
+    },
+    "lotteryId": {
+     "stringValue": "cfT2X2wk2YhsaQxoQlIg"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-21T17:52:14"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "gZLD7zXw88Qd7SkLkx8l": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Lake Louise Summer 2027 lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7ba1fb999a221ee7"
+    },
+    "id": {
+     "stringValue": "gZLD7zXw88Qd7SkLkx8l"
+    },
+    "lotteryId": {
+     "stringValue": "e1zizeFo6MtLsZDcDWLP"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-21T09:37:12"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "haoWpfXfiPAJu5ESGWYY": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": "Boulton Creek"
+    },
+    "content": {
+     "stringValue": "Your reservation at Boulton Creek from 2026-12-19 to 2026-12-21 is confirmed"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "haoWpfXfiPAJu5ESGWYY"
+    },
+    "lotteryId": {
+     "stringValue": "BwcO7oF8V7VfPwx7AHzj"
+    },
+    "ownerId": {
+     "stringValue": ""
+    },
+    "timestamp": {
+     "stringValue": "2026-11-10T18:41:27"
+    },
+    "type": {
+     "stringValue": "RESERVATION"
+    }
+   },
+   "inn9XlWa7yTAWYPEHJDa": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You won the Mount Kidd Winter Weekends lottery, you can book your dates now"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "b94370e472bc86d1"
+    },
+    "id": {
+     "stringValue": "inn9XlWa7yTAWYPEHJDa"
+    },
+    "lotteryId": {
+     "stringValue": "HnJ3od6duNOhu4Oydc4F"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-30T08:00:03"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "iydmCmQqnGO6EEwymxUb": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You won the Boulton Creek Winter Camping lottery, you can book your dates now"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7834b918f1598253"
+    },
+    "id": {
+     "stringValue": "iydmCmQqnGO6EEwymxUb"
+    },
+    "lotteryId": {
+     "stringValue": "BwcO7oF8V7VfPwx7AHzj"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-10T08:00:04"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "koBQ98HETXWJjPMcBnAQ": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "Reminder: registration for Two Jack Summer 2027 closes on December 18 and winners are drawn that day. Good luck!"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6342d3e76e71c06d"
+    },
+    "id": {
+     "stringValue": "koBQ98HETXWJjPMcBnAQ"
+    },
+    "lotteryId": {
+     "stringValue": "uQWl2CMT4nPnz1Ma3AdO"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-12-01T10:00:00"
+    },
+    "type": {
+     "stringValue": "WAITLIST"
+    }
+   },
+   "l0FB7wPAUt8K3vucycMw": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Kananaskis Summer Weekends lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7ba1fb999a221ee7"
+    },
+    "id": {
+     "stringValue": "l0FB7wPAUt8K3vucycMw"
+    },
+    "lotteryId": {
+     "stringValue": "La9rqTp5ntL7fw6q9DXL"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-25T18:03:11"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "mCd6IVEATcTVZJmHN8oL": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Boulton Creek Winter Camping lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "mCd6IVEATcTVZJmHN8oL"
+    },
+    "lotteryId": {
+     "stringValue": "BwcO7oF8V7VfPwx7AHzj"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-01T12:15:09"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "mTpbMxnfCCI9r9NbW58Y": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You won the Miquelon Winter Weekends lottery, you can book your dates now"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "d60a2373a2add8df"
+    },
+    "id": {
+     "stringValue": "mTpbMxnfCCI9r9NbW58Y"
+    },
+    "lotteryId": {
+     "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-25T08:00:03"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "ncR6gYpb0Wknt03J338v": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You won the Kananaskis Fall Getaways lottery, you can book your dates now"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6d28d8bdad018bc2"
+    },
+    "id": {
+     "stringValue": "ncR6gYpb0Wknt03J338v"
+    },
+    "lotteryId": {
+     "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-08-15T08:00:02"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "rDS48wA1I530kr6kgaq5": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You were not selected in the Waterton Summer 2026 lottery this time"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "b94370e472bc86d1"
+    },
+    "id": {
+     "stringValue": "rDS48wA1I530kr6kgaq5"
+    },
+    "lotteryId": {
+     "stringValue": "9VFK19KBQeqy8ovILzgt"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "timestamp": {
+     "stringValue": "2026-05-15T08:00:01"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "s1KOAX3prbomlLzXtiuv": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You were not selected in the Mount Kidd Winter Weekends lottery this time"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6d28d8bdad018bc2"
+    },
+    "id": {
+     "stringValue": "s1KOAX3prbomlLzXtiuv"
+    },
+    "lotteryId": {
+     "stringValue": "HnJ3od6duNOhu4Oydc4F"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-30T08:00:03"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "sFuWeavXsZ4T8qWboEpY": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You were not selected in the Miquelon Winter Weekends lottery this time"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7ba1fb999a221ee7"
+    },
+    "id": {
+     "stringValue": "sFuWeavXsZ4T8qWboEpY"
+    },
+    "lotteryId": {
+     "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-25T08:00:03"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "sWeCR5iAeOM95MGIl6kM": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Two Jack Summer 2027 lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "b94370e472bc86d1"
+    },
+    "id": {
+     "stringValue": "sWeCR5iAeOM95MGIl6kM"
+    },
+    "lotteryId": {
+     "stringValue": "uQWl2CMT4nPnz1Ma3AdO"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-28T10:21:33"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "u0intuKj7oik6HW7XNyY": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You won the Jasper Long Weekends lottery, you can book your dates now"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7ba1fb999a221ee7"
+    },
+    "id": {
+     "stringValue": "u0intuKj7oik6HW7XNyY"
+    },
+    "lotteryId": {
+     "stringValue": "c7khAoQpePq0JZq3DbfO"
+    },
+    "ownerId": {
+     "stringValue": "general-admin"
+    },
+    "timestamp": {
+     "stringValue": "2026-10-10T08:00:02"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "uI8iwftb10rd057UhrxU": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Miquelon Winter Weekends lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "d60a2373a2add8df"
+    },
+    "id": {
+     "stringValue": "uI8iwftb10rd057UhrxU"
+    },
+    "lotteryId": {
+     "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-16T08:30:26"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "vaONCRnFzEU56IwYDV2d": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Rockies Spring Getaways lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7ba1fb999a221ee7"
+    },
+    "id": {
+     "stringValue": "vaONCRnFzEU56IwYDV2d"
+    },
+    "lotteryId": {
+     "stringValue": "cfT2X2wk2YhsaQxoQlIg"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-26T19:33:21"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "vkv5jt7gzsT8jrNSyrIj": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You won the Miquelon Winter Weekends lottery, you can book your dates now"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6d28d8bdad018bc2"
+    },
+    "id": {
+     "stringValue": "vkv5jt7gzsT8jrNSyrIj"
+    },
+    "lotteryId": {
+     "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-25T08:00:03"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "wtdDRcHisL14hulldB85": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You won the Miquelon Winter Weekends lottery, you can book your dates now"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "wtdDRcHisL14hulldB85"
+    },
+    "lotteryId": {
+     "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-25T08:00:03"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "yaYi6f5mek4YQK3BBb9Z": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Boulton Creek Winter Camping lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "7834b918f1598253"
+    },
+    "id": {
+     "stringValue": "yaYi6f5mek4YQK3BBb9Z"
+    },
+    "lotteryId": {
+     "stringValue": "BwcO7oF8V7VfPwx7AHzj"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-03T19:52:40"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "zGh6qVyyBOiwWSuWCACn": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Kananaskis Summer Weekends lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "6d28d8bdad018bc2"
+    },
+    "id": {
+     "stringValue": "zGh6qVyyBOiwWSuWCACn"
+    },
+    "lotteryId": {
+     "stringValue": "La9rqTp5ntL7fw6q9DXL"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-12-01T07:58:19"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   },
+   "zvpqcOBm9H1UUaGXb4lV": {
+    "campsiteId": {
+     "stringValue": ""
+    },
+    "campsiteName": {
+     "stringValue": ""
+    },
+    "content": {
+     "stringValue": "You joined the waitlist for the Kananaskis Summer Weekends lottery"
+    },
+    "delivered": {
+     "booleanValue": true
+    },
+    "entrantId": {
+     "stringValue": "d60a2373a2add8df"
+    },
+    "id": {
+     "stringValue": "zvpqcOBm9H1UUaGXb4lV"
+    },
+    "lotteryId": {
+     "stringValue": "La9rqTp5ntL7fw6q9DXL"
+    },
+    "ownerId": {
+     "stringValue": "a9c2f991afb048dd"
+    },
+    "timestamp": {
+     "stringValue": "2026-11-28T20:15:52"
+    },
+    "type": {
+     "stringValue": "LOTTERY"
+    }
+   }
+  },
+  "reservations": {
+   "1jb9nb4sgsWQ3I32TWEm": {
+    "campsiteId": {
+     "stringValue": "hl6lOHF1KDpFAsYqeKp0"
+    },
+    "checkIn": {
+     "stringValue": "2027-01-09"
+    },
+    "checkOut": {
+     "stringValue": "2027-01-11"
+    },
+    "entrantId": {
+     "stringValue": "7834b918f1598253"
+    },
+    "id": {
+     "stringValue": "1jb9nb4sgsWQ3I32TWEm"
+    },
+    "lotteryId": {
+     "stringValue": "BwcO7oF8V7VfPwx7AHzj"
+    },
+    "numGuests": {
+     "integerValue": "2"
+    },
+    "rulesAccepted": {
+     "booleanValue": true
+    },
+    "status": {
+     "stringValue": "REJECTED"
+    }
+   },
+   "27etXEf7amChAyxiDn5u": {
+    "campsiteId": {
+     "stringValue": "75qXGZpL6O32OpcvORew"
+    },
+    "checkIn": {
+     "stringValue": "2027-05-21"
+    },
+    "checkOut": {
+     "stringValue": "2027-05-24"
+    },
+    "entrantId": {
+     "stringValue": "6342d3e76e71c06d"
+    },
+    "id": {
+     "stringValue": "27etXEf7amChAyxiDn5u"
+    },
+    "lotteryId": {
+     "stringValue": "cfT2X2wk2YhsaQxoQlIg"
+    },
+    "numGuests": {
+     "integerValue": "4"
+    },
+    "rulesAccepted": {
+     "booleanValue": true
+    },
+    "status": {
+     "stringValue": "ACTIVE"
+    }
+   },
+   "7ws7ye9jQ8Gw2KDKXOb3": {
+    "campsiteId": {
+     "stringValue": "hl6lOHF1KDpFAsYqeKp0"
+    },
+    "checkIn": {
+     "stringValue": "2026-09-25"
+    },
+    "checkOut": {
+     "stringValue": "2026-09-27"
+    },
+    "entrantId": {
+     "stringValue": "b94370e472bc86d1"
+    },
+    "id": {
+     "stringValue": "7ws7ye9jQ8Gw2KDKXOb3"
+    },
+    "lotteryId": {
+     "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+    },
+    "numGuests": {
+     "integerValue": "3"
+    },
+    "rulesAccepted": {
+     "booleanValue": true
+    },
+    "status": {
+     "stringValue": "ACTIVE"
+    }
+   },
+   "8w4CtQWQpebv0mqPOBJV": {
+    "campsiteId": {
+     "stringValue": "x9fIv6XptAQHMhSf9VSD"
+    },
+    "checkIn": {
+     "stringValue": "2027-02-06"
+    },
+    "checkOut": {
+     "stringValue": "2027-02-08"
+    },
+    "entrantId": {
+     "stringValue": "6d28d8bdad018bc2"
+    },
+    "id": {
+     "stringValue": "8w4CtQWQpebv0mqPOBJV"
+    },
+    "lotteryId": {
+     "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+    },
+    "numGuests": {
+     "integerValue": "6"
+    },
+    "rulesAccepted": {
+     "booleanValue": true
+    },
+    "status": {
+     "stringValue": "ACTIVE"
+    }
+   },
+   "Dw4xfEixaGXUzyImzU9V": {
+    "campsiteId": {
+     "stringValue": "hl6lOHF1KDpFAsYqeKp0"
+    },
+    "checkIn": {
+     "stringValue": "2026-12-19"
+    },
+    "checkOut": {
+     "stringValue": "2026-12-21"
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "Dw4xfEixaGXUzyImzU9V"
+    },
+    "lotteryId": {
+     "stringValue": "BwcO7oF8V7VfPwx7AHzj"
+    },
+    "numGuests": {
+     "integerValue": "4"
+    },
+    "rulesAccepted": {
+     "booleanValue": true
+    },
+    "status": {
+     "stringValue": "ACTIVE"
+    }
+   },
+   "GVwcsfRnMh1RfDCvpXqB": {
+    "campsiteId": {
+     "stringValue": "bNdAd1nNZBi3jATIAh5l"
+    },
+    "checkIn": {
+     "stringValue": "2027-02-13"
+    },
+    "checkOut": {
+     "stringValue": "2027-02-15"
+    },
+    "entrantId": {
+     "stringValue": "7ba1fb999a221ee7"
+    },
+    "id": {
+     "stringValue": "GVwcsfRnMh1RfDCvpXqB"
+    },
+    "lotteryId": {
+     "stringValue": "c7khAoQpePq0JZq3DbfO"
+    },
+    "numGuests": {
+     "integerValue": "5"
+    },
+    "rulesAccepted": {
+     "booleanValue": true
+    },
+    "status": {
+     "stringValue": "ACTIVE"
+    }
+   },
+   "MFPYMzi7P34Xbf6oJkqL": {
+    "campsiteId": {
+     "stringValue": "k9PaAfu4Yp6r8t6qTzuN"
+    },
+    "checkIn": {
+     "stringValue": "2026-09-18"
+    },
+    "checkOut": {
+     "stringValue": "2026-09-20"
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "MFPYMzi7P34Xbf6oJkqL"
+    },
+    "lotteryId": {
+     "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+    },
+    "numGuests": {
+     "integerValue": "4"
+    },
+    "rulesAccepted": {
+     "booleanValue": true
+    },
+    "status": {
+     "stringValue": "ACTIVE"
+    }
+   },
+   "OMjDgVAAqAPwBcrTI7ck": {
+    "campsiteId": {
+     "stringValue": "7wdEKwdY2hJN09gytfFC"
+    },
+    "checkIn": {
+     "stringValue": "2026-08-01"
+    },
+    "checkOut": {
+     "stringValue": "2026-08-03"
+    },
+    "entrantId": {
+     "stringValue": "d60a2373a2add8df"
+    },
+    "id": {
+     "stringValue": "OMjDgVAAqAPwBcrTI7ck"
+    },
+    "lotteryId": {
+     "stringValue": "9VFK19KBQeqy8ovILzgt"
+    },
+    "numGuests": {
+     "integerValue": "2"
+    },
+    "rulesAccepted": {
+     "booleanValue": true
+    },
+    "status": {
+     "stringValue": "ACTIVE"
+    }
+   },
+   "TEVnHal3yEoPnwPYURlZ": {
+    "campsiteId": {
+     "stringValue": "k9PaAfu4Yp6r8t6qTzuN"
+    },
+    "checkIn": {
+     "stringValue": "2027-02-12"
+    },
+    "checkOut": {
+     "stringValue": "2027-02-14"
+    },
+    "entrantId": {
+     "stringValue": "b94370e472bc86d1"
+    },
+    "id": {
+     "stringValue": "TEVnHal3yEoPnwPYURlZ"
+    },
+    "lotteryId": {
+     "stringValue": "HnJ3od6duNOhu4Oydc4F"
+    },
+    "numGuests": {
+     "integerValue": "3"
+    },
+    "rulesAccepted": {
+     "booleanValue": true
+    },
+    "status": {
+     "stringValue": "ACTIVE"
+    }
+   },
+   "UbwSIhllZr0hXZbe4cWN": {
+    "campsiteId": {
+     "stringValue": "k9PaAfu4Yp6r8t6qTzuN"
+    },
+    "checkIn": {
+     "stringValue": "2026-10-02"
+    },
+    "checkOut": {
+     "stringValue": "2026-10-04"
+    },
+    "entrantId": {
+     "stringValue": "6d28d8bdad018bc2"
+    },
+    "id": {
+     "stringValue": "UbwSIhllZr0hXZbe4cWN"
+    },
+    "lotteryId": {
+     "stringValue": "lwV9pMMXiV5sr0pYFuV3"
+    },
+    "numGuests": {
+     "integerValue": "5"
+    },
+    "rulesAccepted": {
+     "booleanValue": true
+    },
+    "status": {
+     "stringValue": "CANCELLED"
+    }
+   },
+   "mCGGYRGDZ5mV2C0CYuss": {
+    "campsiteId": {
+     "stringValue": "7wdEKwdY2hJN09gytfFC"
+    },
+    "checkIn": {
+     "stringValue": "2026-07-10"
+    },
+    "checkOut": {
+     "stringValue": "2026-07-13"
+    },
+    "entrantId": {
+     "stringValue": "2349acaea81469af"
+    },
+    "id": {
+     "stringValue": "mCGGYRGDZ5mV2C0CYuss"
+    },
+    "lotteryId": {
+     "stringValue": "9VFK19KBQeqy8ovILzgt"
+    },
+    "numGuests": {
+     "integerValue": "3"
+    },
+    "rulesAccepted": {
+     "booleanValue": true
+    },
+    "status": {
+     "stringValue": "ACTIVE"
+    }
+   },
+   "sWFzV1rUIEYQ8LxOzltK": {
+    "campsiteId": {
+     "stringValue": "x9fIv6XptAQHMhSf9VSD"
+    },
+    "checkIn": {
+     "stringValue": "2027-01-15"
+    },
+    "checkOut": {
+     "stringValue": "2027-01-17"
+    },
+    "entrantId": {
+     "stringValue": "d60a2373a2add8df"
+    },
+    "id": {
+     "stringValue": "sWFzV1rUIEYQ8LxOzltK"
+    },
+    "lotteryId": {
+     "stringValue": "8mdSo6w0mwtQvkvPBSSX"
+    },
+    "numGuests": {
+     "integerValue": "4"
+    },
+    "rulesAccepted": {
+     "booleanValue": true
+    },
+    "status": {
+     "stringValue": "ACTIVE"
+    }
+   }
+  }
+ },
+ "subcollections": {
+  "75qXGZpL6O32OpcvORew": {
+   "ratings": {
+    "7834b918f1598253": {
+     "campsiteId": {
+      "stringValue": "75qXGZpL6O32OpcvORew"
+     },
+     "review": {
+      "stringValue": "Mount Rundle right across the water. Book early, it is worth it."
+     },
+     "score": {
+      "integerValue": "5"
+     },
+     "title": {
+      "stringValue": "Unreal views"
+     },
+     "userId": {
+      "stringValue": "7834b918f1598253"
+     }
+    },
+    "7ba1fb999a221ee7": {
+     "campsiteId": {
+      "stringValue": "75qXGZpL6O32OpcvORew"
+     },
+     "review": {
+      "stringValue": "Tent pads are small but you are steps from the shore."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Small sites, big views"
+     },
+     "userId": {
+      "stringValue": "7ba1fb999a221ee7"
+     }
+    },
+    "b94370e472bc86d1": {
+     "campsiteId": {
+      "stringValue": "75qXGZpL6O32OpcvORew"
+     },
+     "review": {
+      "stringValue": "Gorgeous spot. Nights get cold even in July so bring a warm sleeping bag."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Beautiful but chilly"
+     },
+     "userId": {
+      "stringValue": "b94370e472bc86d1"
+     }
+    },
+    "d60a2373a2add8df": {
+     "campsiteId": {
+      "stringValue": "75qXGZpL6O32OpcvORew"
+     },
+     "review": {
+      "stringValue": "We paddled at sunrise and the water was like glass. Best site we have ever had."
+     },
+     "score": {
+      "integerValue": "5"
+     },
+     "title": {
+      "stringValue": "Wake up to the lake"
+     },
+     "userId": {
+      "stringValue": "d60a2373a2add8df"
+     }
+    }
+   }
+  },
+  "7wdEKwdY2hJN09gytfFC": {
+   "ratings": {
+    "2349acaea81469af": {
+     "campsiteId": {
+      "stringValue": "7wdEKwdY2hJN09gytfFC"
+     },
+     "review": {
+      "stringValue": "Hiked to Bertha Falls straight from our site and had deer visiting every evening. Would book again in a heartbeat."
+     },
+     "score": {
+      "integerValue": "5"
+     },
+     "title": {
+      "stringValue": "Best trip of the summer"
+     },
+     "userId": {
+      "stringValue": "2349acaea81469af"
+     }
+    },
+    "6342d3e76e71c06d": {
+     "campsiteId": {
+      "stringValue": "7wdEKwdY2hJN09gytfFC"
+     },
+     "review": {
+      "stringValue": "Stake your tent down well. The views of the lake are incredible."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Windy but worth it"
+     },
+     "userId": {
+      "stringValue": "6342d3e76e71c06d"
+     }
+    },
+    "6d28d8bdad018bc2": {
+     "campsiteId": {
+      "stringValue": "7wdEKwdY2hJN09gytfFC"
+     },
+     "review": {
+      "stringValue": "Deer wandered through camp all day. The kids loved it."
+     },
+     "score": {
+      "integerValue": "5"
+     },
+     "title": {
+      "stringValue": "Deer everywhere"
+     },
+     "userId": {
+      "stringValue": "6d28d8bdad018bc2"
+     }
+    },
+    "7834b918f1598253": {
+     "campsiteId": {
+      "stringValue": "7wdEKwdY2hJN09gytfFC"
+     },
+     "review": {
+      "stringValue": "Walked to the Bertha Falls trailhead and to town for ice cream. Amazing location."
+     },
+     "score": {
+      "integerValue": "5"
+     },
+     "title": {
+      "stringValue": "Steps from everything"
+     },
+     "userId": {
+      "stringValue": "7834b918f1598253"
+     }
+    }
+   }
+  },
+  "IdCfMnBbB3mVu8WVYDOq": {
+   "ratings": {
+    "6d28d8bdad018bc2": {
+     "campsiteId": {
+      "stringValue": "IdCfMnBbB3mVu8WVYDOq"
+     },
+     "review": {
+      "stringValue": "Short walk to the lake and the marina. Good spot for paddleboarding."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Nice lake town"
+     },
+     "userId": {
+      "stringValue": "6d28d8bdad018bc2"
+     }
+    },
+    "7ba1fb999a221ee7": {
+     "campsiteId": {
+      "stringValue": "IdCfMnBbB3mVu8WVYDOq"
+     },
+     "review": {
+      "stringValue": "Did not expect hills and pine forest in southeast Alberta. Very peaceful."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Hidden gem"
+     },
+     "userId": {
+      "stringValue": "7ba1fb999a221ee7"
+     }
+    },
+    "b94370e472bc86d1": {
+     "campsiteId": {
+      "stringValue": "IdCfMnBbB3mVu8WVYDOq"
+     },
+     "review": {
+      "stringValue": "Some of the darkest skies we have seen. The boardwalk in town is lovely."
+     },
+     "score": {
+      "integerValue": "5"
+     },
+     "title": {
+      "stringValue": "Best stargazing"
+     },
+     "userId": {
+      "stringValue": "b94370e472bc86d1"
+     }
+    }
+   }
+  },
+  "bNdAd1nNZBi3jATIAh5l": {
+   "ratings": {
+    "7834b918f1598253": {
+     "campsiteId": {
+      "stringValue": "bNdAd1nNZBi3jATIAh5l"
+     },
+     "review": {
+      "stringValue": "Close to Jasper town and the SkyTram. Exactly what we needed."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Solid campground"
+     },
+     "userId": {
+      "stringValue": "7834b918f1598253"
+     }
+    },
+    "7ba1fb999a221ee7": {
+     "campsiteId": {
+      "stringValue": "bNdAd1nNZBi3jATIAh5l"
+     },
+     "review": {
+      "stringValue": "Tons of room for the kids to bike around and the playground was a hit."
+     },
+     "score": {
+      "integerValue": "5"
+     },
+     "title": {
+      "stringValue": "Family favourite"
+     },
+     "userId": {
+      "stringValue": "7ba1fb999a221ee7"
+     }
+    },
+    "d60a2373a2add8df": {
+     "campsiteId": {
+      "stringValue": "bNdAd1nNZBi3jATIAh5l"
+     },
+     "review": {
+      "stringValue": "Elk in the campground every evening. Showers are a bit of a walk from the back loops."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Wildlife everywhere"
+     },
+     "userId": {
+      "stringValue": "d60a2373a2add8df"
+     }
+    }
+   }
+  },
+  "g6D72JatpoLUbJSlauFz": {
+   "ratings": {
+    "6342d3e76e71c06d": {
+     "campsiteId": {
+      "stringValue": "g6D72JatpoLUbJSlauFz"
+     },
+     "review": {
+      "stringValue": "We saw the northern lights from the beach. Bring a blanket."
+     },
+     "score": {
+      "integerValue": "5"
+     },
+     "title": {
+      "stringValue": "Dark sky magic"
+     },
+     "userId": {
+      "stringValue": "6342d3e76e71c06d"
+     }
+    },
+    "7834b918f1598253": {
+     "campsiteId": {
+      "stringValue": "g6D72JatpoLUbJSlauFz"
+     },
+     "review": {
+      "stringValue": "Great for a quick escape from Edmonton. Sunsets over Astotin Lake are beautiful."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Close to the city"
+     },
+     "userId": {
+      "stringValue": "7834b918f1598253"
+     }
+    },
+    "d60a2373a2add8df": {
+     "campsiteId": {
+      "stringValue": "g6D72JatpoLUbJSlauFz"
+     },
+     "review": {
+      "stringValue": "Saw a whole herd of bison on the way in. The stars are incredible here."
+     },
+     "score": {
+      "integerValue": "5"
+     },
+     "title": {
+      "stringValue": "Bison right by the road"
+     },
+     "userId": {
+      "stringValue": "d60a2373a2add8df"
+     }
+    }
+   }
+  },
+  "gIiRP4uPtw7cu9xTotiF": {
+   "ratings": {
+    "6342d3e76e71c06d": {
+     "campsiteId": {
+      "stringValue": "gIiRP4uPtw7cu9xTotiF"
+     },
+     "review": {
+      "stringValue": "Five minutes to town but it still feels like you are in the trees. Elk walked right past our site at breakfast."
+     },
+     "score": {
+      "integerValue": "5"
+     },
+     "title": {
+      "stringValue": "Perfect base for Banff"
+     },
+     "userId": {
+      "stringValue": "6342d3e76e71c06d"
+     }
+    },
+    "6d28d8bdad018bc2": {
+     "campsiteId": {
+      "stringValue": "gIiRP4uPtw7cu9xTotiF"
+     },
+     "review": {
+      "stringValue": "Close to everything. Sites are a little close together but the views of Rundle make up for it."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Easy and convenient"
+     },
+     "userId": {
+      "stringValue": "6d28d8bdad018bc2"
+     }
+    },
+    "7ba1fb999a221ee7": {
+     "campsiteId": {
+      "stringValue": "gIiRP4uPtw7cu9xTotiF"
+     },
+     "review": {
+      "stringValue": "Hookups worked well and the showers were clean. Can get a bit busy on long weekends."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Great for RVs"
+     },
+     "userId": {
+      "stringValue": "7ba1fb999a221ee7"
+     }
+    }
+   }
+  },
+  "hl6lOHF1KDpFAsYqeKp0": {
+   "ratings": {
+    "7ba1fb999a221ee7": {
+     "campsiteId": {
+      "stringValue": "hl6lOHF1KDpFAsYqeKp0"
+     },
+     "review": {
+      "stringValue": "We biked to the Kananaskis Lakes every day. Would come back."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Great biking"
+     },
+     "userId": {
+      "stringValue": "7ba1fb999a221ee7"
+     }
+    },
+    "b94370e472bc86d1": {
+     "campsiteId": {
+      "stringValue": "hl6lOHF1KDpFAsYqeKp0"
+     },
+     "review": {
+      "stringValue": "Nice big trees for shade. Lots of great hikes close by."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Shady and quiet"
+     },
+     "userId": {
+      "stringValue": "b94370e472bc86d1"
+     }
+    },
+    "d60a2373a2add8df": {
+     "campsiteId": {
+      "stringValue": "hl6lOHF1KDpFAsYqeKp0"
+     },
+     "review": {
+      "stringValue": "Paved bike paths, the trading post for treats and an easy creek to play in."
+     },
+     "score": {
+      "integerValue": "5"
+     },
+     "title": {
+      "stringValue": "Perfect for kids"
+     },
+     "userId": {
+      "stringValue": "d60a2373a2add8df"
+     }
+    }
+   }
+  },
+  "k9PaAfu4Yp6r8t6qTzuN": {
+   "ratings": {
+    "6342d3e76e71c06d": {
+     "campsiteId": {
+      "stringValue": "k9PaAfu4Yp6r8t6qTzuN"
+     },
+     "review": {
+      "stringValue": "Full hookups and laundry made a week-long trip easy."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Comfortable RV stay"
+     },
+     "userId": {
+      "stringValue": "6342d3e76e71c06d"
+     }
+    },
+    "6d28d8bdad018bc2": {
+     "campsiteId": {
+      "stringValue": "k9PaAfu4Yp6r8t6qTzuN"
+     },
+     "review": {
+      "stringValue": "Played tennis with Mount Kidd towering over us. The cookhouse was great on a rainy night."
+     },
+     "score": {
+      "integerValue": "5"
+     },
+     "title": {
+      "stringValue": "Tennis in the mountains"
+     },
+     "userId": {
+      "stringValue": "6d28d8bdad018bc2"
+     }
+    },
+    "7834b918f1598253": {
+     "campsiteId": {
+      "stringValue": "k9PaAfu4Yp6r8t6qTzuN"
+     },
+     "review": {
+      "stringValue": "Clean washrooms and paved trails. A little pricier but worth it."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Great facilities"
+     },
+     "userId": {
+      "stringValue": "7834b918f1598253"
+     }
+    },
+    "d60a2373a2add8df": {
+     "campsiteId": {
+      "stringValue": "k9PaAfu4Yp6r8t6qTzuN"
+     },
+     "review": {
+      "stringValue": "Saw sheep on the drive in and the river is right there."
+     },
+     "score": {
+      "integerValue": "5"
+     },
+     "title": {
+      "stringValue": "Bighorn sheep on the road"
+     },
+     "userId": {
+      "stringValue": "d60a2373a2add8df"
+     }
+    }
+   }
+  },
+  "l0EyZjXUFBuLDdog1nny": {
+   "ratings": {
+    "6d28d8bdad018bc2": {
+     "campsiteId": {
+      "stringValue": "l0EyZjXUFBuLDdog1nny"
+     },
+     "review": {
+      "stringValue": "Very hot in August, the shade shelters are a lifesaver. Stars at night were amazing."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Bring shade"
+     },
+     "userId": {
+      "stringValue": "6d28d8bdad018bc2"
+     }
+    },
+    "7ba1fb999a221ee7": {
+     "campsiteId": {
+      "stringValue": "l0EyZjXUFBuLDdog1nny"
+     },
+     "review": {
+      "stringValue": "Floated the Milk River on a hot afternoon. Pure fun."
+     },
+     "score": {
+      "integerValue": "5"
+     },
+     "title": {
+      "stringValue": "Best river float"
+     },
+     "userId": {
+      "stringValue": "7ba1fb999a221ee7"
+     }
+    },
+    "b94370e472bc86d1": {
+     "campsiteId": {
+      "stringValue": "l0EyZjXUFBuLDdog1nny"
+     },
+     "review": {
+      "stringValue": "Hoodoos all around the campground. The guided rock art tour was the highlight."
+     },
+     "score": {
+      "integerValue": "5"
+     },
+     "title": {
+      "stringValue": "Like another planet"
+     },
+     "userId": {
+      "stringValue": "b94370e472bc86d1"
+     }
+    }
+   }
+  },
+  "vXwhNXdaFEKSIR8BEXEf": {
+   "ratings": {
+    "6342d3e76e71c06d": {
+     "campsiteId": {
+      "stringValue": "vXwhNXdaFEKSIR8BEXEf"
+     },
+     "review": {
+      "stringValue": "The location is amazing but it was packed and a bit noisy near the entrance."
+     },
+     "score": {
+      "integerValue": "3"
+     },
+     "title": {
+      "stringValue": "Nice but crowded"
+     },
+     "userId": {
+      "stringValue": "6342d3e76e71c06d"
+     }
+    },
+    "6d28d8bdad018bc2": {
+     "campsiteId": {
+      "stringValue": "vXwhNXdaFEKSIR8BEXEf"
+     },
+     "review": {
+      "stringValue": "Easy to catch the shuttle to Moraine Lake. Bring bug spray in July."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Good hub for hikes"
+     },
+     "userId": {
+      "stringValue": "6d28d8bdad018bc2"
+     }
+    },
+    "b94370e472bc86d1": {
+     "campsiteId": {
+      "stringValue": "vXwhNXdaFEKSIR8BEXEf"
+     },
+     "review": {
+      "stringValue": "Fell asleep to the Bow River every night. The bear fence made us feel safe with the kids."
+     },
+     "score": {
+      "integerValue": "5"
+     },
+     "title": {
+      "stringValue": "Love the river sounds"
+     },
+     "userId": {
+      "stringValue": "b94370e472bc86d1"
+     }
+    }
+   }
+  },
+  "x9fIv6XptAQHMhSf9VSD": {
+   "ratings": {
+    "6d28d8bdad018bc2": {
+     "campsiteId": {
+      "stringValue": "x9fIv6XptAQHMhSf9VSD"
+     },
+     "review": {
+      "stringValue": "Under an hour from Edmonton and the beach was great for the kids."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Easy weekend getaway"
+     },
+     "userId": {
+      "stringValue": "6d28d8bdad018bc2"
+     }
+    },
+    "7ba1fb999a221ee7": {
+     "campsiteId": {
+      "stringValue": "x9fIv6XptAQHMhSf9VSD"
+     },
+     "review": {
+      "stringValue": "Pleasant spot, but the lake was a bit weedy when we went."
+     },
+     "score": {
+      "integerValue": "3"
+     },
+     "title": {
+      "stringValue": "Fine for one night"
+     },
+     "userId": {
+      "stringValue": "7ba1fb999a221ee7"
+     }
+    },
+    "b94370e472bc86d1": {
+     "campsiteId": {
+      "stringValue": "x9fIv6XptAQHMhSf9VSD"
+     },
+     "review": {
+      "stringValue": "Stayed in a yurt in the fall, cozy and quiet. Lots of birds on the lake."
+     },
+     "score": {
+      "integerValue": "5"
+     },
+     "title": {
+      "stringValue": "Loved the yurt"
+     },
+     "userId": {
+      "stringValue": "b94370e472bc86d1"
+     }
+    }
+   }
+  },
+  "ycy0xEVzVrJZg5V5LxH8": {
+   "ratings": {
+    "6342d3e76e71c06d": {
+     "campsiteId": {
+      "stringValue": "ycy0xEVzVrJZg5V5LxH8"
+     },
+     "review": {
+      "stringValue": "Nothing else like it in Alberta. Bring lots of water."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Unique place"
+     },
+     "userId": {
+      "stringValue": "6342d3e76e71c06d"
+     }
+    },
+    "7834b918f1598253": {
+     "campsiteId": {
+      "stringValue": "ycy0xEVzVrJZg5V5LxH8"
+     },
+     "review": {
+      "stringValue": "Our kids found fossil fragments on the guided hike. Unforgettable."
+     },
+     "score": {
+      "integerValue": "5"
+     },
+     "title": {
+      "stringValue": "Kids loved the fossils"
+     },
+     "userId": {
+      "stringValue": "7834b918f1598253"
+     }
+    },
+    "d60a2373a2add8df": {
+     "campsiteId": {
+      "stringValue": "ycy0xEVzVrJZg5V5LxH8"
+     },
+     "review": {
+      "stringValue": "The badlands are stunning at sunset. The cottonwoods give good shade."
+     },
+     "score": {
+      "integerValue": "4"
+     },
+     "title": {
+      "stringValue": "Hot but amazing"
+     },
+     "userId": {
+      "stringValue": "d60a2373a2add8df"
+     }
+    }
+   }
+  }
+ },
+ "users": {
+  "0625a531ebb6b89e": {
+   "deviceId": {
+    "stringValue": "0625a531ebb6b89e"
+   },
+   "name": {
+    "stringValue": "Your Dad"
+   },
+   "notifications": {
+    "arrayValue": {}
+   },
+   "notificationsEnabled": {
+    "booleanValue": false
+   },
+   "profileImageUrl": {
+    "nullValue": null
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "ENTRANT"
+      }
+     ]
+    }
+   }
+  },
+  "1340e4dc177c81d9": {
+   "deviceId": {
+    "stringValue": "1340e4dc177c81d9"
+   },
+   "name": {
+    "stringValue": "jack Ingoff"
+   },
+   "notifications": {
+    "arrayValue": {}
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "nullValue": null
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "OWNER"
+      }
+     ]
+    }
+   }
+  },
+  "192278b1d7f1c766": {
+   "deviceId": {
+    "stringValue": "192278b1d7f1c766"
+   },
+   "name": {
+    "stringValue": "US Test OWNER"
+   },
+   "notifications": {
+    "arrayValue": {}
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "nullValue": null
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "OWNER"
+      }
+     ]
+    }
+   }
+  },
+  "2349acaea81469af": {
+   "deviceId": {
+    "stringValue": "2349acaea81469af"
+   },
+   "name": {
+    "stringValue": "Chad Johnson"
+   },
+   "notifications": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "JQQTyiaYFy264jR7anxP"
+      },
+      {
+       "stringValue": "7YgL9ITFop6WCT7eDKrC"
+      },
+      {
+       "stringValue": "eo1o9JiDD794oaYGyKz7"
+      },
+      {
+       "stringValue": "wtdDRcHisL14hulldB85"
+      },
+      {
+       "stringValue": "OR2HcWDfsgzO7n316V4X"
+      },
+      {
+       "stringValue": "A9nocGwKEDYvRXX3jfbP"
+      },
+      {
+       "stringValue": "FKjvMpwKIQzHveRacRus"
+      },
+      {
+       "stringValue": "mCd6IVEATcTVZJmHN8oL"
+      },
+      {
+       "stringValue": "dIUjy4bukd2fwWLWMqdy"
+      },
+      {
+       "stringValue": "haoWpfXfiPAJu5ESGWYY"
+      },
+      {
+       "stringValue": "QpwVut9xmuXq94sXA9P7"
+      },
+      {
+       "stringValue": "DOv1wTYuPJliHWPuVM6j"
+      },
+      {
+       "stringValue": "d1lkhyzgDn2uKWg3LLlx"
+      },
+      {
+       "stringValue": "WnCOdRrAW2nxIDIjZmen"
+      },
+      {
+       "stringValue": "LDNUER2J3Wt72BvkBpMu"
+      },
+      {
+       "stringValue": "Ef8fC7RlpNQy4E1D7CPU"
+      },
+      {
+       "stringValue": "VqN36LS15FZVHCUGvrx2"
+      },
+      {
+       "stringValue": "X2iiep8Bq8CBmm3Q7fDX"
+      },
+      {
+       "stringValue": "042GgCOlLFmCsJGh9Ygl"
+      }
+     ]
+    }
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/profileImages%2F2349acaea81469af?alt=media&token=8697ae2a-2694-4d84-9578-fef2dab3382d"
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "ENTRANT"
+      }
+     ]
+    }
+   }
+  },
+  "43188fa9f2d58790": {
+   "deviceId": {
+    "stringValue": "43188fa9f2d58790"
+   },
+   "name": {
+    "stringValue": "Rruh"
+   },
+   "notifications": {
+    "arrayValue": {}
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "nullValue": null
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "ENTRANT"
+      }
+     ]
+    }
+   }
+  },
+  "4c371d67613576f3": {
+   "deviceId": {
+    "stringValue": "4c371d67613576f3"
+   },
+   "name": {
+    "stringValue": "John Diss"
+   },
+   "notifications": {
+    "arrayValue": {}
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "nullValue": null
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "ENTRANT"
+      }
+     ]
+    }
+   }
+  },
+  "6342d3e76e71c06d": {
+   "deviceId": {
+    "stringValue": "6342d3e76e71c06d"
+   },
+   "name": {
+    "stringValue": "Priya Sharma"
+   },
+   "notifications": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "fMP8kb3UhBGDtiWEv0IS"
+      },
+      {
+       "stringValue": "Q7jR93durF60rNwj1ojI"
+      },
+      {
+       "stringValue": "koBQ98HETXWJjPMcBnAQ"
+      },
+      {
+       "stringValue": "4SEFhSxGd9khYKkX0UbN"
+      },
+      {
+       "stringValue": "NmK401AWQX9b96E0nyAJ"
+      },
+      {
+       "stringValue": "DmI5LYDimgO6iuSrkloU"
+      },
+      {
+       "stringValue": "QpmZAS1NblPfiDvN5nl3"
+      },
+      {
+       "stringValue": "3NQhadcPpKdPfCfkXfSl"
+      }
+     ]
+    }
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/profileImages%2F6342d3e76e71c06d?alt=media&token=a199315c-dcb2-4442-9ff5-56b273a7d15f"
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "ENTRANT"
+      }
+     ]
+    }
+   }
+  },
+  "6d28d8bdad018bc2": {
+   "deviceId": {
+    "stringValue": "6d28d8bdad018bc2"
+   },
+   "name": {
+    "stringValue": "Daniel Okafor"
+   },
+   "notifications": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "zGh6qVyyBOiwWSuWCACn"
+      },
+      {
+       "stringValue": "XsS53FyCI5t73oUsV8vk"
+      },
+      {
+       "stringValue": "dXMVtRDed0iZ3sssKRYe"
+      },
+      {
+       "stringValue": "SP68N9NEkfSPP6AIRB26"
+      },
+      {
+       "stringValue": "vkv5jt7gzsT8jrNSyrIj"
+      },
+      {
+       "stringValue": "8HGUvL0QQykHYVT6SLAe"
+      },
+      {
+       "stringValue": "2d51mu1xggLHIXBb2cmZ"
+      },
+      {
+       "stringValue": "ncR6gYpb0Wknt03J338v"
+      },
+      {
+       "stringValue": "dwcDN9YTLBxSj6sV7Upo"
+      },
+      {
+       "stringValue": "KfXjc2ChhxmlB8XG4AQP"
+      },
+      {
+       "stringValue": "6p8arYyMROqHCk4EadZw"
+      },
+      {
+       "stringValue": "56dy1irLFyS01bJIGu2P"
+      },
+      {
+       "stringValue": "s1KOAX3prbomlLzXtiuv"
+      }
+     ]
+    }
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/profileImages%2F6d28d8bdad018bc2?alt=media&token=89d57a65-5dcc-411e-8697-32f93a4bd9d6"
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "ENTRANT"
+      }
+     ]
+    }
+   }
+  },
+  "7834b918f1598253": {
+   "deviceId": {
+    "stringValue": "7834b918f1598253"
+   },
+   "name": {
+    "stringValue": "Jordan Lee"
+   },
+   "notifications": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "UUNtVrg7EgxTsbX6umv1"
+      },
+      {
+       "stringValue": "b5j4h1IYdWRD7xVd7Hin"
+      },
+      {
+       "stringValue": "1r6OomdAuGgtyMQthufz"
+      },
+      {
+       "stringValue": "yaYi6f5mek4YQK3BBb9Z"
+      },
+      {
+       "stringValue": "iydmCmQqnGO6EEwymxUb"
+      },
+      {
+       "stringValue": "P94jwFMGl4xeTXLdBqSz"
+      },
+      {
+       "stringValue": "DUNF6Ct3PEBcXRTWWFVe"
+      },
+      {
+       "stringValue": "fgUEFSqrrJmspH5WahhC"
+      },
+      {
+       "stringValue": "W73kL1JH9UsbakLsethQ"
+      }
+     ]
+    }
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/profileImages%2F7834b918f1598253?alt=media&token=c39bedc3-7129-44cf-be0e-90d9b6d5a730"
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "ENTRANT"
+      }
+     ]
+    }
+   }
+  },
+  "7951f669044b6bd1": {
+   "deviceId": {
+    "stringValue": "7951f669044b6bd1"
+   },
+   "name": {
+    "stringValue": "Layomi"
+   },
+   "notifications": {
+    "arrayValue": {}
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "nullValue": null
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "ENTRANT"
+      }
+     ]
+    }
+   }
+  },
+  "7a1253c5a5006c72": {
+   "deviceId": {
+    "stringValue": "7a1253c5a5006c72"
+   },
+   "name": {
+    "stringValue": "Adam Admin"
+   },
+   "notifications": {
+    "arrayValue": {}
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/profileImages%2F7a1253c5a5006c72?alt=media&token=e7b72a17-2c48-4cb4-a23b-2ee0e30fb8ac"
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "ADMIN"
+      }
+     ]
+    }
+   }
+  },
+  "7ba1fb999a221ee7": {
+   "deviceId": {
+    "stringValue": "7ba1fb999a221ee7"
+   },
+   "name": {
+    "stringValue": "Mike Thompson"
+   },
+   "notifications": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "l0FB7wPAUt8K3vucycMw"
+      },
+      {
+       "stringValue": "5EHnwx2labu40m7y23kM"
+      },
+      {
+       "stringValue": "sFuWeavXsZ4T8qWboEpY"
+      },
+      {
+       "stringValue": "LewfjLQ2XVh12fzniI15"
+      },
+      {
+       "stringValue": "TxHT9nlUoD1xaaXu89hi"
+      },
+      {
+       "stringValue": "TyVmSWhjzJWgxD2cKyoG"
+      },
+      {
+       "stringValue": "u0intuKj7oik6HW7XNyY"
+      },
+      {
+       "stringValue": "KPUp0pEIeCivAhR3QL1P"
+      },
+      {
+       "stringValue": "gZLD7zXw88Qd7SkLkx8l"
+      },
+      {
+       "stringValue": "vaONCRnFzEU56IwYDV2d"
+      },
+      {
+       "stringValue": "cgupddOAgRULMbN8tdMI"
+      }
+     ]
+    }
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/profileImages%2F7ba1fb999a221ee7?alt=media&token=7bcce1fa-bbe2-4bd7-9c77-8e5c08438bfd"
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "ENTRANT"
+      }
+     ]
+    }
+   }
+  },
+  "a9c2f991afb048dd": {
+   "deviceId": {
+    "stringValue": "a9c2f991afb048dd"
+   },
+   "name": {
+    "stringValue": "John Campsite"
+   },
+   "notifications": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "a9p0RqP8h5m0KbHNkS8q"
+      },
+      {
+       "stringValue": "cN6PpkaT34z11b2Ud8wO"
+      }
+     ]
+    }
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "nullValue": null
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "OWNER"
+      }
+     ]
+    }
+   }
+  },
+  "af9917f4faf587c7": {
+   "deviceId": {
+    "stringValue": "af9917f4faf587c7"
+   },
+   "name": {
+    "stringValue": "Hughe"
+   },
+   "notifications": {
+    "arrayValue": {}
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "nullValue": null
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "OWNER"
+      }
+     ]
+    }
+   }
+  },
+  "b94370e472bc86d1": {
+   "deviceId": {
+    "stringValue": "b94370e472bc86d1"
+   },
+   "name": {
+    "stringValue": "Emily Tremblay"
+   },
+   "notifications": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "sWeCR5iAeOM95MGIl6kM"
+      },
+      {
+       "stringValue": "UlMispFSoF4Dx8nhpmqn"
+      },
+      {
+       "stringValue": "EoPI6dFZAVelZZ2g3DTK"
+      },
+      {
+       "stringValue": "bd2iy61NzSYhAQDSIrbe"
+      },
+      {
+       "stringValue": "Wm5Fu51x8LRAL0wMxT3g"
+      },
+      {
+       "stringValue": "UvvqAJcjElzIyPHQsRsW"
+      },
+      {
+       "stringValue": "1hwIx4R1QBVFrGfMCVCK"
+      },
+      {
+       "stringValue": "Wr4zhUoqqtzjNsdp3R5w"
+      },
+      {
+       "stringValue": "rDS48wA1I530kr6kgaq5"
+      },
+      {
+       "stringValue": "Lb80jQlRV5gAqN7gMdI0"
+      },
+      {
+       "stringValue": "ZmF7uL7Jw2yvWI8JrKwC"
+      },
+      {
+       "stringValue": "B0X0SSpyyUtgaLVxoZco"
+      },
+      {
+       "stringValue": "MW3fEfQRxbnu23GS879b"
+      },
+      {
+       "stringValue": "inn9XlWa7yTAWYPEHJDa"
+      },
+      {
+       "stringValue": "KkpZ50SErwsiyxVCgcfw"
+      }
+     ]
+    }
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/profileImages%2Fb94370e472bc86d1?alt=media&token=28c59d99-ce10-49f6-bb3c-7a829aa55836"
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "ENTRANT"
+      }
+     ]
+    }
+   }
+  },
+  "d60a2373a2add8df": {
+   "deviceId": {
+    "stringValue": "d60a2373a2add8df"
+   },
+   "name": {
+    "stringValue": "Sarah Nguyen"
+   },
+   "notifications": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "zvpqcOBm9H1UUaGXb4lV"
+      },
+      {
+       "stringValue": "uI8iwftb10rd057UhrxU"
+      },
+      {
+       "stringValue": "mTpbMxnfCCI9r9NbW58Y"
+      },
+      {
+       "stringValue": "d9apoAYFstrbRXqsjov2"
+      },
+      {
+       "stringValue": "MZPaAKr6Aki8STUn1bYA"
+      },
+      {
+       "stringValue": "aHm1TLUVmiF9XLZHoJV6"
+      },
+      {
+       "stringValue": "IizMEyGm2PO2WOVMy6T5"
+      },
+      {
+       "stringValue": "POLIlxVaVy0QHZMM5KO7"
+      },
+      {
+       "stringValue": "8uGQ0ZiV4A4nmqtjxOdp"
+      },
+      {
+       "stringValue": "DbqZcIYDPQJE8zRInxmT"
+      }
+     ]
+    }
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "stringValue": "https://firebasestorage.googleapis.com/v0/b/campsiteapp-660c1.firebasestorage.app/o/profileImages%2Fd60a2373a2add8df?alt=media&token=bd9c464d-e7b7-4cd1-a8fd-9d2edb64ed2c"
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "ENTRANT"
+      }
+     ]
+    }
+   }
+  },
+  "f2a6e5bc0fe0508c": {
+   "deviceId": {
+    "stringValue": "f2a6e5bc0fe0508c"
+   },
+   "name": {
+    "stringValue": "berrry"
+   },
+   "notifications": {
+    "arrayValue": {}
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "nullValue": null
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "ENTRANT"
+      }
+     ]
+    }
+   }
+  },
+  "f3ea5df15d29b981": {
+   "deviceId": {
+    "stringValue": "f3ea5df15d29b981"
+   },
+   "name": {
+    "stringValue": "deadlock"
+   },
+   "notifications": {
+    "arrayValue": {}
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "nullValue": null
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "OWNER"
+      }
+     ]
+    }
+   }
+  },
+  "fcb7ce59fe389f3e": {
+   "deviceId": {
+    "stringValue": "fcb7ce59fe389f3e"
+   },
+   "name": {
+    "stringValue": "Fidel Castro"
+   },
+   "notifications": {
+    "arrayValue": {}
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "nullValue": null
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "OWNER"
+      }
+     ]
+    }
+   }
+  },
+  "general-admin": {
+   "deviceId": {
+    "stringValue": "general-admin"
+   },
+   "name": {
+    "stringValue": "General Admin"
+   },
+   "notifications": {
+    "arrayValue": {}
+   },
+   "notificationsEnabled": {
+    "booleanValue": true
+   },
+   "profileImageUrl": {
+    "nullValue": null
+   },
+   "roles": {
+    "arrayValue": {
+     "values": [
+      {
+       "stringValue": "ADMIN"
+      },
+      {
+       "stringValue": "OWNER"
+      }
+     ]
+    }
+   }
+  }
+ }
+}
