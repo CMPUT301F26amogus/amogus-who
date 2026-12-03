@@ -1,12 +1,9 @@
 package com.example.code.views
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
-import android.location.LocationManager
 import androidx.core.content.ContextCompat
-import androidx.core.location.LocationManagerCompat
 import com.example.code.model.Location
 
 // see [34.a] in Citation.md
@@ -24,40 +21,24 @@ fun hasLocationPermission(context: Context): Boolean = LOCATION_PERMISSIONS.any 
     ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
 }
 
+// DEMO BRANCH ONLY dont merge this into dev or main
+/** where every camper is on the demo branch, the u of a campus so the radius picker works right away */
+val DEMO_LOCATION = Location(53.5232, -113.5263, "You")
+
 // see [34.a] in Citation.md
 /**
- * finds where the device is right now using androids own location service, no extra library
+ * on the demo branch this skips gps and always says the camper is at [DEMO_LOCATION]
  *
- * asks gps first then the network, and uses the last place it knew if neither answers
- * only call it once [hasLocationPermission] is true
+ * waiting for a gps fix indoors took too long during the presentation so the answer comes back straight away
+ * the real version that asks androids location service is on dev and main
  *
  * @param context any context
- * @param onResult gets where the device is named You, or null if location is off or it couldnt tell
+ * @param onResult gets [DEMO_LOCATION], or null if location permission wasnt given
  */
-@SuppressLint("MissingPermission")
 fun findDeviceLocation(context: Context, onResult: (Location?) -> Unit) {
     if (!hasLocationPermission(context)) {
         onResult(null)
         return
     }
-    val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-    val provider = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
-        .firstOrNull { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
-    fun lastKnown(): android.location.Location? =
-        manager.getProviders(true).mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }
-            .maxByOrNull { it.time }
-    fun toYou(found: android.location.Location?) = found?.let {
-        runCatching { Location(it.latitude, it.longitude, "You") }.getOrNull()
-    }
-    if (provider == null) {
-        onResult(toYou(lastKnown()))
-        return
-    }
-    LocationManagerCompat.getCurrentLocation(
-        manager,
-        provider,
-        null as android.os.CancellationSignal?,
-        ContextCompat.getMainExecutor(context),
-        androidx.core.util.Consumer<android.location.Location?> { found -> onResult(toYou(found ?: lastKnown())) },
-    )
+    onResult(DEMO_LOCATION)
 }
